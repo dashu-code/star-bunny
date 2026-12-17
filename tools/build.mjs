@@ -31,7 +31,7 @@ function script(page) {
 }
 
 for (const [id, name] of Object.entries(pages)) {
-  const body = script(id);
+  const body = "'use strict';\n" + parts('common') + script(id);
   if (/<\/script/i.test(body)) throw Error(`Unexpected closing script tag: ${name}`);
   new Script(body, {filename:name});
   const html = read(`ui/${id}.html`)

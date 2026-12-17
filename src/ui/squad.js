@@ -86,7 +86,7 @@ function scoreHud(){
  const mid=s.mode===0?`${s.stage+1}/3  ${mission[s.stage]}`:s.mode===1?'轨道拉锯':`过载  ${s.stage+1}/6`;
  text(mid,600,24,18,'#bed1e7');text(s.ot?'加时 '+Math.max(0,Math.ceil(12-s.overtime)):s.time<10?s.time.toFixed(1):Math.ceil(s.time)+' s',600,55,29,s.time<5?pink:'#fff');
  const order=s.mode===1?s.p.slice().sort((a,b)=>blue(b.i)-blue(a.i)):s.p;
- if(!s.mode&&order.length===1)text(s.hard?'困难 · 无备用舱':'单人 · 备用舱 × '+s.spares,912,42,22,amber);
+ if(!s.mode&&order.length===1)text(s.hard?'挑战 · 无备用舱':'单人 · 备用舱 × '+s.spares,912,42,22,amber);
  for(const [j,p] of order.entries()){
   const x=(order.length===2?[252,722]:[15,252,722,959])[j],c=side(p.i),id=p.i;
   rr(x,9,226,65,11,c+'10',id===me?c:c+'47',id===me?2:1);

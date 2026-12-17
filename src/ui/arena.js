@@ -132,7 +132,7 @@ function ringHUD(){
  rr(0,0,W,90,0,'#090d1e');rr(0,581,W,79,0,'#080e1e');
  for(let i=0;i<2;i++){
   const q=s.p[i],c=ringInk[i],al=i?'right':'left',X=x=>i?W-x:x;
-  const name=looks[look(i)][0]+'   /   '+(me===i?'你':online?'室友':vectorGame?levels[difficulty]+' AI':'陪练');
+  const name=looks[look(i)][0]+'   /   '+(me===i?'你':online?'室友':aiNames[difficulty]+' AI');
   text(name,X(27),22,19,c,al);text(`${q.hp} HP`,X(504),22,19,'#ffffff',i?'left':'right',900);
   g.save();if(i){g.translate(W,0);g.scale(-1,1)}
   for(let k=0;k<s.need;k++)local(210+k*23,22,Math.PI*.25,1,()=>rr(-6,-6,12,12,1,k<s.wins[i]?'#ffde69':'#39354d',k<s.wins[i]?'#fff3a9':'#746f89'));

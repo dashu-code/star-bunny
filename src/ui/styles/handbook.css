@@ -1,0 +1,80 @@
+/* 通用开局难度栏 */
+#gradeBar{--active:#83f9dc;display:flex;align-items:center;gap:13px;font:600 14px/1.5 'Segoe UI','Microsoft YaHei UI',sans-serif;color:#edf5ff}
+#gradeBar[hidden],#manualBook [hidden]{display:none!important}
+#gradeBar .grades{display:flex;align-items:center;gap:4px;border-radius:11px;padding:3px;background:#060f23cf;border:1px solid #33435f}
+#gradeBar .grades button{min-width:55px;border:1px solid transparent;border-radius:8px;padding:6px 12px;line-height:1.35;font-size:14px;font-weight:700;color:#bdcde5;background:transparent;transform:none;opacity:1;white-space:nowrap;cursor:pointer}
+#gradeBar .grades button:enabled:hover{background:#26385b;color:white}
+#gradeBar .grades button[aria-pressed=true]{background:var(--active);color:#091629;border-color:var(--active);box-shadow:0 2px 12px #72ffcf22}
+#gradeBar .grades button:nth-child(2)[aria-pressed=true]{background:#96c5ff;border-color:#96c5ff}
+#gradeBar .grades button:last-child[aria-pressed=true]{background:#ffc187;border-color:#ffc187}
+#gradeBar .grades button:disabled{cursor:default}
+#gradeBar .gradeNote{font-weight:500;color:#b3c5e1;font-size:13px}
+#gradeBar .gradeCaption{white-space:nowrap;letter-spacing:.03em}
+#gradeBar.teamGrade{padding:10px 0 0}
+#gradeBar.practiceGrade{flex-wrap:wrap;gap:10px}
+#gradeBar.classicGrade{display:grid;justify-items:center;gap:8px;margin:0 0 16px}
+#gradeBar.classicGrade .gradeNote{font-size:12px}
+#gradeBar.classicGrade .gradeCaption{display:none}
+#gradeBar.classicGrade .grades{width:100%}
+#gradeBar.classicGrade button{flex:1;padding-inline:4px;min-width:36px}
+#aiNote{font-size:clamp(12px,1.05em,16px);color:#d2d9e4;margin:-.6em 0 1em;line-height:1.4;letter-spacing:.03em}
+@media(max-width:760px){#gradeBar.teamGrade{flex-wrap:wrap;gap:6px 12px}#gradeBar.teamGrade .gradeNote{flex-basis:100%}#gradeBar .grades button{padding:6px 9px;min-width:48px}#gradeBar.practiceGrade .gradeNote{display:none}}
+@media(max-width:670px){#gradeBar.practiceGrade{justify-content:center;gap:6px}#gradeBar.practiceGrade .gradeCaption{font-size:12px}#gradeBar.practiceGrade button{min-width:41px;font-size:12px;padding:6px 7px}#aiNote{margin:-.35em 0 .6em}}
+@media(max-height:630px){#aiNote{display:none}}
+/* 独立命名，避免继承各游戏对 dialog、button、kbd 的布局和动画。 */
+#manualBook{box-sizing:border-box;color-scheme:dark;--ice:#7ff8d9;--border:#2b3b58;width:min(928px,94vw);max-width:none;height:min(694px,90dvh);max-height:none;padding:0;margin:auto;background:#0f192d;border:1px solid #41587a;border-radius:22px;box-shadow:0 32px 140px #000a;color:#d2ddf3;font:500 15px/1.68 'Segoe UI','Microsoft YaHei UI',sans-serif;text-align:left;letter-spacing:normal;overflow:hidden;user-select:text}
+#manualBook::backdrop{background:#020617c9;backdrop-filter:blur(7px)}
+#manualBook[open]{display:flex;flex-direction:column}
+#manualBook *{box-sizing:border-box}
+#manualBook .hbTop{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;border-bottom:1px solid var(--border);background:#15213a;flex:none}
+#manualBook .hbTop b{font-size:20px;color:white}
+#manualBook .hbTop span{font:700 10px 'Segoe UI',sans-serif;color:var(--ice);letter-spacing:3px;margin-left:16px}
+#manualBook button,#manualBook input{font:inherit;cursor:pointer;letter-spacing:0;min-width:0;float:none;border:0;transform:none;box-shadow:none;text-shadow:none;filter:none;outline-offset:-2px;touch-action:manipulation}
+#manualBook .hbClose{background:#233350;border:1px solid #41516e;color:#eef6ff;border-radius:11px;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:22px;line-height:1}
+#manualBook .hbBody{display:grid;grid-template-columns:232px minmax(0,1fr);flex:1;min-height:0}
+#manualBook.oneGuide{width:min(680px,94vw)}#manualBook.oneGuide .hbBody{grid-template-columns:minmax(0,1fr)}
+#manualBook .hbSide{background:#0b1428;border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;padding:16px 12px;gap:12px}
+#manualBook input{cursor:text;background:#151f36;color:white;border-radius:10px;padding:9px 12px;border:1px solid #354966;width:100%;font-size:14px;outline-offset:1px}
+#manualBook input::placeholder{color:#92a6c5}
+#manualBook .hbList,#manualBook .hbPage{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3c5070 transparent}
+#manualBook .hbList>div{font-size:12px;color:#8ea6c8;font-weight:700;letter-spacing:.13em;margin:13px 12px 4px}
+#manualBook .hbList>div:first-child{margin-top:0}
+#manualBook .hbList button{display:block;padding:8px 14px;width:100%;height:auto;text-align:left;white-space:nowrap;border-radius:8px;background:none;color:#cedaf0;font-size:14px;line-height:1.6}
+#manualBook .hbList button:hover,#manualBook .hbClose:hover{background:#20304e}
+#manualBook .hbList [aria-pressed=true]{background:#7ff8d917;color:var(--ice);box-shadow:inset 3px 0 var(--ice);font-weight:750}
+#manualBook .hbPage{background:radial-gradient(ellipse at top right,#1a2e4d,transparent 58%);padding:24px 30px 30px;outline-offset:-4px;line-height:1.7}
+#manualBook .hbMeta{color:var(--accent);font:650 13px/1.4 'Microsoft YaHei UI',sans-serif}
+#manualBook h2{font-size:29px;letter-spacing:.02em;line-height:1.4;font-weight:900;margin:4px 0 10px;color:white}
+#manualBook h3{margin:19px 0 8px;color:white;font-size:16px;line-height:1.5}
+#manualBook .hbGoal{font-size:16px;color:#deebff}
+#manualBook .hbKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#manualBook .hbKeys>div{display:flex;align-items:center;gap:10px;font-size:14px}
+#manualBook kbd{display:inline-flex;width:auto;min-width:37px;height:auto;align-items:center;justify-content:center;background:#243552;border:1px solid #465d7e;border-bottom:3px solid #405472;border-radius:7px;padding:4px 9px;white-space:nowrap;font:700 13px/1.32 'Segoe UI','Microsoft YaHei UI',sans-serif;color:#eff6ff;box-shadow:none;letter-spacing:0}
+#manualBook .hbTip{padding:12px 15px;background:#ffffff07;border:1px solid #374a68;border-left:3px solid var(--accent);border-radius:10px;margin-top:17px;font-size:14px}
+#manualBook .hbTip b{color:var(--accent);margin-right:12px}
+#manualBook .hbLevel{display:flex;align-items:center;color:#b8c8e3;margin:2px 0;padding:7px 11px;border-radius:8px;font-size:14px;gap:15px}
+#manualBook .hbLevel.chosen{color:#dffff7;background:#7ff8d915}
+#manualBook .hbLevel b{min-width:30px;white-space:nowrap;color:#fff}#manualBook .hbLevel em{margin-left:auto;color:var(--ice);font-size:12px;font-style:normal;white-space:nowrap}
+#manualBook details{border-top:1px solid var(--border);color:#c4d4ed;font-size:14px}
+#manualBook details:first-of-type{margin-top:16px}
+#manualBook summary{cursor:pointer;padding:10px 0;color:#dce6fa;font-weight:700}
+#manualBook summary:hover,#manualBook summary::marker{color:var(--ice)}
+#manualBook details>div{padding-bottom:12px}#manualBook details p{color:inherit;font:inherit;margin:4px 0 12px}#manualBook details b{color:var(--ice)}
+#manualBook .hbLaunch{margin-left:auto;margin-right:12px;display:inline-block;padding:6px 17px;border-radius:9px;background:var(--accent);font-size:14px;color:#0a162b;font-weight:750;text-decoration:none}
+#manualBook .hbLaunch:hover{filter:brightness(1.1)}
+#manualBtn kbd{font:700 11px/1 'Segoe UI',sans-serif;border:1px solid #637393;border-radius:4px;padding:3px 5px;color:#a8bbd3}
+@media(max-width:880px){#manualBtn kbd{display:none}}
+@media(max-width:520px){#manualBook .hbTop span{display:none}#manualBook .hbLaunch{padding:6px 10px;font-size:13px}}
+#manualBook .hbEmpty{padding-top:45px;color:#b0c1de}
+#manualBook :focus-visible{outline:2px solid var(--ice)}
+@media(max-width:720px){
+ #manualBook{height:92dvh;border-radius:17px}
+ #manualBook .hbTop{padding:9px 14px}#manualBook .hbTop b{font-size:17px}
+ #manualBook .hbBody{display:flex;flex-direction:column}
+ #manualBook .hbSide{flex:none;border:0;border-bottom:1px solid var(--border);padding:10px;gap:9px}
+ #manualBook input{font-size:16px;padding:5px 10px}
+ #manualBook .hbList{display:flex;gap:6px}
+ #manualBook .hbList>div{display:none}#manualBook .hbList button{flex:none;width:auto;padding:6px 12px;background:#182540;font-size:13px}
+ #manualBook .hbPage{padding:18px;flex:1;font-size:14px}#manualBook .hbGoal{font-size:14px}#manualBook h2{font-size:24px}
+ #manualBook .hbKeys{grid-template-columns:1fr}#manualBook .hbLevel{font-size:13px;padding:7px;gap:6px}#manualBook .hbTip{padding:10px}
+}

@@ -21,6 +21,13 @@ function modePicker(open){
  $('chooseMode').setAttribute('aria-expanded',String(open));
  $('chooseMode').textContent=open?'收起选择':'切换玩法';
 }
+// 开局后断线由 AI 接管，星级目标仍按实际出发人数计算。
+const teamSize=()=>s.phase==='lobby'?seats.filter(inLine).length:s.p.length;
+const teamContext=()=>[s.mode,partyGrade(s),teamSize()].join(':');
+function openTeamBook(){
+ if(active()&&!s.paused)return note(host?'请先长按 P 暂停，再查看手册':'请房主先暂停，再查看手册');
+ showHandbook({scope:'party',selected:'party/'+s.mode,grade:partyGrade(s),count:teamSize(),context:teamContext()});
+}
 function bind(){
  modePicker(host&&initialRoute.choice===null);
  $('chooseMode').onclick=()=>modePicker($('families').hidden);
@@ -29,7 +36,7 @@ function bind(){
  $('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'已静音':'音效';initAudio();tone(740)};
  $('hush').onclick=()=>{quiet=!quiet;$('hush').textContent=quiet?'已屏蔽':'屏蔽 M'};
  $('back').onclick=()=>{location.hash='home'};
- $('help').onclick=()=>$('guide').showModal();$('logBtn').onclick=()=>{showLog();$('book').showModal()};
+ $('help').onclick=openTeamBook;bindHelpKey(openTeamBook);$('logBtn').onclick=()=>{showLog();$('book').showModal()};
  document.querySelectorAll('dialog').forEach(d=>d.querySelector('button').onclick=()=>d.close());
  $('restore').onclick=()=>{const id=prompt('输入同一房主电脑下的派对恢复码，记录只合并不清除。')?.trim().toLowerCase();if(!id)return;if(!/^[a-f0-9]{16}$/.test(id)||!netReady){$('saveInfo').textContent='请连接房主，并输入正确的 16 位恢复码。';return}register(id)};
  if(host&&online&&links)for(const url of links.split('|'))$('addresses').add(new Option(url+'#party',url+'#party'));

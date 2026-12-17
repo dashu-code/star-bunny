@@ -74,10 +74,10 @@ nav:not([hidden])+.heading{margin:clamp(21px,3.6vh,48px) 0 10px}
  .cover:hover canvas{transform:scale(1.045)}
  .cover:hover i{background:var(--tint);color:#10203c}
 }
-dialog{color:#e7eeff;background:#141f37;border:1px solid #3a5174;width:min(490px,92vw);border-radius:22px;padding:clamp(20px,4vw,32px)}
-dialog::backdrop{background:#060a1bcc;backdrop-filter:blur(6px)}
-dialog button{float:right;width:35px;height:35px;font-size:22px}dialog h2{margin:0}
-dialog p{color:var(--mint)}dialog ol{padding-left:22px;color:#bfd0eb}dialog b{display:block;color:#fafdff;font-size:16px;margin:17px 0 4px}dialog small{display:block;border-top:1px solid #344360;padding-top:16px;color:var(--muted);font-size:13px}
+#guide{color:#e7eeff;background:#141f37;border:1px solid #3a5174;width:min(490px,92vw);border-radius:22px;padding:clamp(20px,4vw,32px)}
+#guide::backdrop{background:#060a1bcc;backdrop-filter:blur(6px)}
+#guide button{float:right;width:35px;height:35px;font-size:22px}#guide h2{margin:0}
+#guide p{color:var(--mint)}#guide ol{padding-left:22px;color:#bfd0eb}#guide b{display:block;color:#fafdff;font-size:16px;margin:17px 0 4px}#guide small{display:block;border-top:1px solid #344360;padding-top:16px;color:var(--muted);font-size:13px}
 @media(max-width:1050px){
  .wrap{width:94%}.home{grid-template-columns:1.21fr 1fr 1fr;height:426px}
  .cover.expedition{--pad:20px}.expedition .label span{font-size:13px}.cover i{width:29px;height:29px}.cover.expedition i{width:35px;height:35px}
@@ -124,3 +124,6 @@ dialog p{color:var(--mint)}dialog ol{padding-left:22px;color:#bfd0eb}dialog b{di
  .cover.expedition .label span{text-wrap:balance;max-width:142px}.cover:not(.expedition){background:#0d162e}.cover:after{background:linear-gradient(0deg,#0c1328 0%,#0c1328 27%,transparent 55%)}}
 @media(max-width:375px){.cover i{display:none}.label span{font-size:11px}.cover:not(.expedition){padding:10px}.cover.expedition .label{max-width:46%}.top button{padding:0 6px}#how svg{display:none}}
 @media(prefers-reduced-motion:reduce){.cover,.mode,.cover canvas{transition:none!important;transform:none!important}}
+@media(max-width:760px){#connection{display:none}}
+@media(max-width:530px){#manualBtn svg,#how svg{display:none}#manualBtn,#how{padding:0 8px;font-size:12px}.top{gap:6px}}
+@media(max-width:375px){.brand{font-size:14px}.brand svg{width:28px;height:28px}.brand small{letter-spacing:.21em}#manualBtn,#how{padding:0 5px}#full{width:30px}.top{gap:4px}}

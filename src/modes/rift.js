@@ -92,7 +92,7 @@ function finishRiftRoom(fail){
 function setupRiftRoom(f){
  const n=s.p.length,j=s.stage;
  const depth=Math.min(8,f.run.lap);
- f.scale=(1+.19*j)*(1+.95*(n-1))*(f.risk===2?1.35:1)*(1+.23*depth);
+ f.scale=(1+.19*j)*(1+.95*(n-1))*(f.risk===2?1.35:1)*(1+.23*depth)*teamRules().enemy;
  f.intensity=1+.16*depth+.07*(n-1);
  // 只有自选深潜有时限。以不同任务的完成时间为基准，暂停、选卡时停表。
  if(depth)s.time=[42,52,52,31,44,0,62][f.kind]+4*(6-depth)-(n-1);
@@ -106,7 +106,7 @@ function setupRiftRoom(f){
   riftParcel(f);
   if(f.kind===0)for(let i=0;i<n+1;i++){spawnFoe(i%2);riftReinforce(f,f.arrived++,true)}
  }else{
-  const max=Math.round(1420*(1+1.05*(n-1))*(1+.21*depth));
+  const max=Math.round(1420*(1+1.05*(n-1))*(1+.21*depth)*teamRules().enemy);
   Object.assign(s.boss,{x:883,y:334,max,hp:max});f.goal=max;f.spawn=6;
  }
 }

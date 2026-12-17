@@ -11,5 +11,6 @@ if(host){
  readVoyage(6);readVoyage(7);
  if(initialRoute.choice!==null)s.mode=initialRoute.choice;
  else if(!online&&new URLSearchParams(location.search).has('rift'))s.mode=8;
+ setPartyGrade(s,readGrade('party.'+s.mode));
 }
 bind();refresh();connect();requestAnimationFrame(frame);

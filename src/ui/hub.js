@@ -10,6 +10,12 @@ $('connection').textContent=guest?'受邀玩家':hosting?'局域网 · 房主':l
 $('guideStatus').textContent=guest?'你已收到邀请。返回房间即可，不需要再次开房。':hosting?'开房服务已启动。进入多人玩法的准备页即可邀请室友。':'当前只能在本机游玩。想联机？请按以下步骤开房。';
 $('how').onclick=()=>$('guide').showModal();
 bindScreenGuard($('full'));
+$('manualBtn').onclick=()=>{
+ const area=areas.find(a=>'#'+a.id===location.hash);
+ const first=area?.items?.[0]||recentGame();
+ showHandbook({scope:'hub',role:hubRole,selected:first?.href,launch:guest?null:remember});
+};
+bindHelpKey(()=>$('manualBtn').click());
 
 // 仅记住本标签页最近打开的目录项；链接始终由目录生成，不能直接信任存储值。
 function remember(game){try{sessionStorage.setItem(recentKey,game.name)}catch{}}
@@ -63,9 +69,10 @@ $('shuffle').onclick=()=>{
  remember(next);location.hash=next.href;
 };
 addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!event.repeat&&!event.defaultPrevented&&!$('guide').open&&!document.fullscreenElement&&!$('sections').hidden)location.hash='home';
+ if(event.key==='Escape'&&!event.repeat&&!event.defaultPrevented&&!$('guide').open&&!manualBook.open&&!document.fullscreenElement&&!$('sections').hidden)location.hash='home';
 });
 addEventListener('hashchange',()=>{
+ manualBook.close();
  if(mainRoute(location.hash,hubRole).screen==='hub')renderDirectory(true);
 });
 renderDirectory();

@@ -3,11 +3,11 @@ const hardPoints=[[194,200],[1006,460],[202,459],[1000,190],[595,172],[621,497]]
 const targetPoint=(i,f=s.fight)=>{const [x,y]=hardPoints[(i+f.offset)%6];return {x,y}};
 const convoy=t=>({x:115+970*t,y:334+146*Math.sin(t*3*pi+s.fight.offset)});
 const gunPosts=[[380,345],[605,182],[820,345]];
-const maxHull=()=>8+2*s.v.mods[4]+(s.fight.boost?3:0);
+const maxHull=()=>teamRules().hull+2*s.v.mods[4]+(s.fight.boost?3:0);
 function beginVoyage(kind,risk,run=null){
  const v=s.v,n=s.p.length,ch=run?(s.stage===riftLast?5:(v.seed+s.stage)%5):worldAt(s.mode,s.stage),boss=kind===6;
  const f=s.fight={kind,risk,boost:!!s.boostNext,ch,kills:0,phase:0,alert:3,beat:0,spawn:1,serial:0,offset:randPort(v.seed,80+s.stage)%6,
-  scale:run?1:stageAt(v,s.stage).hpScale*(1+.075*s.stage)*(1+.7*(n-1))*(risk?1.2:1)*(v.hack?.85:1),foes:[],rays:[],towers:[],repair:0,progress:0,part:0,pack:0,arrived:0};
+  scale:run?1:stageAt(v,s.stage).hpScale*(1+.075*s.stage)*(1+.7*(n-1))*(risk?1.2:1)*(v.hack?.85:1)*teamRules().enemy,foes:[],rays:[],towers:[],repair:0,progress:0,part:0,pack:0,arrived:0};
  s.fx=[];s.bolts=[];s.ground=[];s.drops=[];s.stamps=[];s.elapsed=0;s.time=99999;s.hot=-1;s.ark=null;s.boss=null;
  if(run)f.run=run;else s.spares=n===1?1:0;
  if(hold()){

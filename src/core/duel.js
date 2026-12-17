@@ -14,17 +14,17 @@ function startRound(){
 function place(type){let x,y;for(let k=0;k<30;k++){x=rand(70,1130);y=rand(144,548);if(s.p.every(p=>dxy({x,y},p)>123)&&s.items.every(o=>dxy({x,y},o)>74))break}add(type,x,y)}
 function rock(){const left=Math.random()<.5,v=rand(182,244)+Math.min(s.round,3)*18+(s.t<=10?75:0);add('rock',left?-35:1235,rand(125,560),left?v:-v,rand(-85,85))}
 function bot(dt){
-  aiTick-=dt;const c=controls[1],a=s.p[1],b=s.p[0],d=dxy(a,b);if(aiTick>0)return;aiTick=rand(.1,.19);
-  if((b.burst>0&&d<200||s.items.some(o=>o.type==='rock'&&dxy(a,o)<81))&&Math.random()<.73)c.block=true;
+  aiTick-=dt;const c=controls[1],a=s.p[1],b=s.p[0],d=dxy(a,b);if(aiTick>0)return;const level=challenge[difficulty];aiTick=rand(.1,.19)*level.think;
+  if((b.burst>0&&d<200||s.items.some(o=>o.type==='rock'&&dxy(a,o)<81))&&Math.random()<level.defense)c.block=true;
   const worth=o=>dxy(a,o)/(o.type==='big'?1.95:o.type==='carrot'?1.3:1);
   let target=s.items.filter(o=>o.type!=='rock').sort((m,n)=>worth(m)-worth(n))[0]||b;
-  if(!s.ot&&d<242&&!b.guard&&a.cd<=0&&b.score>0&&Math.random()<.5){target=b;c.dash=true}
-  else if((s.ot||target.type==='big'&&dxy(a,target)>155)&&Math.random()<.35)c.dash=true;
+  if(!s.ot&&d<242&&!b.guard&&a.cd<=0&&b.score>0&&Math.random()<level.attack){target=b;c.dash=true}
+  else if((s.ot||target.type==='big'&&dxy(a,target)>155)&&Math.random()<level.rush)c.dash=true;
   const dx=target.x-a.x,dy=target.y-a.y,len=Math.max(1,Math.hypot(dx,dy));c.x=.86*dx/len;c.y=.86*dy/len;
 }
 function move(p,b,c,i,dt){
   for(const k of ['burst','guard','cd','sd','stun','immune','ct','mag'])p[k]=Math.max(0,p[k]-dt);if(!p.ct)p.chain=0;
-  p.shoot=false;const len=Math.hypot(c.x,c.y),speed=(withBall(i)? .88:1)*(i===1&&!online?252:302)*(s.rule===2&&!s.ot&&s.field.holder===i ? .78 : s.rule===7&&!s.ot&&s.field.king===i ? .87 : 1)*(p.wind?1.45:1)*(p.slow? .5:1)/Math.max(len,1);
+  p.shoot=false;const len=Math.hypot(c.x,c.y),speed=(withBall(i)? .88:1)*(i===1&&!online?challenge[difficulty].duelSpeed:302)*(s.rule===2&&!s.ot&&s.field.holder===i ? .78 : s.rule===7&&!s.ot&&s.field.king===i ? .87 : 1)*(p.wind?1.45:1)*(p.slow? .5:1)/Math.max(len,1);
   if(!p.stun&&!p.burst){
     if(c.block&&!p.sd){p.slow=0;p.guard=1;p.sd=kit(i)[2];event('shield',p,'',team[i])}
     if(c.dash&&withBall(i)){p.shoot=true}

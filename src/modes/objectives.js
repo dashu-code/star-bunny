@@ -91,7 +91,7 @@ function extraCombo(p,i){
 // The bot follows the same targets, cooldowns, physical constraints and scoring checks.
 function arenaBot(dt){
  aiTick-=dt;if(aiTick>0)return;
- const lvl=vectorGame?difficulty:1,p=s.p[1],rival=s.p[0],c=controls[1],r=s.field,d=dxy(p,rival);
+ const lvl=difficulty,p=s.p[1],rival=s.p[0],c=controls[1],r=s.field,d=dxy(p,rival);
  aiTick=[.34,.16,.085][lvl]*rand(.88,1.12);
  let aim,attack=false,travel=true;
  if(s.rule>=5){({aim,attack,travel}=sideBot(lvl,p,rival,d))}else if(s.rule===1){

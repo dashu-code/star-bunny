@@ -22,11 +22,27 @@
   let pointerX = null, previousPointerX = null, lastDir = 1, spawnClock = 0, shake = 0;
   let toast = { text: '', time: 0, max: 1, color: '#fff' };
   let audioCtx = null, soundOn = true;
+  let grade = readGrade('classic');
+  const recordKey = () => grade === 1 ? 'starBunnyBest' : 'starBunnyBest.' + grade;
+  const bar = document.getElementById('gradeBar');
+  const displayGrade = gradeControl(bar, gradeNames, n => {
+    if (state !== 'ready' && state !== 'over') return;
+    grade = n; writeGrade('classic', n); loadGrade();
+  });
+  function loadGrade() {
+    best = 0;
+    try { best = Number(localStorage.getItem(recordKey()) || 0); } catch (_) {}
+    bestEl.textContent = best;
+    missionGoal = challenge[grade].order;
+    displayGrade('难度', grade, gradeNote('classic', grade));
+  }
+  loadGrade();
+  const help = document.getElementById('manualBtn');
+  help.onclick = () => { if (state !== 'playing') showHandbook({scope:'classic',selected:'classic',grade}); };
+  bindHelpKey(help.onclick);
   try {
-    best = Number(localStorage.getItem('starBunnyBest') || 0);
     soundOn = localStorage.getItem('starBunnySound') !== 'off';
   } catch (_) {}
-  bestEl.textContent = best;
   updateSoundButton();
 
   function resize() {
@@ -73,6 +89,8 @@
     toast = { text, color, time: duration, max: duration };
   }
   function showOverlay(title, description, mascot, buttonText, tinyText) {
+    bar.hidden = state === 'paused';
+    help.disabled = false; shade.inert = false;
     titleEl.textContent = title;
     descEl.textContent = description;
     mascotEl.textContent = mascot;
@@ -82,7 +100,7 @@
     shade.classList.remove('hidden');
   }
   function reset() {
-    score = 0; lives = 3; elapsed = 0; level = 1; roundTime = ROUND_SECONDS; missionGoal = 8; missionCount = 0; clearedRounds = 0;
+    score = 0; lives = 3; elapsed = 0; level = 1; roundTime = ROUND_SECONDS; missionGoal = challenge[grade].order; missionCount = 0; clearedRounds = 0;
     shield = 0; magnet = 0; slow = 0; dashTime = 0; dashCooldown = 0; invuln = 0;
     combo = 0; comboTimer = 0; nearMisses = 0; spawnClock = .35; shake = 0;
     items = []; particles = []; toast.time = 0; keys.clear(); pointerX = null; previousPointerX = null; lastDir = 1;
@@ -94,18 +112,18 @@
     const isBest = score > best;
     if (isBest) {
       best = score; bestEl.textContent = best;
-      try { localStorage.setItem('starBunnyBest', String(best)); } catch (_) {}
+      try { localStorage.setItem(recordKey(), String(best)); } catch (_) {}
     }
     playTone(isBest ? 880 : 220, .28, isBest ? 'triangle' : 'sawtooth', .045);
     const minutes = Math.floor(elapsed / 60), seconds = Math.floor(elapsed % 60).toString().padStart(2, '0');
-    showOverlay(isBest ? '新纪录！太厉害啦！' : '本次航行结束', `得分 ${score} · 坚持 ${minutes}:${seconds} · 完成 ${clearedRounds} 段订单${isBest ? '。兔兔刷新了自己的纪录！' : '。再来一局，把连击和订单都冲高吧！'}`, isBest ? '🐰✨' : '🐰💫', '再玩一次', '电脑：← → 移动，Shift / 空格冲刺，长按 P 或暂停按钮 0.5 秒暂停<br>手机：滑动或按左右键，点 ⚡ 冲刺');
+    showOverlay(isBest ? '新纪录！太厉害啦！' : '本次航行结束', `${gradeNames[grade]} · 得分 ${score} · 坚持 ${minutes}:${seconds} · 完成 ${clearedRounds} 段订单${isBest ? '。兔兔刷新了自己的纪录！' : '。再来一局，把连击和订单都冲高吧！'}`, isBest ? '🐰✨' : '🐰💫', '再玩一次', '电脑：← → 移动，Shift / 空格冲刺，长按 P 或暂停按钮 0.5 秒暂停<br>手机：滑动或按左右键，点 ⚡ 冲刺');
   }
   function startOrResume() {
+    if (manualBook.open || state === 'playing') return;
+    shade.inert = true; help.disabled = true;
     if (state === 'paused') {
       state = 'playing'; syncPause(); shade.classList.add('hidden'); pauseBtn.textContent = 'Ⅱ'; last = performance.now(); return;
     }
-    if (state === 'playing') return;
-    showOverlay('星际兔兔快递', '每 28 秒完成一段星星订单，订单达成有额外奖励！撞上陨石会失去爱心，连击、擦弹和道具能帮你冲更高分。', '🐰', '开始送货！', '电脑：← → 移动，Shift / 空格冲刺，长按 P 或暂停按钮 0.5 秒暂停<br>手机：滑动或按左右键，点 ⚡ 冲刺');
     reset();
   }
   startBtn.addEventListener('click', startOrResume);
@@ -218,6 +236,7 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     burst(player.x, player.y, '#81f5ff', 12); playTone(380, .17, 'triangle', .05);
   }
   function onKeyDown(e) {
+    if (manualBook.open || (state !== 'playing' && e.target.closest?.('button,a'))) return;
     const key = e.key.toLowerCase();
     if (['arrowleft', 'arrowright', ' ', 'shift'].includes(key)) e.preventDefault();
     if (e.defaultPrevented && (key === 'p' || key === 'enter')) return;
@@ -243,7 +262,8 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
   function spawn(typeOverride) {
     const roll = Math.random();
     const type = typeOverride || (roll < .50 ? 'star' : roll < .77 ? 'rock' : roll < .85 ? 'comet' : roll < .90 ? 'carrot' : roll < .95 ? 'magnet' : roll < .99 ? 'slow' : 'gem');
-    const scale = 1 + Math.min(level - 1, 9) * .105;
+    const danger = type === 'rock' || type === 'comet';
+    const scale = (1 + Math.min(level - 1, 9) * .105) * (danger ? challenge[grade].hazard : 1);
     const radius = { star: 15, gem: 17, rock: 20 + Math.random() * 8, comet: 18, carrot: 17, magnet: 18, slow: 18 }[type];
     let x = 28 + Math.random() * (W - 56), vx = 0;
     if (type === 'comet') { const fromLeft = Math.random() < .5; x = fromLeft ? 22 : W - 22; vx = (fromLeft ? 1 : -1) * (95 + Math.random() * 70) * scale; }
@@ -372,7 +392,7 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     } else {
       showToast(`订单超时 ${missionCount}/${missionGoal}，继续加油！`, '#c9caff', 1.7);
     }
-    level++; missionGoal = 8 + Math.min(level - 1, 8) * 2; missionCount = 0; roundTime = ROUND_SECONDS;
+    level++; missionGoal = challenge[grade].order + Math.min(level - 1, 8) * 2; missionCount = 0; roundTime = ROUND_SECONDS;
   }
   function update(dt) {
     elapsed += dt; roundTime -= dt;

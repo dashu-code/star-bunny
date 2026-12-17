@@ -5,6 +5,7 @@ const rift=()=>s.mode===8, voyage=()=>s.mode===6||s.mode===7||rift(), mellow=()=
 const mission=['回收能源','护送方舟','击破守卫'], hub={x:600,y:334};
 const blank=()=>({x:0,y:0,dash:false,guard:false,q:false});
 let input=seats.map(blank),s={phase:'lobby',mode:0,hard:false,mate:1,fill:false,paused:false,roster:[1,0,0,0],skins:[0,2,3,6],ready:[],rev:0,clock:0,stamps:[],p:[],fx:[]};
+const teamRules=()=>challenge[partyGrade(s)];
 const isBot=p=>!p.id||s.roster[p.i]!==p.id;
 const blue=i=>i===0||i===s.mate;
 const side=i=>s.mode===1?(blue(i)?cyan:pink):inks[i];
@@ -25,7 +26,7 @@ function start(fresh=false){
  if(!host||s.phase!=='lobby'||s.roster.some((id,i)=>i&&id&&!s.ready[i]))return;
  if(voyage()&&!canEmbark(fresh))return;
  s.draw=false;s.match=uid();s.p=seats.filter(inLine).map(i=>({i,id:s.roster[i],skin:s.skins[i],score:0,hits:0,rescues:0,deliver:0,escort:0,dmg:0,heat:0,burn:0}));
- s.spares=!s.mode&&s.p.length===1&&!s.hard?2:0;s.stamps=[];s.winners=[];s.stage=0;s.order=s.p.map(p=>p.i);resetReady();if(voyage())embark(fresh);else beginStage();
+ s.spares=!s.mode&&s.p.length===1?teamRules().spares:0;s.stamps=[];s.winners=[];s.stage=0;s.order=s.p.map(p=>p.i);resetReady();if(voyage())embark(fresh);else beginStage();
 }
 function resetPilot(p,x,y){Object.assign(p,{x,y,dx:0,dy:0,face:x>600?-1:1,cd:0,sd:0,qd:0,burst:0,guard:0,gold:0,slow:0,wind:0,stun:0,inv:0,knockX:0,knockY:0,zone:null,hp:4,down:0,revive:0,carry:false,shot:0,beam:0,think:0})}
 function beginStage(){
@@ -40,10 +41,10 @@ function beginStage(){
   resetPilot(p,x,y);
  }
  if(!s.mode){
-  s.time=[35,38,47][s.stage]-(s.hard?6:0);s.done=0;s.goal=2+n;
+  s.time=[35,38,47][s.stage]+teamRules().arkTime;s.done=0;s.goal=2+n;
   if(!s.stage){s.ark={...hub};s.drops=seeds.map(([x,y])=>({x,y}))}
   if(s.stage===1){s.progress=0;s.ark=route(0)}
-  if(s.stage===2){const max=Math.round((n===1?68:27+58*n)*(s.hard?1.13:1));s.boss={x:825,y:334,hp:max,max}}
+  if(s.stage===2){const max=Math.round((n===1?68:27+58*n)*teamRules().arkBoss);s.boss={x:825,y:334,hp:max,max}}
  }else if(mellow()){startMellow()}else if(s.mode===1){s.overtime=0;s.cart={x:600,y:334};s.push=0;s.time=60;s.boost=0;s.boostSide=-1;s.spawn=5}
  else{
   if(s.stage%n===0){for(let j=n-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[s.order[k],s.order[j]]=[s.order[j],s.order[k]]}}
@@ -95,7 +96,7 @@ function move(p,dt){
   [p.dx,p.dy]=mag>.1?[c.x/mag,c.y/mag]:a?towards(p,a):[p.face,0];p.burst=.19;p.cd=2.4;if(voyage())voyageDash(p);
  }
  c.q=c.guard=c.dash=false;
- const speed=(isBot(p)?233:285)*(p.slow?.5:1)*(p.wind?1.45:1)*(s.hot===p.i?1.22:1)*(p.carry?.87:1);
+ const speed=(isBot(p)?(s.mode===1||s.mode===2?teamRules().botSpeed:233):285)*(p.slow?.5:1)*(p.wind?1.45:1)*(s.hot===p.i?1.22:1)*(p.carry?.87:1);
  if(!p.stun){p.x+=dt*(p.burst?p.dx*908:x*speed);p.y+=dt*(p.burst?p.dy*908:y*speed);if(x)p.face=Math.sign(x)}
  p.x+=dt*p.knockX;p.y+=dt*p.knockY;p.knockX*=Math.exp(-dt*6);p.knockY*=Math.exp(-dt*6);
  if(p.zone&&p.skin===1){
@@ -128,13 +129,13 @@ function damage(p){if(p.down||safe(p)||p.burst||p.inv)return;p.inv=1.25;p.hp--;e
 function danger(dt){
  const alive=s.p.filter(p=>!p.down);
  if((s.spawn-=dt)<=0&&alive.length){
-  s.spawn=(s.hard?1.12:1.68)-.11*s.stage;
+  s.spawn=teamRules().alarm-.11*s.stage;
   const targets=alive.slice().sort(()=>Math.random()-.5).slice(0,1+Math.floor(alive.length/2));
-  for(const a of targets)s.ground.push({x:a.x,y:a.y,t:s.hard?.9:1.15,r:78});
+  for(const a of targets)s.ground.push({x:a.x,y:a.y,t:teamRules().warning,r:78});
   s.ground.push({x:rand(80,1120),y:rand(130,530),t:1.2,r:74});
  }
  if((s.wave-=dt)<=0){
-  s.wave=(s.hard?2:2.7)-s.stage*.32;
+  s.wave=teamRules().wave-s.stage*.32;
   if(s.boss){const b=s.boss,fast=b.hp<b.max*.48,n=fast?14:10;if(fast)s.wave*=.8;
    for(let k=0;k<n;k++){const a=k*TAU/n+s.elapsed*.44;s.bolts.push({x:b.x,y:b.y,vx:Math.cos(a)*168,vy:Math.sin(a)*168})}
   }else{const x=Math.random()>.5?0:1200;
@@ -206,7 +207,9 @@ function hot(dt){
 }
 // Bots choose objectives, rescue partners, avoid telegraphs and try to intercept carriers.
 function bot(p){
- if(p.think>0||p.down)return;p.think=rand(.14,.27);
+ if(p.think>0||p.down)return;
+ const brain=s.mode===1||s.mode===2?teamRules():challenge[1];
+ p.think=rand(.14,.27)*brain.react;
  let q=null,dash=false,block=false,cast=false;
  if(!s.mode){
   const help=nearest(p,s.p.filter(a=>a.down));
@@ -230,7 +233,7 @@ function bot(p){
    dash=d<170;block=d<106;cast=d<200}
  }
  if(!q)return;const [x,y]=dxy(p,q)<21?[0,0]:towards(p,q);
- input[p.i]={x,y,guard:block&&Math.random()<.67,dash,q:cast&&Math.random()<.38};
+ input[p.i]={x,y,guard:block&&Math.random()<brain.block,dash,q:cast&&Math.random()<brain.cast};
 }
 function step(dt){
  if(s.paused)return;s.clock+=dt;

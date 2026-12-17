@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090d24">
-<title>星际兔兔快递</title>
+<title>经典单人 · 星际兔兔快递</title>
 <style>@@classic.css@@</style>
-</head>
+<style>@@handbook.css@@</style></head>
 <body>
 <main class="app">
-  <header class="topline"><div class="brand"><a id="hubBack" href="星际兔兔快递.html#home">← 游戏大厅</a><span>经典单人</span></div><div class="header-actions"><div class="best">🏆 最佳 <b id="best">0</b></div><button class="icon-btn" id="sound" aria-label="切换音效" title="切换音效">🔊</button><button class="icon-btn" id="pause" aria-label="暂停" title="暂停">Ⅱ</button></div></header>
+  <header class="topline"><div class="brand"><a id="hubBack" href="星际兔兔快递.html#home">← 游戏大厅</a><span>经典单人</span></div><div class="header-actions"><div class="best">🏆 最佳 <b id="best">0</b></div><button class="icon-btn" id="manualBtn" title="玩法手册 (H)" aria-label="玩法手册" aria-haspopup="dialog">?</button><button class="icon-btn" id="sound" aria-label="切换音效" title="切换音效">🔊</button><button class="icon-btn" id="pause" aria-label="暂停" title="暂停">Ⅱ</button></div></header>
   <section class="stage" aria-label="星际兔兔快递游戏">
     <canvas id="game" aria-label="游戏画面"></canvas>
     <div class="shade" id="shade">
       <div class="card">
         <div class="mascot" id="mascot">🐰</div>
-        <h1 id="title">星际兔兔快递</h1>
-        <p class="desc" id="desc">每 28 秒完成一段星星订单，订单达成有额外奖励！撞上陨石会失去爱心，连击、擦弹和道具能帮你冲更高分。</p>
-        <div class="pillrow"><span class="pill">⭐ 28 秒星星订单 · 完成有奖</span><span class="pill">✨ 连击加分 · 惊险擦弹 +5</span><span class="pill">⚡ 冲刺 · 🧲磁力 · 🕰️减速 · 🥕护盾</span></div>
+        <h1 id="title">经典单人</h1>
+        <p class="desc" id="desc">接星星完成 28 秒订单，避开陨石。各难度分别记录最高分。</p>
+        <div id="gradeBar" class="classicGrade"></div>
         <button class="start" id="start">开始送货！</button>
         <p class="tiny">电脑：← → 移动，Shift / 空格冲刺，长按 P 或暂停按钮 0.5 秒暂停<br>手机：滑动或按左右键，点 ⚡ 冲刺</p>
       </div>

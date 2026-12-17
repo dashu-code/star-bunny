@@ -1,7 +1,6 @@
 // @part entry/party
 // @part ui/canvas
 // @part characters/party
-// @part modes/party-names
 // @part ui/party-reactions
 // @part core/squad
 // @part modes/casual

@@ -8,7 +8,7 @@ const root=fileURLToPath(new URL('../src/',import.meta.url));
 const read=name=>readFileSync(root+name+'.js','utf8');
 const entry=read('entry/party');
 const code=[entry.slice(entry.indexOf(' const rand='),entry.indexOf(' let g=')),
-  read('ui/canvas'),read('characters/party'),read('core/squad'),compileContent(root),read('levels/routes'),
+  read('ui/canvas'),read('characters/party'),read('modes/challenge'),read('modes/party-names'),read('core/squad'),compileContent(root),read('levels/routes'),
   read('storage/voyage').split('const vDisk=')[0],read('network/party'),
   read('modes/dock'),read('modes/expedition'),read('modes/rift'),read('modes/rift-combat')].join('\n');
 // 固定随机序列，仅在本测试的私有作用域内替换。任何误写远征槽都会使测试失败。
@@ -18,7 +18,7 @@ const create=Function('Math','assert',`'use strict';
  let dirty=false,bytes=0;
  const ws={readyState:1,bufferedAmount:0,send(msg){bytes=Math.max(bytes,Buffer.byteLength(msg))}};
  ${code}
- return {s,command,step,sync,bytes:()=>bytes,commitVoyage,riftBuy,riftFire,riftCharge,riftDash,
+ return {s,command,step,sync,setPartyGrade,bytes:()=>bytes,commitVoyage,riftBuy,riftFire,riftCharge,riftDash,
    riftPilotTick,riftIntercept,riftMailTick,riftBossTick,hitEnemy,maxHull,beginVoyage,phase,portResult,
    makeRun,encodeRun,decodeRun,descendRift,newRift,showRiftDock,
    setup(n,seed){s.mode=8;s.roster=seats.map(i=>i<n?i+1:0);s.ready=[1,1,1,1];start();s.v.seed=seed}
@@ -31,6 +31,23 @@ function game(n=1,seed=451){
   g.depart=k=>{g.vote(0,k);g.commitVoyage();assert.equal(g.s.phase,'count')};
   return g;
 }
+for(const level of [0,1,2]){
+  const g=game(),s=g.s,hp=[10,8,7][level],factor=[.8,1,1.2][level];
+  g.setPartyGrade(s,level);g.depart(0);
+  assert.equal(s.p[0].hp,hp);assert.equal(s.fight.scale,factor);
+  s.stage=5;g.beginVoyage(6,0,s.fight.run);
+  assert.equal(s.boss.max,Math.round(1420*factor));
+  // 同一个长篇进度切换难度，不应把临时参数写回存档。
+  for(const mode of [6,7]){
+    s.mode=mode;s.stage=0;s.v=g.makeRun(mode);
+    const save=g.encodeRun(s.v,1);g.setPartyGrade(s,1);g.beginVoyage(0,0);
+    const baseline=s.fight.scale;
+    g.setPartyGrade(s,level);g.beginVoyage(0,0);
+    assert.equal(s.p[0].hp,hp);assert.equal(s.fight.scale,baseline*factor);
+    assert.equal(g.encodeRun(s.v,1),save);assert.equal(JSON.parse(save).length,27);
+  }
+}
+console.log('OK  three grades: launch HP, rift boss, both campaign scales and unchanged saves');
 {
   const g=game(4),s=g.s;
   g.vote(1,1);g.vote(2,2);g.vote(3,9);g.commitVoyage();assert.equal(s.phase,'dock');
