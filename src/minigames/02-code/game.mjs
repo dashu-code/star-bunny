@@ -1,4 +1,5 @@
 export default {
+  badge: ["数字推理","M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"],
   name: '频段破译',
   counter: '尝试',
   instructions: n => [`找出由 ${n} 个不同数字组成的密码。`,'绿：数字和位置都对。黄：数字正确但位置不对。可重复试验。'],

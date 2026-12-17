@@ -11,7 +11,7 @@ function applySeries(n){
 }
 function applyKind(k){
  if(me||!editable()||!Number.isInteger(k)||!circuits[k]||s.load.kind===k)return;
- s.load.kind=k;saveSelection('rule',k);if(online)s.ready=[false,false];setupChanged();
+ s.load.kind=k;if(!online&&!vectorGame)difficulty=practiceLevel(k);saveSelection('rule',k);if(online)s.ready=[false,false];setupChanged();
 }
 function applyLook(i,k){
  if(!editable()||!Number.isInteger(k)||!looks[k])return;
@@ -100,7 +100,7 @@ function initGarage(){initBook();
   for(const key of ['fill','stroke','stop-color'])art.querySelectorAll(`[${key}]`).forEach(n=>{if(/^#[bcde][0-9a-f]f[f9][0-7][0-9a-f]$/i.test(n.getAttribute(key)))n.dataset.suit=key});
  }
  formats.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.disabled=!!me;b.onclick=()=>{applySeries(i+1);tone(500+i*40,.1)};$('seriesList').append(b)});
- [0,1,2,3,5,6,7,4,RING].forEach(i=>{const m=circuits[i];
+ [...circuits].sort((a,b)=>a.order-b.order).forEach(m=>{const i=m.slot;
   const el=document.createElement('button');el.innerHTML=`<span class="circuitIcon">${iconFor(i)}</span><span><b>${m.name}<em>${m.tag}</em></b><small>${m.brief}</small></span>`;
   el.dataset.kind=i;el.style.setProperty('--paint',m.color);el.onclick=()=>{applyKind(i);tone(500+i*50,.1)};$('circuitList').append(el);
  });

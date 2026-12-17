@@ -13,45 +13,23 @@ function bindHelpKey(open){
   e.preventDefault();open();
  });
 }
-const teamLessons=[
- ['回收能源送到中央，站进绿圈护送方舟，最后靠近守卫自动射击。三关都要在倒计时内完成。',
-  '红圈快填满时再冲刺。队友倒下时在身旁停留 1.2 秒可救援。每关恢复生命和技能。全队倒下或超时就失败。难度还影响守卫生命与危险区频率。'],
- ['蓝队向右，红队向左。车圈里人数更多的一方推车。推到底直接获胜，否则 60 秒后比较位置。',
-  '一人守圈，一人拿金晶。己方有人在圈内时，金晶让推力多算一人，持续 4 秒。僵持或反推时最多加时 12 秒。'],
- ['碰到别人就能传出熔核。每轮结束时没有持核的人各得 3 分，捡金晶另加 1 分。六轮后总分最高者胜。',
-  '接核后有 1.35 秒不能传回。用护盾或金身防接核，不要一直追同一个人。同分比较累计持核时间，越短越好。'],
- ['按虚线提示穿过金色星环。每环 10 分，每连完 8 环再加 20 分。', '飞进当前环时就朝下一个环转弯，目标各自独立，不用避让队友。'],
- ['任选一朵花苞，靠近并停留 0.6 秒。每朵 10 分，每开满 7 朵再加 20 分。','从最近的花开始，等花开了再往下一朵移动。提前离开会重置这朵花的进度。'],
- ['左右移动，在判定线接住音符。每个 10 分，漏接不扣分。','看下一颗音符的落点，提前换道。站对位置就会自动演奏，不需要按键打拍。'],
- ['3 章 15 站。选路线、完成任务、装配芯片，击败三大首领。靠近敌机自动射击，紫色巢核要进圈打。',
-  '精英路线敌人更强、合金翻倍。可选解谜成功加 2 合金并降低本站敌人生命 15%。首领锁盾时先击破两枚巢核。'],
- ['6 章 36 站。守住中央反应堆，拦截橙色攻城舰。中枢耐久耗尽就要重试本站。',
-  '靠近炮塔小圈可加速射击。用合金升级三座塔，或购买本站补给。首领锁盾时先击破两枚巢核；站间可解谜、投票。'],
- ['自选六种武器之一，六站连战。捡金色邮包送进绿环，赚邮票维修、改装或刷新芯片。首领锁盾时必须送件。全队倒下即结束。',
-  '武器自动瞄准。冲刺穿红弹、开盾瞬间接弹或冲过蓝色电容可超频，下次冲刺放绝招。橙色虚线是敌人突进路线。生命跨站保留。']
-];
-const duelHints=[
- '先沿边缘收星。连到第 5 颗会刷新冲刺，留一次冲刺去抢大星。',
- '对方也在圈里时先把他撞出去。换点前沿虚线提前占位。',
- '带芯会减速。对手靠近时用护盾挡住冲撞，有空再绕金环。',
- '看下一道门的虚线，过门前就开始转弯。直路上再冲刺。',
- '倒计时先看本局目标。随机池包含七种飞行玩法，星港擂台需要单独选择。',
- '结算前优先覆盖金框格。顺着对手刚走过的路反向染色。',
- '足球会自动跟随。带球接近球门，按住上或下再按空格选角。回防时先挡射门线路。',
- '追冠时不要一直跟在身后，先抄近路。拿到王冠后用护盾挡住追兵。',
- '对方格挡时用 K 破防，腾空后用 J 追击。留一次闪避躲开对面的终结技。'
-];
 function guideEntries({scope,role,vector,friends}){
  const results=[];
  for(const area of gameDirectory(role==='guest'?'file':role))for(const item of area.items){
-  const code=item.href.startsWith('#')?item.href.slice(1):item.name==='经典单人'?'classic':'ai';
+  const code=item.href.startsWith('#')?item.href.slice(1):item.id;
   const [kind,id]=code.split('/'),n=Number(id);
   const team=kind==='party',duel=kind==='duel';
   if(scope==='classic'&&kind!=='classic'||scope==='party'&&!team||scope==='versus'&&!duel)continue;
   let name=item.name,goal=item.brief,tip='',controls=[],more=[];
   const move=['WASD / 方向键','移动 · 也可拖动'],dash=['空格','冲刺'],guard=['E','护盾'],skill=['Q','角色专属技'];
+  if(item.engine==='local'){
+   const {name,brief:goal,hint:tip,controls}=item,group=area.name;
+   const search=[name,group,item.tag,goal,tip,...controls.flat()].join(' ').toLowerCase();
+   results.push({item,code,group,name,goal,tip,controls,more:[],key:'local',search});
+   continue;
+  }
   if(team){
-   [goal,tip]=teamLessons[n];
+   [goal,tip]=partyGames[n].lesson;
    if(n>=3&&n<=5){
     controls=[n===5?['A / D 或 ← →','左右移动 · 可拖动']:move];
     more.push(['轻松赛','45 秒一场，不碰撞、不计胜负，角色只影响外观。难度只改变团队摘星目标，个人计分不变。']);
@@ -67,7 +45,7 @@ function guideEntries({scope,role,vector,friends}){
    }
   }else if(duel){
    if(vector)name=circuits[n].name;
-   goal=circuits[n].tip;tip=duelHints[n];
+   goal=circuits[n].tip;tip=circuits[n].hint;
    controls=n===8?[['A / D','移动'],['W / S','二段跳 / 下穿'],['J / 空格','连斩'],['K','重击破防'],['Shift / E','闪避 / 格挡'],['Q / R','角色技 / 终结技']]:[move,n===6?['空格','带球射门 / 冲刺']:dash,n===6?['E','解围 / 护盾']:guard,skill];
    more.push(['胜负与赛制',n===8?'击倒对手或 45 秒后剩余生命更高者胜，平手进入决胜。闪避和格挡冷却减半。':'每局 45 秒，最后 10 秒目标分翻倍。平分时先抢到中央金星者胜。准备页点击玩法名称，选择一局定胜负到九局五胜。']);
    if(n!==8)more.push(['冲刺和反击','不按方向冲刺可自动瞄准。开盾后 0.25 秒内反弹冲撞可刷新冲刺。陨石只在争夺玩法扣 10 分。加时禁用角色技。']);
@@ -122,14 +100,14 @@ function showHandbook(options){
   page.innerHTML=`<div class="hbMeta">${group}　/　${item.tag}</div><h2>${name}</h2>
    <div class="hbGoal">${goal}</div><h3>基本操作</h3><div class="hbKeys">${controls.map(([k,a])=>`<div><kbd>${k}</kbd>${a}</div>`).join('')}</div>
    <div class="hbTip"><b>实战提示</b>${tip}</div>
-   <h3>${pvp?'真人对战':key==='duel'?'AI 难度':casual?'星级目标 · '+playerCount+' 人':'难度对照'}</h3>
-   ${pvp?'<div>双方属性公平，不套用陪练难度。房主选玩法和赛制，双方准备后开始。</div>':names.map((label,i)=>`<div class="hbLevel ${matched&&i===grade?'chosen':''}"><b>${label}</b><span>${gradeNote(key,i,playerCount)}</span>${matched&&i===grade?'<em>当前</em>':''}</div>`).join('')}
+   <h3>${key==='local'?'本机单人':pvp?'真人对战':key==='duel'?'AI 难度':casual?'星级目标 · '+playerCount+' 人':'难度对照'}</h3>
+   ${key==='local'?'<div>仅在本机运行，不使用联机房间。</div>':pvp?'<div>双方属性公平，不套用陪练难度。房主选玩法和赛制，双方准备后开始。</div>':names.map((label,i)=>`<div class="hbLevel ${matched&&i===grade?'chosen':''}"><b>${label}</b><span>${gradeNote(key,i,playerCount)}</span>${matched&&i===grade?'<em>当前</em>':''}</div>`).join('')}
    ${more.map(([title,body])=>`<details><summary>${title}</summary><div>${body}</div></details>`).join('')}
    ${skills&&code!=='duel/8'?`<details><summary>八种角色专属技能</summary>${skills()}</details>`:''}
    `;
   if(launch){
-   action.href=item.href;action.textContent='进入准备　→';
-   action.setAttribute('aria-label','进入'+name+'准备');
+   action.href=item.href;action.textContent=key==='local'?'开始游戏　→':'进入准备　→';
+   action.setAttribute('aria-label','进入'+name+(key==='local'?'':'准备'));
    action.onclick=()=>{launch(item);book.close()};
   }
   const term=input.value.trim().toLowerCase();

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "classic",
+  "engine": "solo",
+  "section": "solo",
+  "slot": 1,
+  "order": 1,
+  "name": "经典单人",
+  "tag": "街机无尽",
+  "brief": "左右移动接住星星，躲过陨石。每 28 秒完成一份新订单。",
+  "color": "#ffcc66",
+  "icon": "M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z",
+  "skin": 0
+}

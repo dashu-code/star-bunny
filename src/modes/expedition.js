@@ -2,18 +2,17 @@
 const hardPoints=[[194,200],[1006,460],[202,459],[1000,190],[595,172],[621,497]];
 const targetPoint=(i,f=s.fight)=>{const [x,y]=hardPoints[(i+f.offset)%6];return {x,y}};
 const convoy=t=>({x:115+970*t,y:334+146*Math.sin(t*3*pi+s.fight.offset)});
-const gunPosts=[[380,345],[605,182],[820,345]];
 const maxHull=()=>teamRules().hull+2*s.v.mods[4]+(s.fight.boost?3:0);
+function campaignScale(v,risk,n){
+ return stageAt(v,s.stage).hpScale*(1+.075*s.stage)*(1+.7*(n-1))*(risk?1.2:1)*(v.hack?.85:1)*teamRules().enemy;
+}
 function beginVoyage(kind,risk,run=null){
  const v=s.v,n=s.p.length,ch=run?(s.stage===riftLast?5:(v.seed+s.stage)%5):worldAt(s.mode,s.stage),boss=kind===6;
  const f=s.fight={kind,risk,boost:!!s.boostNext,ch,kills:0,phase:0,alert:3,beat:0,spawn:1,serial:0,offset:randPort(v.seed,80+s.stage)%6,
-  scale:run?1:stageAt(v,s.stage).hpScale*(1+.075*s.stage)*(1+.7*(n-1))*(risk?1.2:1)*(v.hack?.85:1)*teamRules().enemy,foes:[],rays:[],towers:[],repair:0,progress:0,part:0,pack:0,arrived:0};
+  scale:run?1:campaignScale(v,risk,n),foes:[],rays:[],towers:[],repair:0,progress:0,part:0,pack:0,arrived:0};
  s.fx=[];s.bolts=[];s.ground=[];s.drops=[];s.stamps=[];s.elapsed=0;s.time=99999;s.hot=-1;s.ark=null;s.boss=null;
- if(run)f.run=run;else s.spares=n===1?1:0;
- if(hold()){
-  f.base=f.maxBase=15+ch*2+(f.boost?6:0);
-  f.towers=gunPosts.map(([x,y],i)=>({x,y,i,l:v.guns[i],cd:0,hot:false}));
- }
+ if(run)f.run=run;
+ else partyRules[s.mode].prepare(f,v,ch,n);
  for(const [i,p] of s.p.entries()){
   const hp=p.hp;
   resetPilot(p,kind===2?150:480+i%2*105,260+Math.floor(i/2)*120);
@@ -76,16 +75,6 @@ function aimPilot(p,dt){
  p.shot=.39/(1+v[1]*.18);hitEnemy(target,power);ray(p,target,heavy?amber:side(p.i),heavy?7:3);
  if(v[9]&&(target.k<4||target.k===5))target.frost=1.4;
  if(v[2]){const b=nearest(target,list.filter(a=>a!==target&&a.k!==4));if(b&&dxy(b,target)<235){hitEnemy(b,power*.25*v[2]);ray(target,b,violet)}}
-}
-function turretTick(dt){
- for(const a of s.fight.towers){
-  a.hot=s.p.some(p=>!p.down&&dxy(p,a)<80);a.cd-=dt;if(a.cd>0)continue;
-  const e=nearest(a,s.fight.foes.filter(e=>e.k!==4&&e.hp>0));if(!e||dxy(a,e)>240+12*a.l)continue;
-  const dmg=[1.4,2.6,4.8][a.i]*(1+.33*a.l)*(1+.33*(s.p.length-1));a.cd=[.37,.92,1.55][a.i]*(a.hot?.45:1);
-  hitEnemy(e,dmg);ray(a,e,[mint,cyan,amber][a.i],a.i===2?6:2);
-  if(a.i===1)e.ice=1.25;
-  if(a.i===2){effect(e,'',amber,99);for(const b of s.fight.foes)if(e!==b&&b.k!==4&&dxy(e,b)<104)hitEnemy(b,dmg*.68)}
- }
 }
 function barrage(e,angle,n,arc,speed){
  for(let i=0;i<n&&s.bolts.length<50;i++){

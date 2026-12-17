@@ -1,5 +1,6 @@
 const sum=a=>a.reduce((n,v)=>n+Math.max(v,0),0);
 export default {
+  badge: ["心算组合","M3 7h8M7 3v8m7-4h7M4 15l6 6m0-6-6 6m10-5h7m-7 4h7"],
   name:'精准配重',
   instructions:n=>[`选出恰好 ${n} 件货物，凑出金色目标重量。`,'点一下装载，再点卸下。左上角显示当前 / 目标，允许多种解法。'],
   setup(p,roll){

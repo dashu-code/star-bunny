@@ -18,6 +18,7 @@ function solution({a,n}) {
   return best;
 }
 export default {
+  badge: ["连锁翻转","M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M7 12a5 5 0 1 1 10 0 5 5 0 1 1-10 0"],
   name: '熄灭警报',
   instructions: () => ['熄灭所有亮起的橙色警报灯。','每次点击会翻转自身和上下左右四邻的状态。试着从第一行推到末行。'],
   setup({a,n},roll) {

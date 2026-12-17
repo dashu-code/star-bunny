@@ -7,10 +7,9 @@ const settings=[
  {speed:222,think:.159,attack:.44,shield:.62,lead:.32},
  {speed:279,think:.088,attack:.74,shield:.86,lead:.9}
 ];
-let difficulty=1,record=[0,0],finger=null,seq=0,aiTick=0,muted=false,audio;
+let difficulty=readGrade('ai','rushLevel'),record=[0,0],finger=null,seq=0,aiTick=0,muted=false,audio;
 try{
  muted=localStorage.rushMute==='1';
- if(['0','1','2'].includes(localStorage.rushLevel))difficulty=+localStorage.rushLevel;
  const history=JSON.parse(localStorage.rushRecord||'null');
  if(Array.isArray(history)&&history.length===2&&history.every(n=>Number.isSafeInteger(n)&&n>=0))record=history;
 }catch{}

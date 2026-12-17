@@ -13,14 +13,10 @@
 // @part storage/voyage
 // @part modes/dock
 // @part modes/expedition
-// @part modes/rift
-// @part modes/rift-contracts
-// @part modes/rift-builds
-// @part modes/rift-combat
+// @games party
 // @part minigames/radio
 // @part ui/expedition
 // @part ui/dock
-// @part ui/rift
 // @part ui/radio
 // @part ui/ready
 // @part ui/lobby

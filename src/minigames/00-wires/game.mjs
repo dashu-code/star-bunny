@@ -12,6 +12,7 @@ function flood(a,n) {
   return lit;
 }
 export default {
+  badge: ["旋转接线","M3 4h5v8h8V4h5M12 12v9M2 2h3v4H2zM19 2h3v4h-3zM10 19h4v3h-4z"],
   name: '星链接驳',
   instructions: () => ['转动导线，让所有节点连上左上角的电源。','点击旋转 90°。亮绿色表示已通电，先看四角的接口。'],
   setup({a,n},roll) {

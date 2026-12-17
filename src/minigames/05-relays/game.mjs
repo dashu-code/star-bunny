@@ -5,6 +5,7 @@ function attacks(i,j,n){
 const conflict=(a,i,n)=>a.some((v,j)=>v&&attacks(i,j,n));
 const goal=n=>n===3?2:n;
 export default {
+  badge: ["棋盘布局","M7 21l5-13 5 13M5 3q-6 5 0 10M19 3q6 5 0 10M10 8a2 2 0 1 1 4 0 2 2 0 1 1-4 0"],
   name:'静默天线',
   instructions:n=>[`部署 ${goal(n)} 座天线，任意两座不能同行、同列或同斜线。`,'金色主站固定。点击空位架设，再点拆除。红色表示有干扰。'],
   setup({a,n},roll){

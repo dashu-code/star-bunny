@@ -148,4 +148,5 @@ function tick(now){const dt=clamp((now-last)/1000,0,.1);last=now;cinema+=dt;netA
 }
 initGarage();
 if(authority&&initialRoute.choice!==null)s.load.kind=initialRoute.choice;
+difficulty=practiceLevel(s.load.kind);
 renderMenu();connect();draw(0);requestAnimationFrame(tick);

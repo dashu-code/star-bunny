@@ -1,4 +1,5 @@
 // 直接运行游戏使用的配置、说明索引与模拟函数，不接触浏览器或用户存档。
+import { catalog,compileRules,readGames } from '../tools/modules.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
@@ -6,16 +7,22 @@ function section(name,from,to){
   const text=read(name),i=text.indexOf(from),j=text.indexOf(to,i+from.length);
   assert.ok(i>=0&&j>i,'missing section in '+name);return text.slice(i,j);
 }
-const config=read('modes/challenge');
-const handbook=[config,read('modes/circuits'),read('modes/party-names'),read('modes/directory'),
-  section('ui/handbook','const teamLessons=','function showHandbook(')].join('\n');
+const extra=readGames().local;
+const config=catalog()+read('storage/module')+read('modes/challenge');
+const handbook=[config,read('modes/directory'),
+  section('ui/handbook','function guideEntries(','function showHandbook(')].join('\n');
 const library=Function('localStorage',`'use strict';${handbook}
-  return {readGrade,writeGrade,partyGrade,setPartyGrade,gradeNote,guideEntries}`);
+  return {teamPreference,readGrade,writeGrade,partyGrade,setPartyGrade,gradeNote,guideEntries}`);
 const pref=new Map(),rules=library({getItem:k=>pref.get(k),setItem:(k,v)=>pref.set(k,v)});
 const {readGrade,writeGrade,partyGrade,setPartyGrade,gradeNote,guideEntries}=rules;
-assert.equal(readGrade('duel'),1);
-writeGrade('party.0',0);writeGrade('party.8',2);
-assert.equal(readGrade('party.0'),0);assert.equal(readGrade('party.8'),2);
+pref.set('starBunny.level.party.8','0');assert.equal(rules.teamPreference(8),0);
+pref.set('starBunny.level.duel','2');
+assert.equal(readGrade('ball','starBunny.level.duel'),2);
+writeGrade('ball',0);
+assert.equal(readGrade('ball','starBunny.level.duel'),0);
+assert.equal(readGrade('ink','starBunny.level.duel'),2);
+writeGrade('ark',0);writeGrade('rift',2);
+assert.equal(readGrade('ark'),0);assert.equal(readGrade('rift'),2);
 pref.set('starBunny.level.duel','-1');assert.equal(readGrade('duel'),1);
 const blocked=library({getItem(){throw Error()},setItem(){throw Error()}});
 blocked.writeGrade('duel',0);assert.equal(blocked.readGrade('duel'),1);
@@ -29,13 +36,14 @@ console.log('OK  isolated preferences, invalid/unavailable storage and old boole
 
 for(const role of ['file','practice','host','guest']){
   const rows=guideEntries({scope:'hub',role});
-  assert.equal(rows.length,20);assert.equal(new Set(rows.map(r=>r.code)).size,20);
+  assert.equal(rows.length,20+extra.length);assert.equal(new Set(rows.map(r=>r.code)).size,20+extra.length);
   for(const r of rows){
+    if(r.key==='local'){assert.ok(r.name&&r.goal&&r.tip&&r.controls.length);continue}
     assert.ok(r.name&&r.goal&&r.tip&&r.controls.length&&r.more.length);
     assert.ok(!r.search.includes('undefined'));
     for(const n of [0,1,2])assert.doesNotMatch(gradeNote(r.key,n,4),/undefined|NaN/);
   }
-  assert.deepEqual(rows.filter(r=>r.search.includes('足球')).map(r=>r.code),['duel/6']);
+  assert.deepEqual(rows.filter(r=>r.key!=='local'&&r.search.includes('足球')).map(r=>r.code),['duel/6']);
   assert.ok(rows.some(r=>r.code==='party/8'&&r.search.includes('投递')));
 }
 const team=guideEntries({scope:'party'}),duels=guideEntries({scope:'versus',vector:true});
@@ -43,11 +51,12 @@ assert.equal(team.length,9);assert.equal(duels.length,9);
 assert.equal(guideEntries({scope:'classic'}).length,1);
 assert.match(duels.find(r=>r.code==='duel/8').search,/重击破防/);
 assert.equal(team.find(r=>r.code==='party/5').controls.length,1);
-console.log('OK  20 searchable entries, all roles, scoped instructions and mode-specific controls');
+console.log('OK  all searchable entries, all roles, scoped instructions and mode-specific controls');
 
 const create=Function(`'use strict';const host=true,W=1200,H=660,TAU=2*Math.PI;let dirty=false;
  ${section('entry/party',' const rand=',' let g=')}
  ${config}\n${read('core/squad')}\n${read('modes/casual')}
+ function embark(){} function voyageTick(){} ${compileRules('party')}
  return {s,setPartyGrade,start,beginStage,reward,medal,move,get input(){return input}}`);
 function room(mode,grade,count){
   const g=create();g.s.mode=mode;g.setPartyGrade(g.s,grade);
@@ -89,7 +98,7 @@ const duel=Function('difficulty','online',`'use strict';${config}
  return {speeds,aiTick}`);
 const spawn=Function('grade','Math',`'use strict';${config}
  const W=480,level=1,items=[];
- ${section('entry/classic','function spawn(','function burst(')}
+ ${section('games/classic/rules','function spawn(','function burst(')}
  for(const type of ['rock','comet','star','gem'])spawn(type);return items.map(o=>o.vy)`);
 for(const n of [0,1,2]){
   const bot=duel(n,false);assert.deepEqual(bot.speeds,[302,[201,252,292][n]]);

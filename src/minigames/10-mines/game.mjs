@@ -10,6 +10,7 @@ function reveal(p,k,mines){
   if(!count)for(const i of near)reveal(p,i,mines);
 }
 export default {
+  badge: ["邻格侦察","M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0M6 12a6 6 0 1 1 12 0 6 6 0 1 1-12 0M12 12l8-8"],
   name:'星尘排雷',
   instructions:n=>[`翻开全部安全区，避开 ${n-1} 枚暗雷。`,'数字表示周围八格的雷数。踩雷会标红，多计三次操作，但可以继续。'],
   setup(p,roll){

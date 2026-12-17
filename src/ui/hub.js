@@ -18,9 +18,9 @@ $('manualBtn').onclick=()=>{
 bindHelpKey(()=>$('manualBtn').click());
 
 // 仅记住本标签页最近打开的目录项；链接始终由目录生成，不能直接信任存储值。
-function remember(game){try{sessionStorage.setItem(recentKey,game.name)}catch{}}
+function remember(game){try{sessionStorage.setItem(recentKey,game.id)}catch{}}
 function recentGame(){
- try{const name=sessionStorage.getItem(recentKey);return games.find(m=>m.name===name)}catch{}
+ try{const name=sessionStorage.getItem(recentKey);return games.find(m=>m.id===name||m.name===name)}catch{}
 }
 function cover(area){
  const a=document.createElement('a');
@@ -38,7 +38,7 @@ function tile(area,game){
   poster(art,area.id,game);a.append(art);
  }
  a.insertAdjacentHTML('beforeend',`<div class="copy"><div class="line"><i>${glyph(game.icon)}</i><strong>${game.name}</strong><small>${game.tag}</small></div>
-  <p>${game.brief}</p><span class="enter">进入准备 ${arrow}</span></div>`);
+  <p>${game.brief}</p><span class="enter">${game.engine==='local'?'开始游戏':'进入准备'} ${arrow}</span></div>`);
  a.onclick=()=>remember(game);return a;
 }
 function renderDirectory(focus=false){

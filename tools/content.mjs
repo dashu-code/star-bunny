@@ -25,7 +25,7 @@ export function compileStation(stage, {boss, mode, puzzles, location}) {
 }
 
 function campaign(src, folder, mode, chapters, size, puzzles) {
-  const dir = join(src, 'levels', folder);
+  const dir = join(src, 'games', folder, 'levels');
   const files = readdirSync(dir).filter(n => n.endsWith('.json')).sort();
   // The two fixed-length save slots are also validated by room.cs. Do not silently resize them.
   if (files.length !== chapters) throw Error(`${folder}: 存档格式要求 ${chapters} 章`);
@@ -40,17 +40,33 @@ function campaign(src, folder, mode, chapters, size, puzzles) {
   });
 }
 
-export function compileContent(src) {
+// Published puzzle numbers also determine the board type in snapshots and chapter files.
+const released = ['00-wires','01-lights','02-code','03-twins','04-trail','05-relays','06-tower','07-flash','08-cargo','09-quota','10-mines'];
+export function puzzles(src) {
   const dir = join(src, 'minigames');
   const ids = readdirSync(dir, {withFileTypes:true}).filter(d => d.isDirectory()).map(d => d.name).sort();
-  if (!ids.length) throw Error('没有解谜小游戏');
-  const games = ids.map((id,i) => {
-    if (!/^\d\d-[a-z][a-z0-9-]*$/.test(id) || Number(id.slice(0,2)) !== i) throw Error(`${id}: 小游戏目录须从 00- 开始连续编号`);
+  for (const [i,id] of released.entries()) if (ids[i]!==id) throw Error(`不能移除或重新编号 ${id}`);
+  const seen = new Set();
+  return ids.map((id,i) => {
+    if (!/^\d\d-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || Number(id.slice(0,2)) !== i) throw Error(`${id}: 小游戏目录须从 00- 开始连续编号`);
     const path = join(dir, id, 'game.mjs');
     const code = readFileSync(path,'utf8');
     if (!/^export default \{/m.test(code)) throw Error(`${path}: 需要 export default { ... }`);
+    const name = /^\s*name:\s*['"]([^'"\n]+)['"]/m.exec(code)?.[1];
+    if (!name) throw Error(`${path}: 需要 name 字符串`);
+    if (seen.has(name) || !name.trim() || /[<>]/.test(name)) throw Error(`${path}: 小游戏名称无效或重复`);
+    seen.add(name);
+    return {id, name, code};
+  });
+}
+
+export function compileContent(src) {
+  const modules = puzzles(src);
+  const ids = modules.map(m=>m.id);
+  const games = modules.map(({id, code})=>{
     // Keep helpers private. Do not run plug-in code while creating a package.
-    return `// ${id}\n(() => {\n${code.replace(/^export default \{/m, 'return {')}\n})()`;
+    const body = code.replace(/^export default \{/m, 'return {');
+    return `// ${id}\nObject.assign((() => {\n${body}\n})(), {id:${JSON.stringify(id)}})`;
   });
   const campaigns = {6:campaign(src, 'ember', 6, 3, 5, ids), 7:campaign(src, 'hold', 7, 6, 6, ids)};
   return `const campaigns = ${JSON.stringify(campaigns)};\nconst radioGames = [\n${games.join(',\n')}\n];\n`;

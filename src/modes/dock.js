@@ -5,7 +5,6 @@ function canEmbark(fresh){
  return true;
 }
 function embark(fresh){
- if(rift())return newRift();
  const a=vSlot();s.boostNext=false;s.puzzle=null;s.v=fresh||!a.v?makeRun(s.mode):JSON.parse(JSON.stringify(a.v));
  if(fresh||!a.v||a.recovered){checkpoint();a.recovered=false}
  atDock();

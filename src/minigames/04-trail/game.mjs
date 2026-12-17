@@ -1,5 +1,6 @@
 function neighbours(a,b,n){return Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1}
 export default {
+  badge: ["一笔走完","M3 4h18v16H3v-9h11M10 7l4 4-4 4"],
   name:'单线巡航',
   instructions:()=>['从金色飞船出发，一笔走完全部圆点。','只走上下左右，不能重复。点击已经走过的格子可以退回那一步。'],
   setup(p,roll){

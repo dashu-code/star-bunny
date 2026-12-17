@@ -17,6 +17,7 @@ function solve({a,n,at,box,to}){
   }
 }
 export default {
+  badge: ["推箱路线","M3 6l9-4 9 4v12l-9 4-9-4zM3 6l9 5 9-5M12 11v11M8 4l9 5v4"],
   name:'月港推箱',
   instructions:()=>['把金色货箱推入绿环。','点击身边的格子行走，点击相邻的箱子推动。卡住时点兔子复位。'],
   setup(p,roll){

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "ai",
+  "engine": "solo",
+  "section": "solo",
+  "slot": 0,
+  "order": 0,
+  "name": "极夜疾驰",
+  "tag": "AI 对战",
+  "brief": "调整 AI 难度，选择玩法、赛制和双方角色，练出自己的打法。",
+  "color": "#ccff6d",
+  "icon": "M12 3v4m-2-4h4M3 7h18v14H3zM8 12v2m8-2v2M10 17h4",
+  "skin": 5
+}

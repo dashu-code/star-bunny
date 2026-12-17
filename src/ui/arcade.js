@@ -4,26 +4,13 @@ if(!guest){
   launcher.id='openArcade';launcher.setAttribute('aria-haspopup','dialog');
   launcher.innerHTML=glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17.5h7M17.5 14v7')+`益智街机 · ${radioGames.length}`;
   $('shuffle').after(launcher);box.id='arcade';box.setAttribute('aria-labelledby','arcTitle');document.body.append(box);
-  const badges=[
-    ['旋转接线','M3 4h5v8h8V4h5M12 12v9M2 2h3v4H2zM19 2h3v4h-3zM10 19h4v3h-4z'],
-    ['连锁翻转','M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M7 12a5 5 0 1 1 10 0 5 5 0 1 1-10 0'],
-    ['数字推理','M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3'],
-    ['翻牌记忆','M3 6h13v16H3zM8 2h13v15M6 14l3.5-4 3.5 4-3.5 4z'],
-    ['一笔走完','M3 4h18v16H3v-9h11M10 7l4 4-4 4'],
-    ['棋盘布局','M7 21l5-13 5 13M5 3q-6 5 0 10M19 3q6 5 0 10M10 8a2 2 0 1 1 4 0 2 2 0 1 1-4 0'],
-    ['顺序搬运','M2 20h20M4 15h16M7 10h10M10 5h4'],
-    ['反应挑战','M14 2 4 14h7l-1 8 10-12h-7z'],
-    ['推箱路线','M3 6l9-4 9 4v12l-9 4-9-4zM3 6l9 5 9-5M12 11v11M8 4l9 5v4'],
-    ['心算组合','M3 7h8M7 3v8m7-4h7M4 15l6 6m0-6-6 6m10-5h7m-7 4h7'],
-    ['邻格侦察','M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0M6 12a6 6 0 1 1 12 0 6 6 0 1 1-12 0M12 12l8-8']
-  ];
   const tiers=['轻松','标准','挑战'];
   let n=4,timer,series;
   const clock=ms=>(ms/1000).toFixed(1)+' 秒';
-  const recordKey=i=>'starBunny.arcade.v1.'+radioGames[i].name+'.'+n;
+  const records=i=>gameStore(radioGames[i].id);
   function best(i){
-    try{const v=Number(localStorage.getItem(recordKey(i)));if(Number.isFinite(v)&&v>0)return v}catch{}
-    return 0;
+    const ms=records(i).read('best-'+n,0,'starBunny.arcade.v1.'+radioGames[i].name+'.'+n);
+    return Number.isFinite(ms)&&ms>0?ms:0;
   }
   function frame(title,caption){
     clearInterval(timer);
@@ -46,7 +33,7 @@ if(!guest){
     };
     list.append(daily);
     radioGames.forEach((game,i)=>{
-      const el=document.createElement('button'),[tag,icon]=badges[i]||['新关卡','M3 12h18M12 3v18'];
+      const el=document.createElement('button'),[tag,icon]=game.badge||['新关卡','M3 12h18M12 3v18'];
       const ms=best(i);
       el.style.setProperty('--ink',['#83ebff','#ffbd83','#b8a1ff','#73f6cc'][i%4]);
       el.innerHTML=`${glyph(icon)}<span>${game.name}<small>${tag}${ms?' · '+clock(ms):''}</small></span>`;
@@ -86,7 +73,7 @@ if(!guest){
         }else{next.textContent='完成';next.onclick=menu}
       }else if(helped)result+=' 使用过提示，不计最佳。';
       else if(!best(type)||elapsed<best(type)){
-        try{localStorage.setItem(recordKey(type),elapsed);result+=' 本机新纪录！'}catch{}
+        if(records(type).write('best-'+n,elapsed))result+=' 本机新纪录！'
       }else result+=' 最佳 '+clock(best(type));
       msg.textContent=result;msg.classList.add('arcWin');next.focus({preventScroll:true});
     }

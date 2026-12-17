@@ -52,7 +52,7 @@ function update(dt){
   if(s.mode==='count'){s.count-=dt;if(s.count<=0){const next=s.next;mode(next);if(next==='fight'&&s.t>=45)label(circuits[s.rule].goal,1.4)}return}
   if(s.mode==='break'){s.rest-=dt;if(s.rest<=0){s.round++;startRound()}return}
   if(s.mode!=='fight')return;
-  s.ttl=Math.max(0,s.ttl-dt);if(isRing()){ringTick(dt);return}
+  s.ttl=Math.max(0,s.ttl-dt);if(isRing()){objectiveTick(dt);return}
   if(!s.ot){
     s.t=Math.max(0,s.t-dt);if(s.t<=10&&s.t+dt>10)label('最后 10 秒 · 目标双倍！',1.6);
     if(!s.t){const [a,b]=s.p;if(a.score!==b.score){finish(+(a.score<b.score));return}
@@ -80,6 +80,6 @@ function update(dt){
       if(p.guard||p.burst||p.immune||p.gold)event('shield',o,'抵挡',team[i]);else{let cost=s.rule?0:Math.min(10,p.score);p.score-=cost;knock(p,Math.sign(o.vx),0,550);event('bump',p,cost?'−'+cost:'撞晕','#ffa1a1')}
     }else if(o.type==='carrot'){p.mag=4;event('pick',p,'磁力 4s','#a6ffb8')}
     else if(o.type==='gold'){p.score+=1;p.picks++;finish(i);return}
-    else{p.chain++;extraCombo(p,i);p.ct=2.25;p.picks++;const gain=((o.type==='big'?30:10)+Math.min(10,(p.chain-1)*2))*(s.t<=10?2:1);p.score+=gain;event('pick',o,'+'+gain,o.type==='big'?'#baffe1':'#ffdf78')}
+    else duelRules[0].pick(p,i,o.type);
   }
 }

@@ -2,7 +2,7 @@ $('mic').classList.toggle('guest',me===1);
 const readyUI=bindReadyReminder('go',authority,()=>paired&&!live(),()=>[1]);
 const practiceGrade=gradeControl($('gradeBar'),aiNames,n=>{
  if(online||s.mode!=='lobby')return;
- difficulty=n;writeGrade('duel',n);renderMenu();
+ difficulty=n;writeGrade(circuits[s.load.kind].id,n);renderMenu();
 });
 function renderMenu(){micView();document.body.classList.toggle('after',openMic);syncPause();
   recordMatch();changed=true;if(s.mode!=='lobby')renderGarage();

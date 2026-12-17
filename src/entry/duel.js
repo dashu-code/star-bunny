@@ -2,7 +2,8 @@
 document.title='双人竞技 · 星际兔兔快递';
 const $=id=>document.getElementById(id), C=$('field'); let g=C.getContext('2d');const W=1200,H=660,TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dxy=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),team=['#69f0ff','#ff92be'],names=['薄荷兔','蜜桃兔'];
 const role='__ROOM_ROLE__',links='__ROOM_LINKS__',online=['host','guest'].includes(role),me=+(role==='guest'),authority=!me;
-let difficulty=online?1:readGrade('duel');
+const practiceLevel=k=>online?1:readGrade(circuits[k].id,'starBunny.level.duel');
+let difficulty=1;
 const icons={help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .8-1.5 1-1.5 2.4M12 17v.1"/>',on:'<path d="M11 4 5.8 8.5H2.5v7H6l5 4.5zM15 9q3 3 0 6M18 5q7 7 0 14"/>',off:'<path d="M11 4 5.8 8.5H2.5v7H6l5 4.5zM16 9l6 6M16 15l6-6"/>',full:'<path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',lan:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2q0-4 7-4t7 4v2M16 5a3.5 3.5 0 0 1 0 6M18 14q4 1 4 5"/>',cpu:'<rect x="3" y="7" width="18" height="14" rx="5"/><path d="M12 7V3M10 3h4M8 12v2M16 12v2M10 17h4"/>',play:'<path fill="currentColor" d="m6 4 13 8-13 8Z"/>',check:'<path d="m4 12 5 5L20 6"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V3H4v12h1"/>',back:'<path d="M4 12h16M11 5l-7 7 7 7"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;
 $('help').innerHTML=svg('help')+'<span>玩法</span>';$('full').innerHTML=svg('full');$('pause').innerHTML=svg('pause');

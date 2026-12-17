@@ -139,3 +139,5 @@ function riftParcel(f){
  const spots=f.quiz?[[202,460],[1006,460],[460,148],[774,156]]:f.kind===1||f.kind===4||f.gates?[[173,334],[1027,334],[417,167],[783,500]]:hardPoints;
  f.mail={from:point(spots[i]),to:point(spots[i^1]),carrier:-1};
 }
+
+const riftRules = {start:newRift,tick:voyageTick};

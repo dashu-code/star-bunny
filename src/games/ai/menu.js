@@ -4,7 +4,7 @@ function choose(n){
  difficulty=n;levelBtns.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===n));b.title=botNotes[i]});
  $('aiNote').textContent=botNotes[n];
  $('cpu').textContent='AI　/　'+levels[n];
- try{localStorage.rushLevel=String(n)}catch{}
+ writeGrade('ai',n);
 }
 levelBtns.forEach((b,i)=>b.onclick=()=>{initAudio();choose(i);tone(370+120*i);b.blur()});
 

@@ -6,6 +6,7 @@ function next(a,d,to){
   return a.slice(0,d).every(x=>x===spare)?[from,to]:next(a,d-1,spare);
 }
 export default {
+  badge: ["顺序搬运","M2 20h20M4 15h16M7 10h10M10 5h4"],
   name:'引力货塔',
   instructions:n=>[`把 ${n} 个货盘全部搬到金色柱。`,'点一根柱子，再点另一根，移动最上方货盘。大盘不能压小盘。再点原柱取消。'],
   setup(p,roll){

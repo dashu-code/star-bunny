@@ -1,4 +1,5 @@
 // 无浏览器、无磁盘存档。使用真实房主步进、客户端指令、快照序列化和战斗结算。
+import { catalog,compileRules } from '../tools/modules.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,9 +9,9 @@ const root=fileURLToPath(new URL('../src/',import.meta.url));
 const read=name=>readFileSync(root+name+'.js','utf8');
 const entry=read('entry/party');
 const code=[entry.slice(entry.indexOf(' const rand='),entry.indexOf(' let g=')),
-  read('ui/canvas'),read('characters/party'),read('modes/challenge'),read('modes/party-names'),read('core/squad'),compileContent(root),read('levels/routes'),
+  read('ui/canvas'),read('characters/party'),read('modes/challenge'),catalog(),read('core/squad'),read('modes/casual'),compileContent(root),read('levels/routes'),
   read('storage/voyage').split('const vDisk=')[0],read('network/state'),read('network/party'),
-  read('modes/dock'),read('modes/expedition'),read('modes/rift'),read('modes/rift-contracts'),read('modes/rift-builds'),read('modes/rift-combat')].join('\n');
+  read('modes/dock'),read('modes/expedition'),compileRules('party')].join('\n');
 // 固定随机序列，仅在本测试的私有作用域内替换。任何误写远征槽都会使测试失败。
 const create=Function('Math','assert',`'use strict';
  const host=true,online=true,netReady=true,W=1200,H=660,TAU=2*Math.PI,vectorGame=false;

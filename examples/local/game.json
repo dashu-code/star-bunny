@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "signal",
+  "engine": "local",
+  "section": "solo",
+  "order": 100,
+  "name": "信号捕手",
+  "tag": "反应挑战",
+  "brief": "等信标亮起，再按按钮。越快越好！",
+  "color": "#80f2dc",
+  "skin": 3,
+  "icon": "M12 2 5 14h6l-1 8 9-13h-7z",
+  "controls": [["点击 / 空格", "开始或捕捉信号"]],
+  "hint": "太早点会错过本轮。点击开始后保持按钮焦点，也可按空格。"
+}

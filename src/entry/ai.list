@@ -1,5 +1,5 @@
-// @part entry/ai
+// @part games/ai/entry
 // @shared
-// @part ui/ai-menu
-// @part core/ai
-// @part ui/ai
+// @part games/ai/menu
+// @part games/ai/rules
+// @part games/ai/view

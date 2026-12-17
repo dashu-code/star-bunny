@@ -172,3 +172,5 @@ function ringTick(dt){
   else ringTie();
  }
 }
+
+const arenaRules = {setup:ringSetup,tick:ringTick};

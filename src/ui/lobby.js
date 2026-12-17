@@ -7,15 +7,15 @@ function thumb(canvas,k){paint(canvas,()=>rabbit(0,75,69,.445,1,-.12,0,true,k))}
 function option(key,value){
  if(!host||!netReady||s.phase!=='lobby'||s[key]===value)return;
  s[key]=value;
- if(key==='mode')setPartyGrade(s,readGrade('party.'+s.mode));
+ if(key==='mode')setPartyGrade(s,teamPreference(s.mode));
  resetReady();
 }
 const teamGradeView=gradeControl($('gradeBar'),gradeNames,n=>{
  if(!host||!netReady||s.phase!=='lobby'||n===partyGrade(s))return;
- setPartyGrade(s,n);writeGrade('party.'+s.mode,n);resetReady();
+ setPartyGrade(s,n);writeGrade(partyGames[s.mode].id,n);resetReady();
 });
-const tips=[['合作闯关','收集能源、护送方舟、合力击破守卫'],['2 VS 2','把车推到对方终点，冲撞抢回控制权'],['自由混战','把熔核传给室友，爆炸前全身而退'],...gentle.map(m=>[m.tag,m.intro])];
-const lastChoice=[0,3,6],family=k=>k<3?0:k<6?1:2;tips.push(['中篇 · 3 章 / 15 站','探索分岔航线，组合芯片，追击三大首领'],['长篇 · 6 章 / 36 站','经营三座防御塔，守护中枢，迎战六大首领'],['随机远征 · 6 站','挑选武器，冲刺穿弹，夺回最后一封星际邮件']);
+const tips=partyGames.map(g=>g.card);
+const lastChoice=[0,3,6],family=k=>Math.floor(k/3);
 function fillLobby(){
  const k=s.mode,people=countPeople(),n=seats.filter(inLine).length,can=host&&netReady;
  const category=$('families').children[family(k)].textContent;
