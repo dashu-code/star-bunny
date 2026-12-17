@@ -115,5 +115,5 @@ function tick(now){
  }else acc=0;
  requestAnimationFrame(tick);
 }
-initGarage();$('manual').querySelector('#ok').insertAdjacentHTML('beforebegin',ruleHelp());choose(difficulty);renderMenu();requestAnimationFrame(tick);
-if(location.pathname.endsWith('/host/solo'))document.getElementById('partyPractice').href='practice#party';
+initGarage();choose(difficulty);renderMenu();requestAnimationFrame(tick);
+if(location.pathname.endsWith('/host/solo'))$('partyPractice').href=location.hash==='#room'?'./#home':'practice#home';

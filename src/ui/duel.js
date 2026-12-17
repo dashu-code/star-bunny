@@ -146,4 +146,6 @@ function tick(now){const dt=clamp((now-last)/1000,0,.1);last=now;cinema+=dt;netA
  if(online&&paired&&(changed||netAcc>=.03&&live())){if(authority)snapshot();else if(live())input();netAcc=0;changed=false}
  if(live()||now-renderAt>30){draw(dt);renderAt=now}requestAnimationFrame(tick)
 }
-initGarage();renderMenu();connect();draw(0);requestAnimationFrame(tick);
+initGarage();
+if(authority&&initialRoute.choice!==null)s.load.kind=initialRoute.choice;
+renderMenu();connect();draw(0);requestAnimationFrame(tick);

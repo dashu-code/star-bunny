@@ -5,7 +5,7 @@ const moveKeys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','Ke
 window.addEventListener('keydown',e=>{if($('info').open||$('garage').open||$('career').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.code;
 
 
-  if(!live()){if(k==='Enter'&&!e.repeat&&document.activeElement===document.body){e.preventDefault();$(online||s.mode!=='lobby'?'go':'alt').click()}return}
+  if(!live()){if(k==='Enter'&&!e.repeat&&document.activeElement===document.body){e.preventDefault();$('go').click()}return}
   if(ringKey(e))return;
   if(moveKeys.includes(k)||['Space','ShiftLeft','ShiftRight','KeyE','KeyQ'].includes(k)){e.preventDefault();if(e.repeat)return;initAudio();if(moveKeys.includes(k)){keys.add(k);axes();input()}else skill(k==='KeyQ'?'power':k==='KeyE'?'block':'dash')}
 });

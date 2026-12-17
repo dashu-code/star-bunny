@@ -120,4 +120,8 @@ function initGarage(){initBook();
  $('mineTab').onclick=()=>{if(!online){painting=0;renderGarage()}};$('botTab').onclick=()=>{if(!online){painting=1;renderGarage()}};
  $('loadDone').onclick=$('loadClose').onclick=()=>$('garage').close();$('garage').onclose=()=>document.activeElement?.blur();
 }
-function ruleHelp(){return '<p><b>八种玩法 · 随机全能</b>　开局前点玩法名称或「更换皮肤」，选一局定胜负至九局五胜。整场打完后点「战绩」查看或导出。战术配置决定冲刺 / 护盾冷却：均衡 3 / 5 秒，突袭 2.2 / 6.5 秒，坚守 3.6 / 3.6 秒。星港擂台单独选取，闪避 / 格挡冷却减半。其他玩法最后 10 秒目标得分翻倍。开盾 0.25 秒内弹开对手，消耗护盾并立即刷新冲刺。仅争夺模式可偷分，其他模式的陨石只会撞晕。</p>'+powerHelp()+circuits.map(m=>`<p><b>${m.name}</b>　${m.tip}</p>`).join('')}
+function openMatchBook(){
+ const k=active()?s.rule:s.load.kind;
+ showHandbook({friends:!!friendRoom,scope:'versus',selected:'duel/'+k,context:'duel/'+k,grade:online?null:difficulty,vector:vectorGame,online,
+  skills:powerHelp});
+}

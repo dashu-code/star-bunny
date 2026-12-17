@@ -7,4 +7,10 @@ function frame(now){
  }else if(netTime>.033&&active()&&!s.paused){intent();netTime=0}
  refresh();draw(now/1000);requestAnimationFrame(frame);
 }
-if(host){readVoyage(6);readVoyage(7)}bind();refresh();connect();requestAnimationFrame(frame);
+if(host){
+ readVoyage(6);readVoyage(7);
+ if(initialRoute.choice!==null)s.mode=initialRoute.choice;
+ else if(!online&&new URLSearchParams(location.search).has('rift'))s.mode=8;
+ setPartyGrade(s,readGrade('party.'+s.mode));
+}
+bind();refresh();connect();requestAnimationFrame(frame);

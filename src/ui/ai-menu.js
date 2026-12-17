@@ -1,12 +1,14 @@
 const levelBtns=[...document.querySelectorAll('.pick button')];
 function choose(n){
- difficulty=n;levelBtns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+ if(s.mode!=='lobby')return;
+ difficulty=n;levelBtns.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===n));b.title=botNotes[i]});
+ $('aiNote').textContent=botNotes[n];
  $('cpu').textContent='AI　/　'+levels[n];
  try{localStorage.rushLevel=String(n)}catch{}
 }
 levelBtns.forEach((b,i)=>b.onclick=()=>{initAudio();choose(i);tone(370+120*i);b.blur()});
 
-function renderMenu(){syncPause();
+function renderMenu(){syncPause();if(live())manualBook.close();
  const inMenu=s.mode==='lobby',end=s.mode==='result',paused=s.mode==='pause';
  $('app').classList.toggle('active',!inMenu);$('stage').hidden=$('cpu').hidden=inMenu;
  $('shade').hidden=!(end||paused);$('shade').classList.toggle('defeat',end&&s.winner===1);
@@ -42,15 +44,15 @@ const syncPause=bindPauseGuard({playing:live,paused:()=>s.mode==='pause',stop:pa
 
 $('start').onclick=$('continue').onclick=ready;
 $('home').onclick=()=>{const load=s.load;s=fresh();s.load=load;mode('lobby')};
-$('guide').onclick=$('seeHelp').onclick=()=>{if(live())return note('请先长按 P 暂停，再查看手册');$('manual').showModal()};
-$('close').onclick=$('ok').onclick=()=>$('manual').close();
+$('guide').onclick=$('seeHelp').onclick=()=>{if(live())return note('请先长按 P 暂停，再查看手册');openMatchBook()};
+bindHelpKey(()=>$('guide').onclick());
 function axes(){const c=controls[me];if(finger){const p=s.p[me],dx=finger.x-p.x,dy=finger.y-p.y,len=Math.max(24,Math.hypot(dx,dy));c.x=dx/len;c.y=dy/len}
 else{const key=(a,b)=>+(keys.has(a)||keys.has(b));c.x=key('ArrowRight','KeyD')-key('ArrowLeft','KeyA');c.y=key('ArrowDown','KeyS')-key('ArrowUp','KeyW')}if(isRing())ringAxis(c)}
 
 function skill(k){if(s.mode==='fight'){axes();controls[0][k]=true}}
 const moveKeys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'];
 window.addEventListener('keydown',e=>{
- if($('manual').open||$('garage').open||$('career').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(manualBook.open||$('garage').open||$('career').open||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=e.code;
 
 

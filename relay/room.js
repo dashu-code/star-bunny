@@ -103,7 +103,7 @@ function welcome(data, name) {
   $('leave').textContent=room.seat?'退出房间':'解散房间';
   $('lobby').hidden=true;
   $('session').hidden=false;
-  $('game').src='/play/'+(room.seat?'guest':'host')+(room.mode==='party'?'#party':'');
+  $('game').src='/play/'+(room.seat?'guest':'host')+(room.mode==='party'?'#party':'#duel');
 }
 function connect(request) {
   const name=request.name;
