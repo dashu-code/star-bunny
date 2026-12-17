@@ -12,19 +12,30 @@ function axes(){
 }
 function pause(){if(!host||!active())return;s.paused=!s.paused;input=seats.map(blank);keys.clear();finger=null;dirty=true;syncPause();if(online)sync()}
 const syncPause=bindPauseGuard({playing:()=>host&&active()&&!s.paused,paused:()=>host&&active()&&s.paused,stop:pause,resume:pause,release:()=>{keys.clear();finger=null;if(active())intent()}});
+// 大厅已选好具体玩法，准备页默认只展示当前项目。房主可原地切换，不重连。
+function modePicker(open){
+ $('lobby').classList.toggle('single',!open);
+ $('families').hidden=!open;
+ view='';
+ $('chooseMode').hidden=!host;
+ $('chooseMode').setAttribute('aria-expanded',String(open));
+ $('chooseMode').textContent=open?'收起选择':'切换玩法';
+}
 function bind(){
+ modePicker(host&&initialRoute.choice===null);
+ $('chooseMode').onclick=()=>modePicker($('families').hidden);
  $('abandon').onclick=()=>{if(confirm(rift()?'结束这趟速递并返回大厅？本局不存档。':'返回大厅？短局不计战绩，远征保留至本站出发前。'))goLobby()};
  bindScreenGuard($('full'));
  $('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'已静音':'音效';initAudio();tone(740)};
  $('hush').onclick=()=>{quiet=!quiet;$('hush').textContent=quiet?'已屏蔽':'屏蔽 M'};
- $('back').onclick=()=>{location.hash=''};
+ $('back').onclick=()=>{location.hash='home'};
  $('help').onclick=()=>$('guide').showModal();$('logBtn').onclick=()=>{showLog();$('book').showModal()};
  document.querySelectorAll('dialog').forEach(d=>d.querySelector('button').onclick=()=>d.close());
  $('restore').onclick=()=>{const id=prompt('输入同一房主电脑下的派对恢复码，记录只合并不清除。')?.trim().toLowerCase();if(!id)return;if(!/^[a-f0-9]{16}$/.test(id)||!netReady){$('saveInfo').textContent='请连接房主，并输入正确的 16 位恢复码。';return}register(id)};
  if(host&&online&&links)for(const url of links.split('|'))$('addresses').add(new Option(url+'#party',url+'#party'));
  $('copy').onclick=invite;
  [...$('families').children].forEach((b,i)=>b.onclick=()=>{option('mode',lastChoice[i]);b.blur()});
- modeNames.forEach((name,i)=>{const b=button('',()=>option('mode',i));b.style.setProperty('--c',accents[i]);b.innerHTML=`<canvas width="752" height="272"></canvas><b>${name}<em>${tips[i][0]}</em></b><span>${tips[i][1]}</span>`;if(i<6)cover(b.firstChild,i);$('modes').append(b)});
+ modeNames.forEach((name,i)=>{const b=button('',()=>{option('mode',i);modePicker(false);$('chooseMode').focus({preventScroll:true})});b.style.setProperty('--c',accents[i]);b.innerHTML=`<canvas width="752" height="272"></canvas><b>${name}<em>${tips[i][0]}</em></b><span>${tips[i][1]}</span>`;if(i<6)cover(b.firstChild,i);$('modes').append(b)});
  looks.forEach(([name,c],i)=>{const b=button('',()=>{pref=i;try{localStorage.setItem('starBunny.party.look',i)}catch{}intent('skin',i)});b.style.setProperty('--c',c);b.innerHTML=`<canvas width="150" height="120"></canvas>${name}`;b.title=powers[i][0];thumb(b.firstChild,i);$('skins').append(b)});
  $('start').onclick=()=>{initAudio();if(!netReady)return;if(host)start();else intent('ready',s.rev);$('start').blur()};
  for(const [id,cmd] of [['dash','dash'],['shield','guard'],['ability','q']])$(id).onclick=()=>intent(cmd);

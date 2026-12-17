@@ -9,6 +9,7 @@ function frame(now){
 }
 if(host){
  readVoyage(6);readVoyage(7);
- if(!online&&new URLSearchParams(location.search).has('rift'))s.mode=8;
+ if(initialRoute.choice!==null)s.mode=initialRoute.choice;
+ else if(!online&&new URLSearchParams(location.search).has('rift'))s.mode=8;
 }
 bind();refresh();connect();requestAnimationFrame(frame);

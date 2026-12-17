@@ -8,13 +8,17 @@ const tips=[['合作闯关','收集能源、护送方舟、合力击破守卫'],
 const lastChoice=[0,3,6],family=k=>k<3?0:k<6?1:2;tips.push(['中篇 · 3 章 / 15 站','探索分岔航线，组合芯片，追击三大首领'],['长篇 · 6 章 / 36 站','经营三座防御塔，守护中枢，迎战六大首领'],['随机远征 · 6 站','挑选武器，冲刺穿弹，夺回最后一封星际邮件']);
 function fillLobby(){
  const k=s.mode,people=countPeople(),n=seats.filter(inLine).length,can=host&&netReady;
+ const category=$('families').children[family(k)].textContent;
+ $('familyTitle').textContent=' / '+category;
+ document.title=category+' · 星际兔兔快递';
+ $('chooseMode').disabled=!can;
  $('presence').textContent=online?people+' / 4 在线':'本地练习';
  $('roleLine').textContent=netReady?`${me+1}P · 你　/　${host?'房主设置玩法':'等待房主开局'}`:'连接中';
  $('count').textContent=`${people} 真人  +  ${n-people} AI`;
  $('roomTip').textContent=mellow()?'每人独立计分 · 合力点亮三颗星':k===1?'蓝队向右推，红队向左推':k===2?'所有人各自为战':n===1?(s.hard?'困难 · 倒地直接失败':'单人标准 · 全程可复活两次'):'同一小队 · 靠近倒地队友即可救援';
  lastChoice[family(k)]=k;
  [...$('families').children].forEach((b,i)=>{b.disabled=!can;b.setAttribute('aria-pressed',String(i===family(k)))});
- [...$('modes').children].forEach((el,i)=>{el.hidden=family(i)!==family(k);el.disabled=!can;el.setAttribute('aria-pressed',String(i===k))});
+ [...$('modes').children].forEach((el,i)=>{el.hidden=family(i)!==family(k);el.disabled=!can||$('families').hidden;el.setAttribute('aria-pressed',String(i===k))});
  $('explain').textContent=mellow()?'45 秒 · '+softRule().hint+'，不计胜负。':['连续三关 · 全员倒下或超时则失败，每过一关恢复生命和技能。','60 秒争夺 · 圈内人数多的一方推车，抢金晶增加推力。','六轮积分 · 躲过爆炸 +3，捡晶体 +1。两人也能玩。'][k];
  const cfg=$('config');cfg.replaceChildren();
  if(k===1){cfg.append('与房主同队',...[1,2,3].map(j=>button((j+1)+'P',()=>option('mate',j),s.mate===j,can)))}
@@ -36,7 +40,7 @@ function fillLobby(){
  let trait=powers[mine][3];if([1,2,3].includes(mine))trait=(!k?['','放出旋涡，吸取晶体并吞噬附近弹幕。','清除附近的红圈与弹幕，近身重创守卫。','冰封附近的红圈与弹幕，近身重创守卫。']:['','在原地吸引附近对手和晶体，持续 2.4 秒。','击退范围内对手。护盾可抵抗。','使范围内的对手减速 50%，持续 2.4 秒。'])[mine];
  if(voyage())trait=['加速 45%，持续 2.2 秒。','吸引附近小怪、晶体并清除弹幕。','清除弹幕与红圈，重创身边的敌人。','清除弹幕与红圈，冰封附近小怪。','位移','留下信标，4 秒内再按 Q 回到原位。','刷新冲刺与护盾，附近队友和自己回复 2 点生命。','金身'][mine];if(mine===4)trait='沿移动方向瞬移，未移动时向面朝的方向闪现。';if(mine===6&&!k)trait='解控并刷新冲刺和护盾，自己与身边队友回复 1 点生命。';if(mine===7)trait='2.4 秒内免伤、免控，也能防止被传核。';
  $('trait').innerHTML=mellow()?`<b style="color:${looks[mine][1]}">${looks[mine][0]}　/　轻松赛</b>只需${k===5?'左右移动':'移动'} · 不碰撞、不抢道具，角色仅影响外观。`:`<b style="color:${looks[mine][1]}">Q　${powers[mine][0]}　/　${powers[mine][1]} s</b>${trait}`;
- $('laneTitle').textContent=online?(host?links?'把同一条小队链接发给室友，最多再加入 3 人':'未发现局域网地址，请联网后重新开房':'你已进入小队 · 选好角色后点准备'): '想和室友一起玩？双击「双击开房.cmd」→ 小队派对 → 复制邀请链接';
+ $('laneTitle').textContent=online?(host?links?'把同一条小队链接发给室友，最多再加入 3 人':'未发现局域网地址，请联网后重新开房':'你已进入小队 · 选好角色后点准备'): '想和室友一起玩？双击「双击开房.cmd」→ 选择玩法 → 复制邀请链接';
  $('linkZone').hidden=!(online&&host&&links);
  const waiting=s.roster.filter((id,i)=>id&&i&&!s.ready[i]).length;
  $('start').disabled=!netReady||!!(host&&waiting);$('start').textContent=!netReady?'等待连接':host?waiting?`等 ${waiting} 位室友准备`:people===1?'开始练习  →':'全队出发  →':s.ready[me]?'已准备 · 点击取消':'准备出战';voyageLobby(can,waiting);
