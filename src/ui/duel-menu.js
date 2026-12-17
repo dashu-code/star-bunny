@@ -19,8 +19,13 @@ function renderMenu(){micView();document.body.classList.toggle('after',openMic);
   if(waiting){
     const canInvite=role==='host'&&links&&linkState!=='房间已满';
     btn('go',canInvite?'copy':'lan',canInvite?'复制邀请链接':linkState==='房间已满'?'房间已满':'等待连接',canInvite?invite:null);
-    btn('alt','help','联机说明',()=>explain(true));
-    hint=linkState==='房间已满'?'当前席位已被占用，请关闭重复打开的页面。':role==='host'?links?'复制邀请链接，让室友在同一 Wi-Fi 下打开':'未找到局域网地址，请联网后重新开房':'请保持房主的开房窗口和游戏页面开启';
+    if(friendRoom){
+      btn('alt','help','查看玩法',()=>explain());
+      hint=authority?'在顶部复制邀请链接，等待好友加入':'正在等待房主同步，请勿刷新';
+    }else{
+      btn('alt','help','联机说明',()=>explain(true));
+      hint=linkState==='房间已满'?'当前席位已被占用，请关闭重复打开的页面。':role==='host'?links?'复制邀请链接，让室友在同一 Wi-Fi 下打开':'未找到局域网地址，请联网后重新开房':'请保持房主的开房窗口和游戏页面开启';
+    }
   }else if(online){
     btn('go',mine?'check':'play',mine?'已准备 · 等待对方':end?'再战一场':paused?'准备继续':'准备对战',mine?null:ready);
     btn('alt',mine?'back':'help',mine?'取消准备':'查看玩法',mine?ready:()=>explain());

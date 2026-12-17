@@ -31,7 +31,7 @@ const checkpointCode = source.slice(source.indexOf('function makeRun('), source.
 const mirrors = new Map();
 const ctx = { crypto, localStorage: { getItem: k => mirrors.get(k), setItem: (k,v) => mirrors.set(k,v) } };
 await runInNewContext(`(async()=>{
-  const host=true, online=true, lastPort=m=>m===6?15:36, s={mode:6};
+  const host=true, online=true, friendRoom=null, lastPort=m=>m===6?15:36, s={mode:6};
   let view,dirty,disk='',writes=0; const note=()=>{};
   const fetch=async(_,o)=>{ if(o.body){ if(++writes===2)throw Error('interrupted'); disk=o.body.split(':')[1] }
     return {ok:true,text:()=>o.body?'ok':disk}; };

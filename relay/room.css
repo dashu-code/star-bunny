@@ -1,0 +1,51 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:dark;--mint:#75f8db;--line:#393e69;--soft:#b4bcde}
+body{margin:0;background:radial-gradient(ellipse at 27% 42%,#292660,transparent 50%),radial-gradient(ellipse at 85% 85%,#153352,transparent 48%),#090d22;color:#f7f6ff;font:16px/1.55 "Microsoft YaHei UI",system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background-image:radial-gradient(#afb8ff55 1px,transparent 1px),radial-gradient(#d4e5ff55 1px,transparent 1px);background-size:79px 79px,127px 127px;background-position:13px 56px,43px 0}
+main{width:min(1020px,92vw);margin:auto;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,4vh,44px) 0}
+header,nav,.deck,.tabs,#modes,#people,#people span{display:flex;align-items:center;gap:12px}
+header,.deck{justify-content:space-between}
+header,footer{color:var(--soft);font-size:14px}
+header strong{color:white;font-size:20px;letter-spacing:.05em}
+.star{color:#ffdc76;margin-right:5px}
+.deck{padding:30px 0;gap:6%}
+.poster{flex:1;text-align:center}
+svg{width:100%;max-width:480px;filter:drop-shadow(0 12px 22px #05082155)}
+h1{font-size:clamp(42px,5.4vw,64px);margin:0;letter-spacing:.08em;line-height:1.1;transform:skew(-8deg);text-shadow:0 4px #7156d2}
+h1 span{color:#ffdd74;text-shadow:0 4px #ab5d43}
+.poster p{font-size:17px;color:#d3d7f7;line-height:1.85;margin:20px 0 0}
+form{background:linear-gradient(140deg,#20264a,#11162ef5);border:1px solid #454b75;border-radius:26px;padding:30px;width:min(425px,100%);box-shadow:0 24px 75px #03071a55}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;min-width:0;transition:filter .15s,background .15s}
+button{background:#252c51;cursor:pointer;font-weight:650;padding:10px 12px}
+button:hover{filter:brightness(1.18)}
+button:disabled{cursor:wait;opacity:.65}
+button:focus-visible,input:focus{outline:2px solid var(--mint);outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px;margin-top:21px}
+small{font-size:13px;color:var(--soft);font-weight:400}
+input{display:block;width:100%;background:#0e142d;padding:13px 15px;margin-top:8px;letter-spacing:.03em;font-size:16px;font-weight:500}
+input::placeholder{color:#8b94b8}
+.tabs{border-radius:14px;background:#10152e;padding:4px;gap:4px}
+.tabs button,#modes button{flex:1}
+.tabs button{background:none;border:none;color:var(--soft)}
+.tabs button[aria-pressed=true]{background:#3a4070;color:white}
+#modes{margin-top:21px}
+#modes button[aria-pressed=true]{background:#163948;color:var(--mint);border-color:var(--mint)}
+#modes small{display:block;margin-top:3px}
+#enter{width:100%;margin-top:26px;background:linear-gradient(115deg,#ffec95,#ffc950);border-color:#ffeda5;color:#332044;font-weight:800;font-size:18px;padding:13px;box-shadow:0 4px #c07c32}
+#message{margin:20px 0 0;text-align:center;font-size:14px;color:#ffda8e}
+#message:empty{display:none}
+footer{text-align:center}
+#session{height:100dvh;display:flex;flex-direction:column;background:#0c1026}
+nav{flex-wrap:wrap;padding:9px 2.5%;font-size:14px;border-bottom:1px solid #30375b;gap:10px}
+#identity{color:#ffe491;letter-spacing:.06em}
+#latency{color:var(--mint);font-variant-numeric:tabular-nums}
+#people{margin-right:auto;flex-wrap:wrap;gap:6px}
+#people span{background:#222947;padding:4px 10px;border-radius:8px;gap:5px;overflow-wrap:anywhere}
+#people .away{color:#ffce91}
+#people button{padding:0 2px;background:none;color:#ffc0b9;font-size:12px;border:0}
+nav>button{font-size:13px;padding:6px 12px;border-radius:9px}
+#copy{background:#224448;color:var(--mint);border-color:#407c7a}
+#leave{color:#ffc0b9}
+iframe{display:block;border:0;flex:1;min-height:0;width:100%}
+@media(max-width:790px){.deck{flex-direction:column;gap:24px;padding:25px 0}.poster svg{width:160px}.poster p{display:none}h1{font-size:34px}form{padding:22px}header{font-size:12px}header strong{font-size:16px}#people{order:3;width:100%}nav{gap:6px;font-size:12px}#latency{margin-right:auto}nav>button{padding:5px 8px}}

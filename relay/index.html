@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>好友联机 · 星际兔兔快递</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/room.css">
+  <script defer src="/room.js"></script>
+</head>
+<body>
+<main id="lobby">
+  <header><strong><span class="star">✦</span> 星际兔兔快递</strong><span>星际互联　/　v__VERSION__ 预览</span></header>
+  <div class="deck">
+    <section class="poster">
+      <svg viewBox="0 -20 500 336" aria-hidden="true">
+        <defs>
+          <linearGradient id="planet" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#9185ff"/><stop offset="1" stop-color="#302565"/></linearGradient>
+          <linearGradient id="face" x1=".5" y1="0" x2=".7" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#c7cdfb"/></linearGradient>
+          <linearGradient id="trail"><stop stop-color="#5760fa" stop-opacity="0"/><stop offset="1" stop-color="#65f4fd"/></linearGradient>
+          <path id="spark" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/>
+        </defs>
+        <g transform="rotate(-21 346 165)">
+          <ellipse cx="346" cy="165" rx="159" ry="32" fill="none" stroke="#ad9ff4" stroke-width="9"/>
+          <circle cx="346" cy="165" r="106" fill="url(#planet)"/>
+          <path d="M265 100Q310 56 385 78Q343 76 312 105T265 100M267 190Q324 202 381 190T438 211Q364 302 267 224Z" fill="#bca3ff" opacity=".16"/>
+          <path d="M187 165a159 32 0 0 0 318 0" stroke="#c8bdff" stroke-width="9" fill="none"/>
+        </g>
+        <g fill="#ffe583"><use href="#spark" x="90" y="97"/><use href="#spark" x="386" y="31"/><use href="#spark" x="345" y="262"/></g>
+        <g fill="#a8ebff"><use href="#spark" x="467" y="203"/><use href="#spark" x="124" y="283"/><use href="#spark" x="64" y="157"/></g>
+        <g transform="translate(226 163) rotate(-18)">
+          <path d="M-257 10H-54V61H-227L-157 42H-237L-142 26Z" fill="url(#trail)"/>
+          <g stroke="#231d54" stroke-width="5" stroke-linejoin="round">
+            <path d="M-62 6Q-97 16-111-26L-80-19Q-122-30-117-55L-28-21Z" fill="#ff797e"/>
+            <rect x="-88" y="14" width="50" height="46" rx="11" fill="#6d75cd"/>
+            <rect x="-72" y="-4" width="160" height="88" rx="12" fill="#f69254"/>
+            <path d="M-69 11H85V38H-69Z" fill="#ffc764" stroke="none"/>
+            <path d="M-10-3V83H17V-3Z" fill="#fff2ae" stroke="none"/>
+            <path d="M36 59H68M48 47 36 59 48 70" transform="rotate(180 52 59)" stroke="#fff1be" fill="none"/>
+            <path d="M-48-65Q-102-160-74-164Q-53-171-17-87L18-88Q15-170 42-164Q64-154 49-68Q81-48 69-15Q56 14 0 11Q-65 11-67-22Q-72-48-48-65Z" fill="url(#face)"/>
+            <path d="M-46-87Q-78-140-71-144Q-65-148-36-88ZM29-95Q30-146 41-145Q49-144 39-90Z" fill="#ffadd0" stroke="none"/>
+            <rect x="-39" y="-65" width="109" height="53" rx="26" fill="#292957"/>
+            <path d="M-26-55Q-19-60-5-58" stroke="#808be0" stroke-linecap="round"/>
+            <g fill="#87fff5" stroke="none"><rect x="-10" y="-48" width="9" height="18" rx="5"/><rect x="41" y="-48" width="9" height="18" rx="5"/></g>
+            <path d="M13-32Q20-23 27-32" stroke="#87fff5" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="-58" cy="-38" r="18" fill="#8b80fa"/><circle cx="-58" cy="-38" r="8" fill="#83f8ed" stroke="none"/>
+            <rect x="-55" y="-8" width="33" height="28" rx="14" fill="white"/><rect x="45" y="-8" width="34" height="28" rx="14" fill="white"/>
+          </g>
+        </g>
+      </svg>
+      <h1>好友<span>联机</span></h1>
+      <p>开一间房，把邀请链接发给队友。<br>经典双人对战，或组队挑战深空远征。</p>
+    </section>
+    <form id="entry" autocomplete="off">
+      <div class="tabs" role="group" aria-label="进入方式">
+        <button type="button" id="create">创建房间</button><button type="button" id="join">加入房间</button>
+      </div>
+      <label>你的昵称 <small>本机记住，可修改</small><input id="nickname" placeholder="例如：薄荷兔" required maxlength="16"></label>
+      <div id="modes" role="group" aria-label="房间玩法">
+        <button type="button" id="party">小队派对<small>1–4 人</small></button>
+        <button type="button" id="duel">经典双人<small>1 对 1</small></button>
+      </div>
+      <label id="number">六位房间号<input id="code" placeholder="输入房主的房间号" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required></label>
+      <label>房间密码 <small>可选</small><input id="password" type="password" autocomplete="new-password" placeholder="没有密码就留空" maxlength="48"></label>
+      <button type="submit" id="enter">创建房间 →</button>
+      <p id="message" role="status"></p>
+    </form>
+  </div>
+  <footer id="scope"></footer>
+</main>
+<section id="session" hidden>
+  <nav>
+    <b id="identity"></b><span id="latency" role="status"></span>
+    <div id="people"></div>
+    <button id="copy">复制邀请链接</button><button id="leave"></button>
+  </nav>
+  <iframe id="game" title="星际兔兔快递对局" allowfullscreen></iframe>
+</section>
+</body></html>

@@ -28,7 +28,7 @@ function received(msg){
    for(const i of seats)if(s.roster[i]!==ids[i]){input[i]=blank();s.ready[i]=false;if(s.phase==='lobby')s.skins[i]=[0,2,3,6][i]}
    if(s.roster.join()!==ids.join()&&s.phase==='lobby')resetReady();
    s.roster=ids;sync();
-  }else if(!ids[0]){netReady=false;socketStatus='等待房主进入「小队派对」 · 请保持页面开启';registered=''}
+  }else if(!ids[0]){netReady=false;socketStatus='等待房主连接 · 请保持页面开启';registered=''}
   return;
  }
  if(host&&msg[0]==='I'&&/^[123]$/.test(msg[1])){let a;try{a=JSON.parse(msg.slice(2))}catch{return}command(+msg[1],a)}
@@ -43,9 +43,10 @@ function received(msg){
 let lastRecord='';
 function connect(){
  if(!online)return;
- const w=ws=new WebSocket('ws://'+location.host+location.pathname+'party');
- w.onopen=()=>{full=false;inFlight=false;registered='';seenAt=performance.now();send('J'+ticket)};
+ const w=ws=friendRoom||new WebSocket('ws://'+location.host+location.pathname+'party');
+ w.onopen=()=>{full=false;inFlight=false;registered='';seenAt=performance.now();if(!friendRoom)send('J'+ticket)};
  w.onmessage=e=>{if(ws!==w)return;seenAt=performance.now();received(e.data)};
- w.onclose=()=>{if(ws!==w)return;netReady=false;if(!full)socketStatus='连接中断 · 正在自动重连…';if(host&&active()){s.paused=true;input=seats.map(blank)}setTimeout(connect,full?3800:1100)};
+ w.onclose=()=>{if(ws!==w)return;netReady=false;if(!full)socketStatus='连接中断 · 正在自动重连…';if(host&&active()){s.paused=true;input=seats.map(blank)}if(!friendRoom)setTimeout(connect,full?3800:1100)};
+ friendRoom?.start();
 }
 if(online)setInterval(()=>{if(ws?.readyState===1){if(performance.now()-seenAt>7500)ws.close();else{send('?');if(host)sync()}}},1700);
