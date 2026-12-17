@@ -21,7 +21,7 @@ body.invite main{width:min(1200px,95vw,calc((100dvh - 215px)*1.8182))}[hidden]{d
 /* Post-match strip stays separate from both action buttons and the canvas. */
 body.after main{width:min(1120px,95vw,calc((100dvh - 300px)*1.8182))}
 body.after footer{display:none}
-#night{color:#d1ff53;font-weight:bold}
+#hubBack{color:#82f7dc;font-weight:750;padding:8px 14px;border-radius:10px;background:#82f7dc12;border:1px solid #82f7dc42}
 body.after .mic{--mine:#77eeff;--them:#ff99c1;--plate:#262b51;--border:#515887;--hint:#b7bde0;background:linear-gradient(130deg,#232449,#171936);border:1px solid #777ac266;border-radius:19px;padding:12px 20px 17px;margin-top:14px}
 body.after .mic.guest{--mine:#ff99c1;--them:#77eeff}
 body.after #lines button{border-radius:10px;overflow:hidden}
@@ -29,7 +29,7 @@ body.after #lines button{border-radius:10px;overflow:hidden}
 @media(max-width:899px){body.after main{width:min(95vw,calc((100dvh - 345px)*1.8182))}}
 @media(max-width:670px){body.after .mic{padding:10px}.micHead{gap:5px}footer{row-gap:14px}#lines button{white-space:normal;gap:4px}}
 @media(prefers-reduced-motion:reduce){.mic *,.mic *:after{animation:none!important}}
-#menu.result .squadLink{display:none}#actions .squadLink{order:1;color:#0f273b;background:linear-gradient(#8effde,#5bedcf);box-shadow:0 .42cqw #288f94,0 .85cqw 2cqw #150e4da8;border-color:#a5fff2}
+
 
 /* Each player's popup occupies their own nameplate and the air above it.
    The score columns, clock and all playfield hit targets remain free. */

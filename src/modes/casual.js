@@ -1,9 +1,9 @@
 // All couriers see the same 45-second course. Each has independent targets;
 // other players are ghosts, never obstacles. No hero ability or contact damage.
 const gentle=[
- {tag:'路线',intro:'循着星光穿环，连起整幅星图',hint:'穿过金色星环 · 虚线指向下一站',goal:210,unit:'星环'},
- {tag:'收集',intro:'在花苞旁停一停，等整座花园绽放',hint:'靠近花苞停留 0.6 秒 · 顺序不限',goal:120,unit:'花朵'},
- {tag:'节奏',intro:'只用左右移动，接住落下的音符',hint:'左右移动接音符 · 漏接不扣分',goal:140,unit:'音符'}
+ {tag:'路线',intro:'循着星光穿环，连起整幅星图',hint:'穿过金色星环 · 虚线指向下一站',unit:'星环'},
+ {tag:'收集',intro:'在花苞旁停一停，等整座花园绽放',hint:'靠近花苞停留 0.6 秒 · 顺序不限',unit:'花朵'},
+ {tag:'节奏',intro:'只用左右移动，接住落下的音符',hint:'左右移动接音符 · 漏接不扣分',unit:'音符'}
 ];
 const softRule=()=>gentle[s.mode-3];
 const courses=[
@@ -26,7 +26,7 @@ const lead=()=>pilot(me)&&!isBot(pilot(me))?pilot(me):s.p[0];
 const tally=()=>s.p.reduce((total,a)=>total+a.score,0);
 const medal=(score,goal)=>score>=goal*2?3:score>=goal*1.5?2:score>=goal?1:0;
 function startMellow(){
- s.time=45;s.goal=softRule().goal*s.p.length;
+ s.time=45;s.goal=casualGoal(s.mode,partyGrade(s),s.p.length);
  for(const p of s.p){resetPilot(p,600,s.mode===5?500:334);Object.assign(p,{got:0,bloom:0,grow:0,bud:-1,index:0,prize:0,tone:0,bonus:0})}
 }
 function reward(p,wrap,note){

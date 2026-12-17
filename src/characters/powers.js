@@ -13,7 +13,7 @@ function powerState(){return {qd:0,wind:0,slow:0,gold:0,zone:null,pulse:null}}
 const powerOf=i=>powers[look(i)];
 const safeFromPower=p=>p.gold||p.guard||(!p.sd&&!p.burst&&!p.stun&&controls[s.p.indexOf(p)].block);
 function botPower(){
- const p=s.p[1],b=s.p[0],k=look(1),c=controls[1],d=dxy(p,b),lv=vectorGame?difficulty:1;
+ const p=s.p[1],b=s.p[0],k=look(1),c=controls[1],d=dxy(p,b),lv=difficulty;
  if(p.qd&&!(k===5&&p.zone)||s.t>44.3||p.stun&&k!==6||p.burst||Math.random()>[.25,.59,.93][lv])return;
  const ball=s.rule===6?s.field.ball:null,threat=b.burst||s.items.some(o=>o.type==='rock'&&dxy(o,p)<90);
  const moving=Math.hypot(c.x,c.y)>.45;
