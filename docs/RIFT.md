@@ -31,5 +31,5 @@
 ## 实现边界
 
 - 模式 8 是临时挑战，`s.v` 仅在内存中复用种子和能力计算，`s.fight.run` 在房间间传递局内状态；不调用 `checkpoint`，不记录到短局战绩。离开、关页或房主刷新会结束本次挑战。原 6 / 7 模式继续使用原有 27 个数字的存档。
-- `src/modes/rift.js` 负责选择、结算与难度；`src/modes/rift-combat.js` 负责武器、敌人、投递和首领逻辑；`src/modes/rift-contracts.js` 负责两种新任务；`src/modes/rift-builds.js` 负责改装、共鸣与场效；`src/ui/rift.js` 负责绘制与音效。复用 90 Hz 房主步进和带轮次的投票指令；新增临时快照内容，未新增网络命令，不支持混用新旧页面。
+- `src/games/rift/rules.js` 负责选择、结算与难度；`src/games/rift/combat.js` 负责武器、敌人、投递和首领逻辑；`src/games/rift/contracts.js` 负责两种新任务；`src/games/rift/builds.js` 负责改装、共鸣与场效；`src/games/rift/view.js` 负责绘制与音效。复用 90 Hz 房主步进和带轮次的投票指令；新增临时快照内容，未新增网络命令，不支持混用新旧页面。
 - 验收：`node tests/expedition.mjs`、`node tests/content.mjs`、`node tests/game.mjs`、`node tests/game.mjs --production`。Windows 试玩构建使用 `tools/Preview.ps1`。自动模拟不是人的难度评价，仍需在两台电脑上测试延迟、触控和配合手感。

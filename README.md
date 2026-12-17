@@ -56,6 +56,7 @@ node tools/build.mjs
 
 打开 `dist/play/兔兔对战/星际兔兔快递.html`。无需安装 npm 依赖。改完源码后重新构建、刷新页面；如果通过 CMD 开房，还要重启旧窗口。只有开发者需要 Node.js，收到成品的玩家不用安装。
 
+- **接入游戏**：[游戏接入约定 v1](docs/GAMES.md)。运行 `node tools/games.mjs list` 找目录，`node tools/games.mjs check` 构建并验收。新增单机和谜题不需要编辑大厅。
 - **做关卡和小游戏**：[跟着教程改第一站](docs/CONTENT.md)，再试试独立示例 [追踪脉冲](examples/03-pulse/game.mjs)。
 - **交给朋友试玩**：运行 `powershell.exe -NoProfile -File tools/Preview.ps1`，把 `dist/StarBunny-Preview-2.6.0.zip` 发给对方。也可以从 PR 对应的 Windows tests 工作流下载试玩包。
 - **试玩不是正式更新**：解压到独立目录。试玩 CMD 版存档在 `%LOCALAPPDATA%\StarBunny-Preview\scores`，默认端口 18731 / 18732，不附带一键更新。浏览器直开仍使用当前浏览器存储，建议用单独配置测试。
@@ -67,10 +68,7 @@ node tools/build.mjs
 ### 提交前检查
 
 ```powershell
-node tests/content.mjs
-node tests/hub.mjs
-node tests/difficulty.mjs
-node tests/expedition.mjs
+node tools/games.mjs check
 node tests/game.mjs
 node tests/game.mjs --production
 powershell.exe -NoProfile -File tests/Update.Tests.ps1
@@ -78,7 +76,7 @@ powershell.exe -NoProfile -File tests/Update.Tests.ps1
 
 改好友房还要在构建后运行 `npm --prefix relay ci --ignore-scripts --no-audit --no-fund` 和 `npm --prefix relay test`。
 
-前五项可跨平台运行。房间和更新测试使用 Windows PowerShell 5.1、临时目录、回环网络和一次性密钥，无需正式发布身份。`--production` 只构建和测试正式配置，不签名也不发布。
+第一项可跨平台运行，包含关卡、模块、手册、难度及远征测试。房间和更新测试使用 Windows PowerShell 5.1、临时目录、回环网络和一次性密钥，无需正式发布身份。`--production` 只构建和测试正式配置，不签名也不发布。
 
 [团队协作](CONTRIBUTING.md) · [架构](ARCHITECTURE.md) · [开发计划](ROADMAP.md) · [更新记录](CHANGELOG.md) · [安全反馈](SECURITY.md) · [历史审计](docs/AUDIT.md) · [正式发布](docs/RELEASING.md)
 
