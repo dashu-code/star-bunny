@@ -26,12 +26,12 @@ function script(page) {
   if (page === 'classic') return read('entry/classic.js');
   if (page === 'ai') return '\n'+parts('ai')+read('ui/guards.js');
   return read('entry/main.js')
-    .replace(/^\/\/ @bundle (party|duel)\n/gm, (_, name) => parts(name))
+    .replace(/^\/\/ @bundle (party|duel|hub|puzzles)\n/gm, (_, name) => parts(name))
     .replace('// @part ui/guards\n', () => read('ui/guards.js'));
 }
 
 for (const [id, name] of Object.entries(pages)) {
-  const body = script(id);
+  const body = "'use strict';\n" + parts('common') + script(id);
   if (/<\/script/i.test(body)) throw Error(`Unexpected closing script tag: ${name}`);
   new Script(body, {filename:name});
   const html = read(`ui/${id}.html`)
