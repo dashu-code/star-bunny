@@ -13,7 +13,7 @@ function axes(){
 function pause(){if(!host||!active())return;s.paused=!s.paused;input=seats.map(blank);keys.clear();finger=null;dirty=true;syncPause();if(online)sync()}
 const syncPause=bindPauseGuard({playing:()=>host&&active()&&!s.paused,paused:()=>host&&active()&&s.paused,stop:pause,resume:pause,release:()=>{keys.clear();finger=null;if(active())intent()}});
 function bind(){
- $('abandon').onclick=()=>{if(confirm('返回大厅？短局不计战绩，远征保留至本站出发前。'))goLobby()};
+ $('abandon').onclick=()=>{if(confirm(rift()?'结束这趟速递并返回大厅？本局不存档。':'返回大厅？短局不计战绩，远征保留至本站出发前。'))goLobby()};
  bindScreenGuard($('full'));
  $('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'已静音':'音效';initAudio();tone(740)};
  $('hush').onclick=()=>{quiet=!quiet;$('hush').textContent=quiet?'已屏蔽':'屏蔽 M'};

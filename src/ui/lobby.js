@@ -5,7 +5,7 @@ function button(label,fn,selected,enabled=true){const el=document.createElement(
 function thumb(canvas,k){paint(canvas,()=>rabbit(0,75,69,.445,1,-.12,0,true,k))}
 function option(key,value){if(!host||s.phase!=='lobby'||s[key]===value)return;s[key]=value;resetReady()}
 const tips=[['合作闯关','收集能源、护送方舟、合力击破守卫'],['2 VS 2','把车推到对方终点，冲撞抢回控制权'],['自由混战','把熔核传给室友，爆炸前全身而退'],...gentle.map(m=>[m.tag,m.intro])];
-const lastChoice=[0,3,6],family=k=>k<3?0:k<6?1:2;tips.push(['中篇 · 3 章 / 15 站','探索分岔航线，组合芯片，追击三大首领'],['长篇 · 6 章 / 36 站','经营三座防御塔，守护中枢，迎战六大首领']);
+const lastChoice=[0,3,6],family=k=>k<3?0:k<6?1:2;tips.push(['中篇 · 3 章 / 15 站','探索分岔航线，组合芯片，追击三大首领'],['长篇 · 6 章 / 36 站','经营三座防御塔，守护中枢，迎战六大首领'],['随机远征 · 6 站','挑选武器，冲刺穿弹，夺回最后一封星际邮件']);
 function fillLobby(){
  const k=s.mode,people=countPeople(),n=seats.filter(inLine).length,can=host&&netReady;
  $('presence').textContent=online?people+' / 4 在线':'本地练习';
@@ -74,6 +74,7 @@ function stamps(){
 }
 let heard=0,beatTime=0;
 function refresh(){
+ if(rift()&&s.phase==='play'&&!s.paused)riftAudio();
  const fx=s.fx.at(-1);
  if(fx&&fx.seq!==heard){heard=fx.seq;if(performance.now()-beatTime>105&&fx.msg){
    beatTime=performance.now();const hit=fx.msg==='−1'||fx.msg==='击退';tone(hit?180:635,.13,.026,hit?64:1010);

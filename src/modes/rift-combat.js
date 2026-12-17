@@ -1,0 +1,184 @@
+// 固定步逻辑。射线只用于表现，命中在开火的那一帧由房主判定。
+function riftCharge(p){
+ if(p.over<=0)effect(p,'超频',cyan,86);
+ p.over=riftHas('cell')?5:3;p.armed=true;
+ if(riftHas('cell'))p.shot=0;
+}
+// 超频状态会结束，但绝招可保留到下一次冲刺。不需要新增按键或网络指令。
+function riftDash(p){
+ if(p.armed){
+  p.armed=false;
+  if(p.arm===0){
+   for(const e of aliveEnemies())if(dxy(e,p)<(e.k===4?176:344)){hitEnemy(e,28);ray(p,e,cyan,5)}
+   effect(p,'电网',cyan,230);
+  }else if(p.arm===1)p.slam=true;
+  else{
+   const {dx,dy}=p;
+   for(const e of aliveEnemies()){
+    const x=e.x-p.x,y=e.y-p.y;
+    if(e.k===4&&dxy(e,p)>176)continue;
+    if(x*dx+y*dy>=0&&Math.abs(x*dy-y*dx)<74)hitEnemy(e,72);
+   }
+   ray(p,{x:p.x+dx*1320,y:p.y+dy*1320},violet,18);effect(p,'裂光',violet,74);
+  }
+ }
+ if(riftHas('surge'))riftCharge(p);
+}
+function riftFire(p,target,list){
+ const gun=riftArms[p.arm],over=p.over>0;
+ const [x,y]=towards(p,target),c=over?mint:gun.color;
+ const echo=riftHas('echo')&&(p.rounds+1)%3===0;
+ const power=gun.damage*(over?1.32:1)*(echo?1.7:1);
+ p.rounds++;p.shot=gun.delay/(over?1.5:1)/(riftHas('cycle')?1.25:1);
+ p.aim=Math.atan2(y,x);
+ if(over&&riftHas('leech')&&++p.charged%6===0&&p.hp<maxHull()){
+  p.hp++;effect(p,'回流 +1',mint,32);
+ }
+ const hit=(enemy,mult=1)=>{
+  hitEnemy(enemy,power*mult*(enemy.frost?1.35:1));
+  if(riftHas('frost'))enemy.frost=1.25;
+ };
+ // 巢核只能由圈内玩家锁定，不能从场外利用穿透跳过任务。
+ const others=list.filter(e=>e!==target&&e.k!==4);
+ if(p.arm===0){
+  let a=p,b=target;
+  for(let i=0;i<3;i++){
+   hit(b,1-.22*i);ray(a,b,c,over?4:2.6);a=b;
+   if(i===2)break;
+   b=nearest(a,others);if(!b||dxy(a,b)>250)break;
+   others.splice(others.indexOf(b),1);
+  }
+ }else if(p.arm===1){
+  const half=over?.79:.58;
+  for(const e of list){
+   if(e.k===4&&e!==target)continue;
+   const d=dxy(e,p);
+   if(d<=gun.range&&(e===target||(e.x-p.x)*x+(e.y-p.y)*y>d*Math.cos(half)))
+    hit(e,1+clamp((245-d)/130,0,1));
+  }
+  for(let j=-2;j<=2;j++){
+   const angle=p.aim+j*half/2,len=gun.range-Math.abs(j)*22;
+   ray(p,{x:p.x+len*Math.cos(angle),y:p.y+len*Math.sin(angle)},c,j===0?4:2);
+  }
+ }else{
+  hit(target);
+  for(const e of others){
+   const dx=e.x-p.x,dy=e.y-p.y,dist=dx*x+dy*y;
+   if(dist>=0&&dist<=gun.range&&Math.abs(dx*y-dy*x)<(over?56:31))hit(e);
+  }
+  ray(p,{x:p.x+gun.range*x,y:p.y+gun.range*y},c,over?11:6);
+ }
+ if(riftHas('cross')){
+  const b=nearest(target,list.filter(a=>a!==target&&a.hp>0&&a.k!==4));
+  if(b&&dxy(b,target)<300){hit(b,.65);ray(target,b,violet,2)}
+ }
+ if(echo)effect(target,'回声',amber,38);
+}
+function riftPilotTick(p,dt,guard){
+ p.over=Math.max(0,p.over-dt);
+ if(p.down)return;
+ if(p.slam&&!p.burst){
+  p.slam=false;quake(p,174,52);effect(p,'震爆','#ffb266',174);
+  s.bolts=s.bolts.filter(b=>dxy(p,b)>174);
+ }
+ if(!guard&&p.guard&&riftHas('mirror')){
+  s.bolts=s.bolts.filter(b=>dxy(b,p)>168);quake(p,168,23);effect(p,'',mint,168);riftCharge(p);
+ }
+ if(p.burst)for(const o of s.fight.cells)if(o.t<=0&&dxy(p,o)<57){
+  o.t=8;riftCharge(p);quake(o,157,22);effect(o,'放电',cyan,157);
+ }
+}
+function riftIntercept(b,alive){
+ for(const p of alive)if(!p.down&&(p.burst||p.guard>.79)&&dxy(b,p)<47){
+  riftCharge(p);effect(b,'',mint,31);return true;
+ }
+ return s.fight.cells.some(o=>o.t<=0&&dxy(b,o)<37);
+}
+// 飞镖机先锁定旧坐标，亮线蓄力后直冲；玩家可以横向躲开或开盾接招。
+function riftDart(e,p,dt){
+ if(!e.lunge){
+  if(dxy(e,p)>440)return false;
+  const [dx,dy]=towards(e,p);e.lunge={dx,dy,t:.8};
+ }
+ const a=e.lunge;a.t-=dt;
+ if(a.t<0){
+  e.x=clamp(e.x+a.dx*dt*835,42,1158);e.y=clamp(e.y+a.dy*dt*835,115,552);
+  for(const q of s.p)if(!q.down&&dxy(e,q)<34)wound(q);
+ }else if(dxy(e,p)<32)wound(p);
+ if(a.t<=-.52){e.dart=false;e.lunge=null}
+ return true;
+}
+function riftReinforce(f,j,pack){
+ const count=s.p.length;
+ f.spawn=(pack?14/waveSize():(f.kind===6?5:1.52)/(1+.26*(count-1)))/f.intensity;
+ // 两侧交错进入；后段会有成对的拦截机和重型巡逻舰。
+ const e=f.foes.at(-1);
+ e.y=146+randPort(s.v.seed,1000+s.stage*600+e.id)%374;
+ if(e.k===0&&(j%2===0||f.run.lap)){e.dart=true;e.hp=e.max=Math.ceil(e.max*1.45)}
+ if(e.k===1&&(s.stage>0||f.run.lap)){e.twin=true;e.t=.68}
+ if(f.kind!==6&&f.foes.length<16){
+  if((f.risk===2||f.run.lap)&&j%6===2)spawnFoe(5);
+  else if((j+1)%(s.stage>2?3:5)===0)spawnFoe(1);
+ }
+}
+// 深潜最后一道锁需要队友一起签收。只剩一个人能行动时允许紧急单签。
+function riftDual(f){
+ return f.lock&&f.phase===2&&f.run.lap>0&&s.p.filter(p=>!p.down).length>1;
+}
+function riftMailTick(f){
+ const m=f.mail;if(!m)return;
+ let p=pilot(m.carrier);
+ if(p?.down){m.from={x:p.x,y:p.y};m.carrier=-1;return}
+ if(!p){
+  p=nearest(m.from,s.p.filter(a=>!a.down));if(!p||dxy(m.from,p)>48)return;
+  m.carrier=p.i;effect(p,'送往绿环',amber,69);
+ }
+ if(dxy(p,m.to)>69)return;
+ if(riftDual(f)&&!s.p.some(q=>q!==p&&!q.down&&dxy(q,m.to)<=69))return;
+ if(f.run.lap)s.time+=6;
+ f.mail=null;f.run.parcels++;riftCharge(p);
+ if(riftHas('relay'))for(const q of s.p)if(!q.down){q.hp=Math.min(maxHull(),q.hp+3);q.qd=0}
+ if(f.lock){
+  f.lock=false;f.beat=1.9;f.beams=[];s.bolts=[];s.ground=[];
+  effect(p,f.run.lap?'破盾 +6 秒':'签收 · 护盾破解',mint,152);
+ }else{f.run.stamps+=2;effect(p,f.run.lap?'+2 邮票 +6 秒':'投递 +2 邮票',amber,91)}
+}
+function riftBeam(vertical,at){
+ s.fight.beams.push({vertical,at,t:1.16});
+}
+const inRiftBeam=(p,b)=>Math.abs((b.vertical?p.x:p.y)-b.at)<35;
+function riftBossTick(f,b,dt,alive){
+ const t=s.elapsed;
+ b.frost=Math.max(0,(b.frost||0)-dt);b.hit=Math.max(0,b.hit-dt);b.x=600+283*Math.cos(t*.39);b.y=334+132*Math.sin(t*.72);
+ if(!f.lock&&f.phase<2&&b.hp<=b.max*(2-f.phase)/3){
+  b.hp=b.max*(2-f.phase)/3;f.phase++;f.lock=true;f.beat=1.5;
+  s.bolts=[];s.ground=[];f.beams=[];riftParcel(f);
+  effect(b,'拒收！重新投递',amber,133);return;
+ }
+ if((f.beat-=dt)>0)return;
+ const stage=f.phase,p=alive[f.serial++%alive.length],a=Math.atan2(p.y-b.y,p.x-b.x);
+ f.beat=(f.lock?2.2:1.95-.28*stage)/Math.min(1.6,f.intensity);
+ if(f.lock){barrage(b,-t,10,TAU/10,148);return}
+ if(f.run.lap)for(const o of alive)if(o!==p||stage>0)warn(o,69);
+ if(stage===0){barrage(b,a,7,.21,176);warn(p,77)}
+ if(stage===1){barrage(b,t,14,TAU/14,174);riftBeam(true,p.x)}
+ if(stage===2){
+  barrage(b,a,6,.23,219);barrage(b,-t,12,TAU/12,149);
+  riftBeam(false,p.y);riftBeam(true,p.x);
+ }
+}
+function riftRoomTick(f,dt,alive){
+ for(const cell of f.cells)cell.t=Math.max(0,cell.t-dt);
+ riftMailTick(f);
+ if(s.boss)riftBossTick(f,s.boss,dt,alive);
+ else if((f.risk||f.run.lap)&&(f.sweep-=dt)<=0){
+  f.sweep=f.risk===2?4.4:6.5;
+  const p=alive[f.serial%alive.length],vertical=f.serial%2===0;
+  riftBeam(vertical,vertical?p.x:p.y);
+ }
+ for(const beam of f.beams){
+  const before=beam.t;beam.t-=dt;
+  if(before>0&&beam.t<=0)for(const p of alive)if(inRiftBeam(p,beam))wound(p);
+ }
+ if(f.beams.length&&f.beams[0].t<-.22)f.beams=f.beams.filter(b=>b.t>=-.22);
+}
