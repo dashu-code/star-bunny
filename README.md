@@ -42,7 +42,7 @@ WASD / 方向键移动，空格冲刺，E 防御，Q 专属技，长按 P 暂停
 
 ## 参与开发与试玩
 
-**2.5.0 正在试玩。** 上方下载按钮始终指向正式 Release。想改关卡或体验当前分支，准备好 Node.js 24+，在仓库根目录双击 **构建试玩版.cmd**，或执行：
+**2.6.0「星际互联」开发预览，尚未上线。** 上方下载按钮始终指向正式 Release。想改关卡或体验当前分支，准备好 Node.js 24+，在仓库根目录双击 **构建试玩版.cmd**，或执行：
 
 ```powershell
 node tools/build.mjs
@@ -51,8 +51,12 @@ node tools/build.mjs
 打开 `dist/play/兔兔对战/星际兔兔快递.html`。无需安装 npm 依赖。改完源码后重新构建、刷新页面；如果通过 CMD 开房，还要重启旧窗口。只有开发者需要 Node.js，收到成品的玩家不用安装。
 
 - **做关卡和小游戏**：[跟着教程改第一站](docs/CONTENT.md)，再试试独立示例 [追踪脉冲](examples/03-pulse/game.mjs)。
-- **交给朋友试玩**：运行 `powershell.exe -NoProfile -File tools/Preview.ps1`，把 `dist/StarBunny-Preview-2.5.0.zip` 发给对方。也可以从 PR 对应的 Windows tests 工作流下载试玩包。
+- **交给朋友试玩**：运行 `powershell.exe -NoProfile -File tools/Preview.ps1`，把 `dist/StarBunny-Preview-2.6.0.zip` 发给对方。也可以从 PR 对应的 Windows tests 工作流下载试玩包。
 - **试玩不是正式更新**：解压到独立目录。试玩 CMD 版存档在 `%LOCALAPPDATA%\StarBunny-Preview\scores`，默认端口 18731 / 18732，不附带一键更新。浏览器直开仍使用当前浏览器存储，建议用单独配置测试。
+
+### 好友房预览（单独运行）
+
+在源码目录或单独解压的 **StarBunny-Friends-2.6.0.zip** 中双击 **启动好友房预览.cmd**（Node.js 22+，首次联网安装锁定依赖）。在同一台电脑用两个标签页创建、加入房间，支持房号、邀请链接、临时密码、昵称、延迟、移除、30 秒原页重连。**尚未部署公网地址，不能将本机链接发给异地朋友。** [操作、构建与验收](docs/friends/README.md)
 
 ### 提交前检查
 
@@ -62,6 +66,8 @@ node tests/game.mjs
 node tests/game.mjs --production
 powershell.exe -NoProfile -File tests/Update.Tests.ps1
 ```
+
+改好友房还要在构建后运行 `npm --prefix relay ci --ignore-scripts --no-audit --no-fund` 和 `npm --prefix relay test`。
 
 第一项可跨平台运行。房间和更新测试使用 Windows PowerShell 5.1、临时目录、回环网络和一次性密钥，无需正式发布身份。`--production` 只构建和测试正式配置，不签名也不发布。
 

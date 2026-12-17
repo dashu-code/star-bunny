@@ -37,7 +37,7 @@ function fillLobby(){
  let trait=powers[mine][3];if([1,2,3].includes(mine))trait=(!k?['','放出旋涡，吸取晶体并吞噬附近弹幕。','清除附近的红圈与弹幕，近身重创守卫。','冰封附近的红圈与弹幕，近身重创守卫。']:['','在原地吸引附近对手和晶体，持续 2.4 秒。','击退范围内对手。护盾可抵抗。','使范围内的对手减速 50%，持续 2.4 秒。'])[mine];
  if(voyage())trait=['加速 45%，持续 2.2 秒。','吸引附近小怪、晶体并清除弹幕。','清除弹幕与红圈，重创身边的敌人。','清除弹幕与红圈，冰封附近小怪。','位移','留下信标，4 秒内再按 Q 回到原位。','刷新冲刺与护盾，附近队友和自己回复 2 点生命。','金身'][mine];if(mine===4)trait='沿移动方向瞬移，未移动时向面朝的方向闪现。';if(mine===6&&!k)trait='解控并刷新冲刺和护盾，自己与身边队友回复 1 点生命。';if(mine===7)trait='2.4 秒内免伤、免控，也能防止被传核。';
  $('trait').innerHTML=mellow()?`<b style="color:${looks[mine][1]}">${looks[mine][0]}　/　轻松赛</b>只需${k===5?'左右移动':'移动'} · 不碰撞、不抢道具，角色仅影响外观。`:`<b style="color:${looks[mine][1]}">Q　${powers[mine][0]}　/　${powers[mine][1]} s</b>${trait}`;
- $('laneTitle').textContent=online?(host?links?'把同一条小队链接发给室友，最多再加入 3 人':'未发现局域网地址，请联网后重新开房':'你已进入小队 · 选好角色后点准备'): '想和室友一起玩？双击「双击开房.cmd」→ 小队派对 → 复制邀请链接';
+ $('laneTitle').textContent=friendRoom&&host?'使用顶部房号或邀请链接 · 房主请保持页面在前台':online?(host?links?'把同一条小队链接发给室友，最多再加入 3 人':'未发现局域网地址，请联网后重新开房':'你已进入小队 · 选好角色后点准备'): '想和室友一起玩？双击「双击开房.cmd」→ 小队派对 → 复制邀请链接';
  $('linkZone').hidden=!(online&&host&&links);
  const waiting=s.roster.filter((id,i)=>id&&i&&!s.ready[i]).length;
  $('start').disabled=!netReady||!!(host&&waiting);$('start').textContent=!netReady?'等待连接':host?waiting?`等 ${waiting} 位室友准备`:people===1?'开始练习  →':'全队出发  →':s.ready[me]?'已准备 · 点击取消':'准备出战';voyageLobby(can,waiting);

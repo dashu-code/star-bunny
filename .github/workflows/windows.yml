@@ -7,6 +7,19 @@ on:
 permissions:
   contents: read
 jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: node tools/build.mjs
+      - run: npm --prefix relay ci --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix relay test
   test:
     runs-on: windows-latest
     timeout-minutes: 10
@@ -35,5 +48,15 @@ jobs:
         with:
           archive: false
           path: dist/StarBunny-Preview-*.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Build separate friends preview
+        shell: powershell
+        run: .\tools\Friends.ps1
+      - name: Upload friends preview ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: false
+          path: dist/StarBunny-Friends-*.zip
           if-no-files-found: error
           retention-days: 7

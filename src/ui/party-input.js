@@ -1,5 +1,5 @@
 function showLog(){
- const rows=[...cache.values()].sort((a,b)=>b[1]-a[1]);$('saveInfo').textContent=saveInfo;$('code').textContent=recovery;$('recovery').hidden=host;
+ const rows=[...cache.values()].sort((a,b)=>b[1]-a[1]);$('saveInfo').textContent=saveInfo;$('code').textContent=recovery;$('recovery').hidden=host||!!friendRoom;
  $('summary').textContent=modeNames.slice(0,6).map((name,i)=>{const a=rows.filter(r=>r[2]===i),w=a.filter(r=>r[3]===1).length,d=a.filter(r=>r[3]===2).length;return i>=3?`${name} ${a.length}场 · 最佳 ${bestFor(i)} 分`:`${name} ${w}胜 ${a.length-w-d}负${d?' '+d+'平':''}`}).join('　');
  const list=$('history');list.replaceChildren();if(!rows.length)list.textContent='完成一场派对后记录战绩，不计入原双人对战。';
  for(const row of rows.slice(0,30)){const [,at,m,won,val,skin,n]=row,el=document.createElement('div');el.textContent=`${new Date(at).toLocaleString()}　${modeNames[m]} · ${n}人　${looks[skin][0]}　${m>=3?'轻松赛':won===2?'平':won?'胜':'负'}　${val}${m===1?'秒':'分'}`;list.append(el)}
@@ -17,6 +17,10 @@ function bind(){
  bindScreenGuard($('full'));
  $('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'已静音':'音效';initAudio();tone(740)};
  $('hush').onclick=()=>{quiet=!quiet;$('hush').textContent=quiet?'已屏蔽':'屏蔽 M'};
+ if(friendRoom){
+  $('networkGuide').textContent='好友房：通过上方房号或邀请链接加入，密码请另发。断线后请勿刷新，席位保留 30 秒。';
+  $('saveGuide').textContent='断点续玩：两篇进度分别保存在房主当前浏览器，未完成的战斗或谜题从本站重来。';
+ }
  $('back').onclick=()=>{location.hash=''};
  $('help').onclick=()=>$('guide').showModal();$('logBtn').onclick=()=>{showLog();$('book').showModal()};
  document.querySelectorAll('dialog').forEach(d=>d.querySelector('button').onclick=()=>d.close());

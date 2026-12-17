@@ -2,9 +2,9 @@ function send(data){if(socket?.readyState!==1||socket.bufferedAmount>=65000)retu
 function input(cmd=''){if(!paired||!me)return;const c=controls[1];send('I'+JSON.stringify(isRing()?[c.x,c.y,cmd,c.held]:[c.x,c.y,cmd]))}
 function snapshot(){if(!online||!authority||!paired)return;sendSnapshot();changed=false}
 function connect(){
-  if(!online)return;const w=socket=new WebSocket('ws://'+location.host+location.pathname+'sync');
+  if(!online)return;const w=socket=friendRoom||new WebSocket('ws://'+location.host+location.pathname+'sync');
   w.onopen=()=>{lastPacket=performance.now();retry=0;guestConnect()};
-  w.onclose=()=>{if(socket!==w)return;paired=false;s.chat=null;guestAck=false;if(linkState==='房间已满'){resetRoom();return}linkState='连接中断 · 重连中';if(authority&&live())pauseGame();if(!authority)resetRoom();s.ready=[false,false];renderMenu();setTimeout(connect,Math.min(3200,800+retry++*400))};
+  w.onclose=()=>{if(socket!==w)return;paired=false;s.chat=null;guestAck=false;if(linkState==='房间已满'){resetRoom();return}linkState='连接中断 · 重连中';if(authority&&live())pauseGame();if(!authority)resetRoom();s.ready=[false,false];renderMenu();if(!friendRoom)setTimeout(connect,Math.min(3200,800+retry++*400))};
   w.onmessage=e=>{
     lastPacket=performance.now();const msg=e.data;if(msg==='party'&&me){location.hash='party';return}if(guestMessage(msg))return;
     if(msg==='!'){lag=Math.round(lastPacket-pingAt);return}
@@ -27,5 +27,6 @@ function connect(){
       if(a[2]==='ready'+s.load.kind+':'+s.load.need)flag(1);if(typeof a[2]==='string'&&/^emote[0-5]$/.test(a[2]))acceptStamp(1,+a[2][5]);if(typeof a[2]==='string'&&/^say[0-3]$/.test(a[2]))acceptLine(1,+a[2][3]);if(typeof a[2]==='string'&&/^skin[0-7]$/.test(a[2]))applyLook(1,+a[2][4]);if(typeof a[2]==='string'&&/^mod[0-2]$/.test(a[2]))applyMod(1,+a[2][3]);if(a[2]==='pause')pauseGame();if(s.mode==='fight'){if(isRing())c.held=a[3]===true;if((isRing()?ringActions:['dash','block','power']).includes(a[2]))c[a[2]]=true}
     }
   };
+  friendRoom?.start();
 }
 if(online)setInterval(()=>{const now=performance.now();if(socket?.readyState===1){if(now-lastPacket>7000)socket.close();else{pingAt=now;send('?');if(authority)snapshot()}}},1500);

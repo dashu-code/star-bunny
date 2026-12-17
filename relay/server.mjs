@@ -1,0 +1,78 @@
+import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { execFile } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { WebSocketServer } from 'ws';
+import { manageRooms } from './rooms.mjs';
+
+const read = path => readFileSync(new URL(path, import.meta.url),'utf8');
+function assets() {
+  const files = new Map();
+  const game = read('../dist/play/兔兔对战/星际兔兔快递.html');
+  const version = read('../VERSION').trim();
+  files.set('/', ['text/html',read('index.html').replace('__VERSION__',version)]);
+  files.set('/room.css',['text/css',read('room.css')]);
+  files.set('/room.js',['text/javascript',read('room.js')]);
+  if (!game.includes('__ROOM_TRANSPORT__') || !game.includes('__ROOM_ROLE__')) {
+    throw Error('请先在项目根目录运行 node tools/build.mjs，再启动好友房。');
+  }
+  // 两份固定页面只决定 UI。角色、模式、席位一律以中继的连接身份为准。
+  for (const role of ['guest','host']) {
+    const html = game.replaceAll('__ROOM_TRANSPORT__','friends')
+      .replaceAll('__ROOM_ROLE__',role).replaceAll('__ROOM_LINKS__','')
+      .replace('</head>','<style>#back,#solo,#night,.squadLink{display:none!important}</style></head>');
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    const hash = createHash('sha256').update(script.replaceAll('\r\n','\n')).digest('base64');
+    files.set('/play/'+role,['text/html',html,hash]);
+  }
+  return files;
+}
+
+export async function start({port=18733, publicOrigin='', ...limits}={}) {
+  if (publicOrigin && (!publicOrigin.startsWith('https://') || new URL(publicOrigin).origin!==publicOrigin)) {
+    throw Error('PUBLIC_ORIGIN 只允许不带路径和末尾斜杠的 HTTPS 来源');
+  }
+  const files=assets();
+  const origin=()=>publicOrigin || `http://127.0.0.1:${server.address().port}`;
+  const allowed=req=>req.headers.host===new URL(origin()).host;
+  const server=createServer((req,res)=>{
+    const asset=files.get(req.url.split('?')[0]);
+    if (!allowed(req) || !asset || req.method!=='GET') return res.writeHead(404).end();
+    const [mime,body,hash]=asset;
+    const policy = hash
+      ? `script-src 'sha256-${hash}'; style-src 'unsafe-inline'; frame-ancestors 'self'`
+      : `script-src 'self'; style-src 'self'; connect-src ${origin().replace(/^http/,'ws')}; frame-src 'self'; frame-ancestors 'none'`;
+    res.writeHead(200,{
+      'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store',
+      'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
+      'Content-Security-Policy':`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; ${policy}`
+    });
+    res.end(body);
+  });
+  const wss = new WebSocketServer({noServer:true, maxPayload:128*1024, perMessageDeflate:false});
+  const {sweep} = manageRooms(wss,limits);
+  server.on('upgrade',(req,socket,head)=>{
+    if (!allowed(req) || req.headers.origin!==origin() || req.url!=='/relay' || wss.clients.size>=80) {
+      socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+      return;
+    }
+    wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req));
+  });
+  server.listen(port,'127.0.0.1');
+  await once(server,'listening');
+  return {origin:origin(), sweep, close:async()=>{
+    for (const ws of wss.clients) ws.terminate();
+    wss.close();
+    await new Promise(resolve=>server.close(resolve));
+  }};
+}
+
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const {origin}=await start({port:Number(process.env.BUNNY_PORT||18733),publicOrigin:process.env.PUBLIC_ORIGIN});
+  console.log('星际兔兔快递 · 好友房预览：'+origin+'  （Ctrl+C 停止）');
+  if (process.argv.includes('--open') && process.platform==='win32' && !process.env.PUBLIC_ORIGIN) {
+    execFile('explorer.exe',[origin],{windowsHide:true},()=>{});
+  }
+}

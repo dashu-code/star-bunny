@@ -6,7 +6,7 @@ function decodeRun(text,m){
  if(version!==1||m!==mode||!rev||seed>2147483647||done>last||loot>1||loot&&(!done||done===last)||path>=2**done||reroll>3||guns.some(x=>x>5)||mods.some(x=>x>4)||mods.reduce((a,b)=>a+b,0)!==done-loot-+(done===last))throw Error('invalid');
  return {rev,v:{mode,seed,done,loot,bank,kills,seconds,lost,reroll:reroll%2,hack:reroll>1,mods,guns,path}};
 }
-const vDisk=host&&(online||practiceDisk),vSlots={},vKey=m=>'starBunny.expedition.1.'+(vDisk?'disk.':'file.')+m;
+const vDisk=!friendRoom&&host&&(online||practiceDisk),vSlots={},vKey=m=>'starBunny.expedition.1.'+(friendRoom?'friends.':vDisk?'disk.':'file.')+m;
 const vSlot=()=>vSlots[s.mode];
 function vStatus(a,msg){a.msg=msg;view='';dirty=true}
 async function vIO(m,body){

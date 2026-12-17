@@ -1,4 +1,5 @@
 'use strict';
+const friendRoom=null;
 const $=id=>document.getElementById(id), C=$('field');let g=C.getContext('2d');const W=1200,H=660,TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dxy=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const team=['#d0ff30','#ff8058'],me=0,online=false,paired=false,channel=null,levels=['新手','标准','高手'];
 const settings=[

@@ -1,6 +1,6 @@
 // Each player has their own local history. Only new 2P results go to their room backup.
-const track=vectorGame?'solo':online?'lan':'practice';
-const trackName=vectorGame?'极夜疾驰 · AI 对战':online?'双人联机':'本地陪练';
+const track=friendRoom?'friends':vectorGame?'solo':online?'lan':'practice';
+const trackName=friendRoom?'双人好友房':vectorGame?'极夜疾驰 · AI 对战':online?'双人联机':'本地陪练';
 const bookKey='starBunny.career.'+track+(online?'.'+me:'');
 const bookVersion=1;
 let book,saveFailed=false,invalidBook=false,sessionDone='',joined='';
@@ -56,7 +56,7 @@ function recordMatch(){
  if(book.rows.some(row=>row[0]===s.matchId))return;
  book.rows.push([s.matchId,Date.now(),s.wins[me],s.wins[1-me],s.need,s.kind,vectorGame?difficulty:0,look(me)]);
  persistBook();careerLabel();diskSync();
- if(online&&!me)send('R'+JSON.stringify([s.matchId,Date.now(),s.wins[1],s.wins[0],s.need,s.kind,0,look(1)]));
+ if(online&&!friendRoom&&!me)send('R'+JSON.stringify([s.matchId,Date.now(),s.wins[1],s.wins[0],s.need,s.kind,0,look(1)]));
 }
 function careerLabel(){
  const [w,l]=totals();$('best').textContent=`${w} 胜 ${l} 负`+(saveFailed?' !':'');
@@ -78,7 +78,7 @@ function showBook(){
   list.append(row);
  }
  $('diskStatus').textContent=diskText;
- $('careerNote').textContent=(saveFailed?'浏览器保存失败，请检查备份。':diskMode?'换电脑前请导出。直接打开旧 HTML 的战绩可从那里导出后在本页导入。':guestMode?'仅本房主的新对局可用恢复码找回。换地址后点「输入旧码」，请勿分享恢复码。':'首次换到自动存档版前，先导出本页记录，在新版中导入。')+(old?` 含旧版 ${book.base[0]} 胜 ${book.base[1]} 负。`:'');
+ $('careerNote').textContent=(saveFailed?'浏览器保存失败，请检查备份。':friendRoom?'更换设备前请导出战绩。':diskMode?'换电脑前请导出。直接打开旧 HTML 的战绩可从那里导出后在本页导入。':guestMode?'仅本房主的新对局可用恢复码找回。换地址后点「输入旧码」，请勿分享恢复码。':'首次换到自动存档版前，先导出本页记录，在新版中导入。')+(old?` 含旧版 ${book.base[0]} 胜 ${book.base[1]} 负。`:'');
 }
 function mergeBackup(raw){
  const backup=parseBook(raw);syncBook();const before=totals().reduce((a,b)=>a+b,0);
@@ -103,8 +103,8 @@ function initBook(){
  window.addEventListener('storage',e=>{if(e.key===bookKey){syncBook();careerLabel();if($('career').open)showBook()}});
 }
 // Browser data is merged with the local launcher's append-only records, never cleared.
-const diskMode=location.hostname==='127.0.0.1'&&location.pathname.includes('/host/')&&!me;
-const guestMode=online&&me===1;
+const diskMode=!friendRoom&&location.hostname==='127.0.0.1'&&location.pathname.includes('/host/')&&!me;
+const guestMode=!friendRoom&&online&&me===1;
 let diskQueue=Promise.resolve(),diskText='',guestLog='',guestId='',requestedId='',guestSaved='';
 const guestKey='starBunny.recovery.2p';
 function diskStatus(text){diskText=text;if($('career').open)$('diskStatus').textContent=text}
@@ -166,6 +166,7 @@ function initDisk(){
   const id=code.trim().toLowerCase();if(!/^[a-f0-9]{16}$/.test(id)||socket?.readyState!==1||requestedId){diskStatus('请连接房间后输入有效的 16 位恢复码。');return}
   askGuest(id);
  };
- if(diskMode)diskSync(true);
+ if(friendRoom)diskStatus('好友房 · 战绩仅保存在当前浏览器');
+ else if(diskMode)diskSync(true);
  else if(!online)diskStatus('浏览器存档 · 推荐使用“'+(vectorGame?'双击AI对战':'双击陪练')+'-自动存档.cmd”启用磁盘备份。');
 }
