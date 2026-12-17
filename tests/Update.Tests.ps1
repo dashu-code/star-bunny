@@ -1,7 +1,7 @@
 ﻿# All fixtures are created in a new temp directory and use a disposable signing identity.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-& node (Join-Path $root 'tools\build.mjs')
+& node (Join-Path $root 'tools\build.mjs') --production
 if ($LASTEXITCODE -ne 0) { throw '游戏构建失败。' }
 $area = Join-Path ([IO.Path]::GetTempPath()) ('StarBunny-'+[Guid]::NewGuid().ToString('N'))
 $src = Join-Path $area '源码'
@@ -38,7 +38,7 @@ $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider 2048
 $rsa.PersistKeyInCsp = $false
 try {
     foreach ($dir in @($src,$game,$packages)) { [void][IO.Directory]::CreateDirectory($dir) }
-    $original = Join-Path $root 'dist\play\兔兔对战'
+    $original = Join-Path $root 'dist\package\兔兔对战'
     . (Join-Path $original 'update.ps1')
     . (Join-Path $root 'tools\Package.ps1')
     foreach ($name in Get-GameFiles) { [IO.File]::Copy((Join-Path $original $name),(Join-Path $src $name)) }
