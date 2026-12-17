@@ -127,3 +127,36 @@ nav:not([hidden])+.heading{margin:clamp(21px,3.6vh,48px) 0 10px}
 @media(max-width:760px){#connection{display:none}}
 @media(max-width:530px){#manualBtn svg,#how svg{display:none}#manualBtn,#how{padding:0 8px;font-size:12px}.top{gap:6px}}
 @media(max-width:375px){.brand{font-size:14px}.brand svg{width:28px;height:28px}.brand small{letter-spacing:.21em}#manualBtn,#how{padding:0 5px}#full{width:30px}.top{gap:4px}}
+
+/* 大厅街机：棋盘尺寸由可用高度和宽度共同决定。 */
+#openArcade{color:#dbc9ff;background:#342753;border-color:#7d66a9}
+#shuffle[hidden]+#openArcade{display:none}
+#arcade{color:inherit;width:min(900px,96vw);max-width:96vw;max-height:94dvh;padding:clamp(16px,3vw,32px);border-radius:24px;border:1px solid #495378;background:radial-gradient(ellipse at 10% 0,#322e5e,transparent 60%),#0c162b;overscroll-behavior:contain}
+#arcade::backdrop{background:#040914bb;backdrop-filter:blur(8px)}
+.arcTop,.arcTools,.arcStats{display:flex;align-items:center;gap:9px}
+.arcTop,.arcStats{justify-content:space-between}.arcTop small{color:var(--mint);letter-spacing:.2em;font-size:11px;font-weight:700}
+.arcTop h2{margin:0;font-size:28px}#arcClose{width:40px;font-size:22px}
+.arcTools{margin:18px 0}.arcTools span{margin-left:auto;color:var(--muted);font-size:13px}
+.arcTools [aria-pressed=true],#arcade .arcGo{background:var(--mint);color:#07243a}
+.arcLibrary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.arcLibrary button{justify-content:start;gap:16px;text-align:left;min-height:86px;height:auto;font-size:18px;background:linear-gradient(110deg,color-mix(in srgb,var(--ink) 10%,#121e36),#121e36);border-color:#3b4865}
+.arcLibrary button:hover,#openArcade:hover{border-color:var(--ink,#cfabff);transform:translateY(-2px);color:white}
+.arcLibrary svg{color:var(--ink);width:33px;height:33px;filter:drop-shadow(0 2px 10px var(--ink))}
+.arcLibrary small{display:block;color:#bdd0ec;font-size:12px;font-weight:500;margin-top:3px}
+#arcDaily{--ink:#ffe190;background:linear-gradient(120deg,#6a402e,#372943);border-color:#c8936e}
+.arcNote,.arcCopy p{color:#bac8e6}.arcNote{font-size:13px;margin-bottom:0}
+.arcPlay{display:grid;grid-template-columns:1fr min(51%,57dvh);gap:6%;align-items:center;margin-top:12px}
+.arcCopy b{font-size:21px}.arcCopy p{min-height:3em}.arcCopy .arcWin{color:var(--mint);font-weight:bold}
+.arcStats{padding:16px 0;border-block:1px solid #485473;font-size:18px;color:#ffdb9b;font-variant-numeric:tabular-nums}
+#arcBoard{display:grid;aspect-ratio:1;gap:5px;width:100%;min-width:0;touch-action:manipulation;user-select:none}
+#arcBoard button{height:auto;min-width:0;padding:0;background:#172742;color:#7793bf;overflow:hidden}
+#arcBoard .vtile{aspect-ratio:1}#arcBoard svg{width:100%;height:100%;stroke:none;pointer-events:none}
+#arcBoard .lit{color:var(--mint);background:#123842;border-color:#39807f}
+#arcBoard button:not(:disabled):hover{border-color:white;filter:brightness(1.3)}#arcBoard .suggested{outline:3px solid white;outline-offset:-2px}
+#arcBoard.vcode{grid-template-columns:repeat(4,1fr);grid-template-rows:44% 16% 1fr 1fr;text-align:center}
+#arcBoard .vlog,#arcBoard h2{grid-column:span 4;display:grid;place-items:center;margin:0;font-family:Consolas,monospace}
+#arcBoard h2{letter-spacing:.3em}#arcBoard .vlog b{color:var(--mint)}#arcBoard em{font-style:normal;color:#ffce88}
+#arcBoard.vcode button{color:white;font-size:18px}#arcBoard.vcode button:disabled{opacity:.5}
+@media(max-width:760px){.heading #caption{display:none}.arcLibrary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.arcLibrary button{gap:9px;font-size:15px;min-height:70px;padding:0 10px}.arcLibrary svg{width:23px;height:23px}.arcLibrary small{font-size:11px}.arcPlay{display:block}.arcCopy b{font-size:17px}.arcCopy p{font-size:14px;min-height:0;margin:8px 0}.arcStats{padding:6px 0;font-size:16px}.arcTools{margin:10px 0}#arcBoard{max-width:370px;margin:auto}.arcTop h2{font-size:22px}}
+@media(max-width:530px){.heading{gap:6px}.heading button svg{display:none}.heading button{font-size:12px;padding:0 7px}.heading h1{font-size:21px}.heading h1:before{margin-right:15px}}
+@media(max-width:365px){.heading{flex-wrap:wrap}.heading h1:before,.arcLibrary svg{display:none}.arcLibrary button{justify-content:center}.arcTools{gap:4px}}

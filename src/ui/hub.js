@@ -69,7 +69,7 @@ $('shuffle').onclick=()=>{
  remember(next);location.hash=next.href;
 };
 addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!event.repeat&&!event.defaultPrevented&&!$('guide').open&&!manualBook.open&&!document.fullscreenElement&&!$('sections').hidden)location.hash='home';
+ if(event.key==='Escape'&&!event.repeat&&!event.defaultPrevented&&!document.querySelector('dialog[open]')&&!document.fullscreenElement&&!$('sections').hidden)location.hash='home';
 });
 addEventListener('hashchange',()=>{
  manualBook.close();

@@ -11,6 +11,7 @@ addEventListener('hashchange',()=>{
  // 大厅内只切换视图；跨游戏才销毁原有循环、按键和连接。
  if(initialRoute.screen!=='hub'||mainRoute(location.hash,hubRole).screen!=='hub')location.reload();
 });
+// @bundle puzzles
 if(initialRoute.screen==='party'){
 // @bundle party
 /*PARTY_END*/
