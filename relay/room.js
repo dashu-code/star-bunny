@@ -1,6 +1,12 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const loopback = location.hostname==='127.0.0.1';
+const nicknameKey='starBunny.friends.nickname';
+const validName=name=>name.length>0 && name.length<=16 && !/[\p{Cc}\p{Cf}<>]/u.test(name);
+try {
+  const saved=localStorage.getItem(nicknameKey)?.trim();
+  if (saved && validName(saved)) $('nickname').value=saved;
+} catch {} // 禁用站点存储时仍可手动填写。
 const messages = {
   missing:'房间不存在或已结束，请核对六位房号。', password:'房间密码不正确，请向房主确认。',
   full:'房间已满，掉线的席位会保留 30 秒。', waiting:'房主正在重连，请稍后再加入。',
@@ -82,11 +88,14 @@ function transport() {
     }
   };
 }
-function welcome(data) {
+function welcome(data, name) {
   deadline=0;
   room={...data,authenticated:true,hostOnline:true};
   $('latency').textContent='同步中…';
   if (window.friendRoom) return window.friendRoom.start();
+  // 只记住本次成功提交的昵称。重连、入房失败不会覆盖其他标签页的选择。
+  $('nickname').value=name;
+  try { localStorage.setItem(nicknameKey,name); } catch {}
   window.friendRoom=transport();
   history.replaceState(null,'','/#'+room.code);
   $('password').value='';
@@ -97,6 +106,7 @@ function welcome(data) {
   $('game').src='/play/'+(room.seat?'guest':'host')+(room.mode==='party'?'#party':'');
 }
 function connect(request) {
+  const name=request.name;
   const url = new URL('/relay',location.href);
   url.protocol=location.protocol==='https:'?'wss:':'ws:';
   const ws=connection=new WebSocket(url);
@@ -112,7 +122,7 @@ function connect(request) {
     if (text[0]==='@') {
       const data=JSON.parse(text.slice(1));
       if (data.type==='end') return finish(data.reason);
-      if (data.type==='welcome') { clearTimeout(timeout); welcome(data); }
+      if (data.type==='welcome') { clearTimeout(timeout); welcome(data,name); }
       if (data.type==='roster') roster(data.players);
       return;
     }
@@ -138,7 +148,7 @@ $('entry').onsubmit=e=>{
   e.preventDefault();
   if (connection) return;
   const name=$('nickname').value.trim(), password=$('password').value;
-  if (!name || /[\p{Cc}\p{Cf}<>]/u.test(name)) {
+  if (!validName(name)) {
     $('message').textContent='请填写有效昵称，不要使用尖括号或控制字符。';
     return;
   }

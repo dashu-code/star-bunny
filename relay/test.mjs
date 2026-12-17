@@ -168,7 +168,7 @@ test('好友房战绩、远征均使用独立浏览器键，不请求本机备�
   }
 });
 
-test('网页：HTTPS 使用 WSS、链接仅含房号、掉线后不重载对局且只重连一次',async()=>{
+function lobbyPage(localStorage, hash='') {
   const nodes=new Map(), sockets=[], timers=new Set();
   let clipboard='', url='';
   const element=id=>{
@@ -184,11 +184,50 @@ test('网页：HTTPS 使用 WSS、链接仅含房号、掉线后不重载对局�
   }
   const window={};
   runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8'),{
-    window,WebSocket:Socket,location:new URL('https://friends.example/'),URL,performance,
+    window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+hash),URL,performance,
     document:{getElementById:element},history:{replaceState:(_,__,v)=>{url=v}},
     navigator:{clipboard:{writeText:text=>{clipboard=text}}},
     setTimeout:(fn,ms)=>{const entry={fn,ms};timers.add(entry);return entry},clearTimeout:id=>timers.delete(id)
   });
+  return {element,window,sockets,timers,get clipboard(){return clipboard},get url(){return url}};
+}
+
+test('网页：建房与邀请加入共用上次成功的昵称，改名、失败、重连及禁用存储',()=>{
+  const saved=new Map();
+  const storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+  const welcome={type:'welcome',seat:0,mode:'party',code:'123456',token:'temporary'};
+  function submit(page,name) {
+    page.element('nickname').value=name;
+    page.element('password').value='临时测试';
+    page.element('entry').onsubmit({preventDefault(){}});
+    const ws=page.sockets.at(-1); ws.open(); return ws;
+  }
+  const host=lobbyPage(storage);
+  assert.equal(host.element('nickname').value,'');
+  const first=submit(host,'  薄荷  ');
+  assert.equal(saved.size,0);
+  first.receive(welcome);
+  assert.deepEqual([...saved.values()],['薄荷']);
+  const invite=lobbyPage(storage,'#123456');
+  assert.equal(invite.element('nickname').value,'薄荷');
+  assert.equal(invite.element('password').value,'');
+  submit(invite,'红茶').receive({type:'end',reason:'password'});
+  assert.equal(lobbyPage(storage).element('nickname').value,'薄荷');
+  const second=submit(invite,'红茶');
+  assert.equal(second.sent[0].type,'join');
+  second.receive({...welcome,seat:1});
+  assert.equal(lobbyPage(storage).element('nickname').value,'红茶');
+  assert.deepEqual([...saved.values()],['红茶']);
+  const denied=()=>{throw Error('disabled')};
+  const manual=lobbyPage({getItem:denied,setItem:denied});
+  submit(manual,'临时昵称').receive(welcome);
+  assert.equal(manual.element('session').hidden,false);
+});
+
+test('网页：HTTPS 使用 WSS、链接仅含房号、掉线后不重载对局且只重连一次',async()=>{
+  const writes=[];
+  const page=lobbyPage({getItem:()=>null,setItem:(_,v)=>writes.push(v)});
+  const {window,element,sockets,timers}=page;
   element('nickname').value='队长'; element('password').value='临时测试';
   element('entry').onsubmit({preventDefault(){}});
   const first=sockets[0]; assert.equal(first.address,'wss://friends.example/relay');
@@ -199,9 +238,9 @@ test('网页：HTTPS 使用 WSS、链接仅含房号、掉线后不重载对局�
   let opened=0, closed=0;
   game.onopen=()=>opened++; game.onclose=()=>closed++; game.start();
   assert.equal(element('game').src,'/play/host#party');
-  assert.equal(url,'/#123456');
+  assert.equal(page.url,'/#123456');
   await element('copy').onclick();
-  assert.equal(clipboard,'https://friends.example/#123456');
+  assert.equal(page.clipboard,'https://friends.example/#123456');
   assert.equal(element('password').value,'');
   first.close(); assert.equal(closed,1);
   const retry=[...timers].filter(t=>t.ms===1000);
@@ -210,6 +249,7 @@ test('网页：HTTPS 使用 WSS、链接仅含房号、掉线后不重载对局�
   assert.notEqual(game.readyState,1);
   assert.deepEqual(second.sent,[{type:'resume',code:'123456',token:'temporary'}]);
   second.receive(welcome);
+  assert.deepEqual(writes,['队长']);
   assert.equal(game,window.friendRoom); assert.equal(game.readyState,1);
   assert.equal(opened,2); assert.deepEqual(second.sent.slice(1),[{type:'play'},'?']);
   second.receive({type:'end',reason:'closed'});
