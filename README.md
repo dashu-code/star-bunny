@@ -40,13 +40,33 @@ WASD / 方向键移动，空格冲刺，E 防御，Q 专属技，长按 P 暂停
 
 **遇到问题**：若本地文件改过、缺失或脚本受系统策略限制，请保留原文件，改为手动下载正式包并解压到新目录。不要为运行游戏关闭系统安全策略。发现下载校验不符时请停止使用这个包。
 
-## 开发与维护
+## 参与开发与试玩
 
-源码可直接运行游戏。签名清单和签名文件在构建时生成，源码目录不是已安装的发布包。Windows + Node.js 24 或更新版本，在仓库根目录运行：
+**2.5.0 正在试玩。** 上方下载按钮始终指向正式 Release。想改关卡或体验当前分支，准备好 Node.js 24+，在仓库根目录双击 **构建试玩版.cmd**，或执行：
 
 ```powershell
+node tools/build.mjs
+```
+
+打开 `dist/play/兔兔对战/星际兔兔快递.html`。无需安装 npm 依赖。改完源码后重新构建、刷新页面；如果通过 CMD 开房，还要重启旧窗口。只有开发者需要 Node.js，收到成品的玩家不用安装。
+
+- **做关卡和小游戏**：[跟着教程改第一站](docs/CONTENT.md)，再试试独立示例 [追踪脉冲](examples/03-pulse/game.mjs)。
+- **交给朋友试玩**：运行 `powershell.exe -NoProfile -File tools/Preview.ps1`，把 `dist/StarBunny-Preview-2.5.0.zip` 发给对方。也可以从 PR 对应的 Windows tests 工作流下载试玩包。
+- **试玩不是正式更新**：解压到独立目录。试玩 CMD 版存档在 `%LOCALAPPDATA%\StarBunny-Preview\scores`，默认端口 18731 / 18732，不附带一键更新。浏览器直开仍使用当前浏览器存储，建议用单独配置测试。
+
+### 提交前检查
+
+```powershell
+node tests/content.mjs
 node tests/game.mjs
+node tests/game.mjs --production
 powershell.exe -NoProfile -File tests/Update.Tests.ps1
 ```
 
-测试使用临时目录、回环网络和一次性测试密钥，不需要正式签名私钥。详见[项目审计](docs/AUDIT.md)与[版本发布操作](docs/RELEASING.md)。
+第一项可跨平台运行。房间和更新测试使用 Windows PowerShell 5.1、临时目录、回环网络和一次性密钥，无需正式发布身份。`--production` 只构建和测试正式配置，不签名也不发布。
+
+[团队协作](CONTRIBUTING.md) · [架构](ARCHITECTURE.md) · [开发计划](ROADMAP.md) · [更新记录](CHANGELOG.md) · [安全反馈](SECURITY.md) · [历史审计](docs/AUDIT.md) · [正式发布](docs/RELEASING.md)
+
+### 授权状态
+
+仓库公开可见，代码与素材的开源许可证尚待维护者共同确认。目前没有声明 MIT、GPL 或其他开源授权。
