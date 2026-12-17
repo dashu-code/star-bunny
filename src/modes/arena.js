@@ -49,7 +49,7 @@ function ringSetup(){
  });
 }
 function ringBot(dt){
- const lv=vectorGame?difficulty:1,c=controls[1],p=s.p[1],b=s.p[0],d=Math.abs(b.x-p.x),toward=Math.sign(b.x-p.x);
+ const lv=difficulty,c=controls[1],p=s.p[1],b=s.p[0],d=Math.abs(b.x-p.x),toward=Math.sign(b.x-p.x);
  aiTick-=dt;if(aiTick>0)return;aiTick=[.29,.16,.092][lv]*rand(.78,1.24);
  const dice=()=>Math.random(),h=b.y-p.y,threat=b.swing&&b.swing.time<moves[b.swing.kind].wind+.03&&d<moves[b.swing.kind].reach+35;
  c.x=d>101?toward:d<65?-toward:0;c.y=h>85?1:0;

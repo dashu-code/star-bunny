@@ -86,7 +86,7 @@ function scoreHud(){
  const mid=s.mode===0?`${s.stage+1}/3  ${mission[s.stage]}`:s.mode===1?'轨道拉锯':`过载  ${s.stage+1}/6`;
  text(mid,600,24,18,'#bed1e7');text(s.ot?'加时 '+Math.max(0,Math.ceil(12-s.overtime)):s.time<10?s.time.toFixed(1):Math.ceil(s.time)+' s',600,55,29,s.time<5?pink:'#fff');
  const order=s.mode===1?s.p.slice().sort((a,b)=>blue(b.i)-blue(a.i)):s.p;
- if(!s.mode&&order.length===1)text(s.hard?'困难 · 无备用舱':'单人 · 备用舱 × '+s.spares,912,42,22,amber);
+ if(!s.mode&&order.length===1)text(s.hard?'挑战 · 无备用舱':'单人 · 备用舱 × '+s.spares,912,42,22,amber);
  for(const [j,p] of order.entries()){
   const x=(order.length===2?[252,722]:[15,252,722,959])[j],c=side(p.i),id=p.i;
   rr(x,9,226,65,11,c+'10',id===me?c:c+'47',id===me?2:1);
@@ -109,7 +109,7 @@ function roundOverlay(){
  let title=count?(!s.mode?`第 ${s.stage+1} 关 · `+mission[s.stage]:s.mode===1?'轨道拉锯 · 2 对 2':`第 ${s.stage+1} 轮 · ${s.hot+1}P 持核`):!s.mode?mission[s.stage]+' · 完成':`${s.hot+1}P 过载 · 其余人 +3 分`;
  let sub=!s.mode?['碰到晶体自动拾取，送回中央绿圈','至少一人在绿圈内，护送方舟穿越封锁','进入大圈自动开火，靠近队友伤害提高'][s.stage]:s.mode===1?'站进车圈 · 蓝队向右，红队向左':'带核碰人转移 · 躲过爆炸 +3，捡晶体 +1';
  if(rest)sub=!s.mode?'下一关 · '+mission[s.stage+1]+'　/　全队回满生命':'下一轮即将开始 · 按 1–6 发送表情';
- if(voyage()){const f=s.fight;title=`第 ${s.stage+1} 站 · ${f.kind===6?world()[1]:assignments[f.kind][0]}`;sub=assignments[f.kind][2]+(hold()?" · 守住中央反应堆":" · 靠近自动射击")}if(mellow()){title=modeNames[s.mode]+' · 45 秒';sub=gentle[s.mode-3].hint}if(s.paused){title='比赛暂停';sub=host?'按 P 继续，或点击上方返回大厅':'等房主继续比赛'}
+ if(rift()){title=`第 ${s.stage+1} 站 · ${s.boss?riftBoss:assignments[s.fight.kind][0]}`;sub=riftTasks[s.fight.kind]}else if(voyage()){const f=s.fight;title=`第 ${s.stage+1} 站 · ${f.kind===6?world()[1]:assignments[f.kind][0]}`;sub=assignments[f.kind][2]+(hold()?" · 守住中央反应堆":" · 靠近自动射击")}if(mellow()){title=modeNames[s.mode]+' · 45 秒';sub=gentle[s.mode-3].hint}if(s.paused){title='比赛暂停';sub=host?'按 P 继续，或点击上方返回大厅':'等房主继续比赛'}
  rr(0,82,1200,504,0,'#060b1e66');rr(308,233,584,204,22,'#0a142afa',mint+'75',2);
  text(title,600,277,29,mint);text(s.paused?'II':Math.ceil(s.wait),600,338,54,amber);text(sub,600,401,21,'#eef6ff');
 }

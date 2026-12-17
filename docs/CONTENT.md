@@ -6,7 +6,8 @@
 
 - 需要 Node.js 24+，不需要运行 `npm install`。
 - 运行 `node tools/build.mjs`，然后打开 `dist/play/兔兔对战/星际兔兔快递.html`。
-- 在页面中选择“小队派对 → 深空远征 → 余烬航线 → 第1站”，进入解谜支线。
+- 选择“游戏大厅 → 益智街机”，任意选关，或按同一 UTC 日期与难度玩每日三连。单局无提示最佳用时只记在当前浏览器，不写远征进度。
+- 联机时选择“深空远征 → 余烬航线 / 零号堡垒 → 解谜支线”，所有队员共用棋盘，仅房主可以请求提示。
 - 推荐用单独的浏览器配置预览。正式版与试玩版不要解压到同一目录；试玩版 CMD 的磁盘存档单独存放在 `%LOCALAPPDATA%\StarBunny-Preview\scores`。
 - 运行 `node tests/content.mjs` 做内容测试。
 
@@ -33,11 +34,13 @@
 
 ## 教程二：加入并测试小游戏
 
-1. 把 `examples/03-pulse` 整个目录复制到 `src/minigames/03-pulse`。构建会自动发现小游戏；目录编号从 `00` 起连续使用两位数字，若 `03` 已被占用则顺延到下一个可用编号。
+1. 把 `examples/03-pulse` 整个目录复制到 `src/minigames/11-pulse`。构建会自动发现小游戏；目录编号从 `00` 起连续使用两位数字，若 `11` 已被占用则顺延到下一个可用编号。
 2. 小游戏入口文件名为 `game.mjs`。
-3. 把第 1 站对象中的 `puzzle` 设为复制后的完整目录名称，例如 `"puzzle": "03-pulse"`（若编号顺延，就写实际目录名），再构建即可直接测试。
+3. 把第 1 站对象中的 `puzzle` 设为复制后的完整目录名称，例如 `"puzzle": "11-pulse"`（若编号顺延，就写实际目录名），再构建即可直接测试。
 
 `game.mjs` 只允许文件内辅助函数和一行以 `export default {` 起始的对象，不含其他 `import`/`export`。
+
+`00`–`02` 是接线、翻灯、破译；`03`–`10` 依次为翻牌、一笔巡航、天线布局、引力货塔、闪排序列、推箱、配重、排雷。主页面通过 `src/entry/puzzles.list` 仅装配一次，街机和远征共用；可以在 `src/ui/arcade.js` 的 `badges` 补充图标和分类。
 
 ### 小游戏简版接口
 
@@ -47,5 +50,5 @@
 - `p`：联网公开状态，含 `n`（3..5）、`a`（初始全零的 `n*n`）、`moves`、`hint`（初始 `-1`）、`rev`、`last`、`type`。
 - `hint(p, answer)`：房主提示。
 - `move(p, k, answer)`：非法输入不改状态并返回 `undefined`，未解返回 `false`，解出返回 `true`；自行维护 `moves`。
-- `render(p, {grid, action, tiles, amber})`：不改状态。`action(k, label, enabled=true, style='')` 创建按钮；`tiles((value,i)=>({lit,svg}))` 的 `svg` 是 SVG 内部片段，不能拼接用户文本。
+- `render(p, {grid, action, tiles, amber})`：不改状态。`action(k, label, enabled=true, style='')` 创建按钮；`tiles((value,i)=>({lit,svg}), values=p.a, columns=p.n)` 的 `svg` 是 SVG 内部片段，不能拼接用户文本。
 - 编号 `k` 为非负整数，`-1` 留给提示。版本与结算奖励由宿主处理，小游戏不能自行修改存档或联网。
