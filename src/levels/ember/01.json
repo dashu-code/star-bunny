@@ -1,0 +1,7 @@
+[
+  {"normal": "hunt", "elite": ["beacon", "escort", "collect", "nest"]},
+  {"normal": "beacon", "elite": ["escort", "collect", "nest", "hunt"]},
+  {"normal": "escort", "elite": ["collect", "nest", "hunt", "beacon"]},
+  {"normal": "collect", "elite": ["nest", "hunt", "beacon", "escort"]},
+  {"normal": "boss"}
+]

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
+import { compileContent } from './content.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = join(root, 'dist', 'play', '兔兔对战');
@@ -12,6 +13,7 @@ const files = new Map();
 
 function parts(name) {
   return read(`entry/${name}.list`).trim().split('\n').map(line => {
+    if (line === '// @content') return compileContent(join(root, 'src'));
     if (line === '// @shared' && name !== 'shared') return parts('shared');
     const ref = /^\/\/ @part ([a-z-]+\/[a-z-]+)$/.exec(line);
     if (!ref) throw Error(`Invalid entry/${name}.list: ${line}`);

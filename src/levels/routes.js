@@ -1,5 +1,5 @@
 // A run contains decisions, never live enemies, socket IDs, or browser-specific data.
-const hold=()=>s.mode===7, chapterSize=m=>m===6?5:6, lastPort=m=>m===6?15:36;
+const hold=()=>s.mode===7, chapterSize=m=>campaigns[m][0].length, lastPort=m=>chapterSize(m)*campaigns[m].length;
 const worlds=[
  ['暮光海','赤翼巡猎者','#ffaf76','#f04f74','听见了吗？失联船队的求救信号，就在行星背面。','第一座烽火台亮了。别让蜂群撞上中央反应堆。'],
  ['白鲸冰带','极寒棱镜','#8eeaff','#567aff','他们把坐标刻进了浮冰。追着那束蓝光走。','冰带吞没了旧哨站。雷达显示，敌人的火炮已就位。'],
@@ -17,15 +17,19 @@ const towers=[['蜂巢炮','速射'],['寒潮塔','减速'],['裂地炮','溅射
 const assignments=[
  ['猎杀编队','消灭四波敌舰，每波末尾会出现重装旗舰','击破全部敌舰'],['灯塔接力','依次进入信标光圈充能，离开不会丢进度','站进绿圈点亮信标'],['穿越封锁','贴近运输船，沿航道护送它穿越三个航段','留在绿圈内护送运输船'],['能源回收','击杀敌舰拾取金晶，带回中枢，每次可带 3 枚','捡金晶 → 送回中央'],['裂隙清扫','进入紫色裂隙的光圈，自动锁定并摧毁巢核','进入紫圈摧毁巢核'],['钢铁洪流','拦截四波攻城舰，守住中央反应堆','击破攻城舰，保护中枢'],['星门决战','击破首领，锁血时先摧毁两枚紫色护盾核心','自动开火 · 躲开红色预警']
 ];
-const worldAt=(m,n)=>Math.min(Math.floor(n/chapterSize(m)),m===6?2:5);
+const worldAt=(m,n)=>Math.min(Math.floor(n/chapterSize(m)),campaigns[m].length-1);
 const world=()=>worlds[worldAt(s.mode,s.stage)];
-const bossAt=(m,n)=>(n+1)%chapterSize(m)===0;
 const randPort=(seed,n)=>{let x=seed+Math.imul(0x9e3779b9,n);x=Math.imul(x^x>>>16,0x7feb352d);x=Math.imul(x^x>>>15,0x846ca68b);return (x^x>>>16)>>>0};
 const coinFor=(k,n)=>k===6?5:n?4:2;
+// Zero-based station. A saved seed always selects the same variant on retry.
+function stageAt(v, n) {
+  const choices = campaigns[v.mode][worldAt(v.mode,n)][n % chapterSize(v.mode)];
+  return choices[randPort(v.seed, 5000+n) % choices.length];
+}
 function routes(v,n){
- if(bossAt(v.mode,n))return [6];
- const list=v.mode===6?[0,1,2,3,4]:[5,1,4,3,0],a=(n+worldAt(v.mode,n))%5,b=(a+1+randPort(v.seed,n)%4)%5;
- return [list[a],list[b]];
+  const {normal,elite} = stageAt(v,n);
+  if(normal===6)return [6];
+  return [normal,elite[randPort(v.seed,n) % elite.length]];
 }
 function drafts(v){
  const choices=upgrades.map((_,i)=>i).filter(k=>v.mods[k]<4);

@@ -8,6 +8,7 @@
 // @part network/seats
 // @part storage/party
 // @part network/party
+// @content
 // @part levels/routes
 // @part storage/voyage
 // @part modes/dock
