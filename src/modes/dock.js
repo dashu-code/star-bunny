@@ -1,9 +1,11 @@
 function canEmbark(fresh){
+ if(rift())return host&&netReady;
  const a=vSlot();if(!host||!a||a.loading||a.block||!netReady)return false;
  if(fresh&&a.v&&!confirm('确定重开「'+modeNames[s.mode]+'」？将替换本篇的 '+a.v.done+' 站进度，另一篇不受影响。'))return false;
  return true;
 }
 function embark(fresh){
+ if(rift())return newRift();
  const a=vSlot();s.boostNext=false;s.puzzle=null;s.v=fresh||!a.v?makeRun(s.mode):JSON.parse(JSON.stringify(a.v));
  if(fresh||!a.v||a.recovered){checkpoint();a.recovered=false}
  atDock();
@@ -19,6 +21,7 @@ function voteVoyage(i,k){
 }
 function commitVoyage(){
  const k=s.votes[0],v=s.v;if(!host||!netReady||s.phase!=='dock'||!Number.isInteger(k)||s.options[k]===undefined)return;
+ if(rift())return launchRift(k);
  if(s.deck==='loot'){v.mods[s.options[k]]++;v.loot=v.reroll=0;checkpoint();atDock()}
  else if(s.deck==='map')beginVoyage(s.options[k],k);
 }
@@ -33,6 +36,7 @@ function payVoyage(i){
 }
 function portResult(fail=''){
  if(!host||s.phase!=='play')return;
+ if(rift())return finishRiftRoom(fail);
  const v=s.v,f=s.fight;v.seconds+=Math.floor(s.elapsed);
  if(fail){v.lost++}else{
   v.path+=f.risk*2**v.done;v.kills+=f.kills;v.done++;v.hack=false;v.loot=+(v.done<lastPort(s.mode));v.bank+=coinFor(f.kind,f.risk)-(f.boost?4:0);

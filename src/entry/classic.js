@@ -1,4 +1,5 @@
 (() => {
+  if(/\/host\/[^/]+$/.test(location.pathname))document.getElementById('hubBack').href=location.hash==='#practice'?'practice#home':'./#home';
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const stage = canvas.parentElement;

@@ -18,7 +18,7 @@ const assignments=[
  ['猎杀编队','消灭四波敌舰，每波末尾会出现重装旗舰','击破全部敌舰'],['灯塔接力','依次进入信标光圈充能，离开不会丢进度','站进绿圈点亮信标'],['穿越封锁','贴近运输船，沿航道护送它穿越三个航段','留在绿圈内护送运输船'],['能源回收','击杀敌舰拾取金晶，带回中枢，每次可带 3 枚','捡金晶 → 送回中央'],['裂隙清扫','进入紫色裂隙的光圈，自动锁定并摧毁巢核','进入紫圈摧毁巢核'],['钢铁洪流','拦截四波攻城舰，守住中央反应堆','击破攻城舰，保护中枢'],['星门决战','击破首领，锁血时先摧毁两枚紫色护盾核心','自动开火 · 躲开红色预警']
 ];
 const worldAt=(m,n)=>Math.min(Math.floor(n/chapterSize(m)),campaigns[m].length-1);
-const world=()=>worlds[worldAt(s.mode,s.stage)];
+const world=()=>worlds[rift()?s.fight.ch:worldAt(s.mode,s.stage)];
 const randPort=(seed,n)=>{let x=seed+Math.imul(0x9e3779b9,n);x=Math.imul(x^x>>>16,0x7feb352d);x=Math.imul(x^x>>>15,0x846ca68b);return (x^x>>>16)>>>0};
 const coinFor=(k,n)=>k===6?5:n?4:2;
 // Zero-based station. A saved seed always selects the same variant on retry.

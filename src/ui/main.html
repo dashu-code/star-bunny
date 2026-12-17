@@ -1,6 +1,6 @@
 ﻿<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0f26">
-<title>星际兔兔快递 · 多模式竞技场</title>
+<title>游戏大厅 · 星际兔兔快递</title>
 <style>@@duel.css@@</style></head>
 <body><main>
 <header><div class="logo"><svg viewBox="0 0 54 54" fill="none" aria-hidden="true"><path d="M6 33Q4 19 18 15L39 13Q50 13 50 26L49 38Q48 49 37 50L17 51Q5 51 6 40Z" fill="#8266ed"/><path d="M14 25C2 4 15 -4 22 19L30 18C34 -5 47 4 39 22C54 34 41 45 27 45C9 45 3 34 14 25" fill="#fffbff"/><g fill="#262354"><ellipse cx="20" cy="31" rx="2.4" ry="3.4"/><ellipse cx="34" cy="31" rx="2.4" ry="3.4"/></g><path d="M24 35q3 4 6 0" stroke="#262354" stroke-width="2" stroke-linecap="round"/><path fill="#ffdc65" d="M47 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg><span>星际兔兔<em>快递</em></span></div>
@@ -9,13 +9,13 @@
  <button id="skinLaunch" type="button" aria-haspopup="dialog"><span id="swatch"></span><span><small>更换皮肤</small><b id="skinName"></b></span><i>›</i></button>
 </div><div class="tools"><div class="capsule"><i class="dot" id="dot"></i><span id="net" role="status">本地模式</span></div><button type="button" id="bookBtn" aria-haspopup="dialog"><strong>战绩</strong><b id="best"></b></button><button id="help" title="玩法说明" aria-label="玩法说明"></button><button class="square" id="sound" aria-label="切换音效"></button><button class="square" id="pause" title="长按 P 或暂停按钮 0.5 秒暂停" aria-label="长按暂停" hidden></button><button class="square" id="full" title="长按 0.6 秒后松开切换全屏" aria-label="切换全屏"></button></div></header>
 <div class="stampFrame"><div id="board"><canvas id="field" width="1200" height="660" aria-label="多模式竞技场"></canvas>
-<div id="menu"><div id="eyebrow">1 V 1　·　三局两胜</div><h1 id="title">星星<b>争夺战</b></h1><div id="subtitle">抢星星，撞飞对手，守住你的分数！</div><div id="vs">VS</div><div class="name one"><i>1P</i><span id="runner0">薄荷兔</span><small id="tag0"></small></div><div class="name two"><i>2P</i><span id="runner1">蜜桃兔</span><small id="tag1"></small></div><div id="actions"><a class="action squadLink" href="#party">小队派对 · 1–4 人</a><button id="go" class="action"></button><button id="alt" class="action alt"></button></div><div id="hint"></div></div>
+<div id="menu"><div id="eyebrow">1 V 1　·　三局两胜</div><h1 id="title">星星<b>争夺战</b></h1><div id="subtitle">抢星星，撞飞对手，守住你的分数！</div><div id="vs">VS</div><div class="name one"><i>1P</i><span id="runner0">薄荷兔</span><small id="tag0"></small></div><div class="name two"><i>2P</i><span id="runner1">蜜桃兔</span><small id="tag1"></small></div><div id="actions"><button id="go" class="action"></button><button id="alt" class="action alt"></button></div><div id="hint"></div></div>
 <div id="notice" hidden role="status"></div></div>
 <div class="stampSlot" id="stamp0" role="status" hidden></div><div class="stampSlot" id="stamp1" role="status" hidden></div><!-- Separate from the round HUD so cleanup and the result blur never hide it. -->
 <div id="podium" hidden><div id="finish0" class="finishSlot" role="img"></div><div id="finish1" class="finishSlot" role="img"></div></div></div><div class="linkbar" id="links" hidden><span>室友邀请链接</span><select id="addresses" aria-label="选择局域网邀请链接"></select><button id="copy">复制链接</button></div>
 <div id="touch"><span>拖动飞行</span><button id="rush">冲刺</button><button id="cast" aria-label="角色专属技能 Q">专属 Q</button><button id="block">护盾</button></div>
 <section class="mic" id="mic" hidden aria-label="赛后嘲讽"><div class="micHead"><strong>赛后嘲讽</strong><span id="micHint">按 1–4 或点选</span><button type="button" id="hush" aria-pressed="false">屏蔽对方</button></div><div id="quotes" role="log" aria-live="polite"><div id="line0"></div><div id="line1"></div></div><div id="lines"></div></section>
-<footer><div class="group"><div class="key"><kbd>WASD</kbd><span id="otherKeys">/ <kbd>← ↑ ↓ →</kbd></span> 移动</div><div class="key"><kbd>Space</kbd> 冲刺</div><div class="key"><kbd>E</kbd> 护盾</div><div class="key"><kbd>P</kbd> 长按暂停</div></div><div id="stickerTray" role="group" aria-label="对局表情包" hidden><span class="trayTitle">表情</span><div id="stampKeys"></div><button id="stampMute" type="button" aria-pressed="false" aria-label="屏蔽对方表情和喊话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6Q3 3 6 3H18Q21 3 21 6V14Q21 17 18 17H11L6 21V17Q3 17 3 14Z"/><path d="M8 9v.2m8-.2v.2M9 12q3 3 6 0"/><path class="muteSlash" d="M2 2L22 22"/></svg><span>M</span></button></div><a id="night" href="极夜疾驰-AI对战.html" hidden>极夜疾驰 · VS AI</a><a href="经典单人.html" id="solo">经典单人 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></footer>
+<footer><div class="group"><div class="key"><kbd>WASD</kbd><span id="otherKeys">/ <kbd>← ↑ ↓ →</kbd></span> 移动</div><div class="key"><kbd>Space</kbd> 冲刺</div><div class="key"><kbd>E</kbd> 护盾</div><div class="key"><kbd>P</kbd> 长按暂停</div></div><div id="stickerTray" role="group" aria-label="对局表情包" hidden><span class="trayTitle">表情</span><div id="stampKeys"></div><button id="stampMute" type="button" aria-pressed="false" aria-label="屏蔽对方表情和喊话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6Q3 3 6 3H18Q21 3 21 6V14Q21 17 18 17H11L6 21V17Q3 17 3 14Z"/><path d="M8 9v.2m8-.2v.2M9 12q3 3 6 0"/><path class="muteSlash" d="M2 2L22 22"/></svg><span>M</span></button></div><a href="#home" id="hubBack">← 游戏大厅</a></footer>
 </main><dialog id="garage" aria-labelledby="garageTitle">
  <div class="loadTop"><div><small>01　/　MATCH SETUP</small><h2 id="garageTitle">对战准备</h2></div><button id="loadClose" aria-label="关闭">×</button></div>
  <div class="seriesLine"><b>比赛赛制</b><div id="seriesList" role="group" aria-label="选择赛制"></div></div>
@@ -36,12 +36,40 @@
  <p id="careerNote"></p>
  <div class="careerActions"><button type="button" id="outBook">导出战绩</button><button type="button" id="inBook">导入合并</button><input type="file" accept=".json,application/json" id="bookFile" hidden><span id="bookNotice" role="status"></span></div>
 </dialog><dialog id="info"><div class="row"><h2 id="topic"></h2><button id="close" class="subtle" aria-label="关闭">×</button></div><div id="detail"></div><button class="ok" id="ok">知道了</button></dialog>
+<template id="hubPage"><style>@@hub.css@@</style>
+<header><div class="wrap top">
+ <a href="#home" class="brand" aria-label="星际兔兔快递，游戏大厅">
+  <svg viewBox="0 0 54 54" aria-hidden="true"><path fill="#7bffde" d="M5 36Q4 27 15 20C4 0 19 -5 24 18L29 18C40 -6 51 5 39 22Q49 32 44 40Q39 50 22 49Q6 48 5 36Z"/><path fill="#0a1931" d="M12 34Q13 27 22 27L35 27C46 28 41 42 32 42H20Q11 42 12 34"/><path d="M21 33v3m12-3v3" stroke="#94ffee" stroke-width="3" stroke-linecap="round"/><path fill="#ffe6a5" d="m47 12 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg>
+  <span>星际兔兔快递<small>STAR BUNNY</small></span>
+ </a>
+ <span id="connection"></span>
+ <button id="how" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8Q12 0 22 8M5 12q7-6 14 0m-11 4q4-4 8 0M12 20v-.5"/></svg>联机指南</button>
+ <button id="full" aria-label="长按全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div></header>
+<main class="wrap">
+ <nav id="sections" aria-label="切换游戏分区" hidden></nav>
+ <div class="heading"><h1 id="heading" tabindex="-1"></h1><span id="caption" lang="en"></span>
+  <button id="shuffle" title="随机挑选一项短局玩法，进入准备界面"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-12 12 12)"/><path stroke-width="3" d="M7.5 9h.01M12 12h.01m4.5 3h.01"/></svg>随机挑一局</button>
+ </div>
+ <p id="summary" hidden></p>
+ <section id="games" aria-labelledby="heading"></section>
+ <footer><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20Zm0-11v5m0-9v.3"/></svg><span id="hint"></span></div><a id="recent" hidden></a></footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <form method="dialog"><button aria-label="关闭指南" autofocus>×</button></form><h2 id="guideTitle">和室友一起玩</h2>
+ <p id="guideStatus"></p>
+ <ol><li><b>连接同一个网络</b>使用可信的局域网。如果校园网不允许设备互访，改用同一部手机的热点，再开房。</li>
+ <li><b>房主选择玩法</b>仅房主需要在 Windows 上完整解压，运行「双击开房.cmd」。先选分区和玩法，再从准备页复制邀请链接。</li>
+ <li><b>室友打开链接，选角色并准备</b>双人竞技限 2 人，远征、派对和轻松赛最多 4 人。请保留链接末尾的 #party，不要发送房主的 127.0.0.1 地址。</li></ol>
+ <small>开局后请保持房主窗口和游戏页面开启。切回游戏大厅会离开当前房间。</small>
+</dialog>
+</template>
 <template id="partyPage"><style>@@party.css@@</style><div id="shell">
- <header><div class="logo"><svg viewBox="0 0 48 48" fill="none"><path d="M3 21 22 3l4 13L41 8l-5 17-13 17-5-12L5 34l9-11Z" stroke="#72ffce" stroke-width="3"/><path d="M13 20 24 9l3 12 9-5-13 19-3-11-8 4 7-9Z" fill="#72ffce"/></svg><b>星际兔兔<span> / 小队派对</span></b></div>
- <nav><button id="back">← 经典 1V1</button><button id="logBtn">派对战绩</button><button id="help">玩法</button><button id="sound">音效</button><button id="full">全屏</button><button id="pause" hidden>长按暂停 P</button><button id="abandon" hidden>回大厅</button></nav></header>
+ <header><div class="logo"><svg viewBox="0 0 48 48" fill="none"><path d="M3 21 22 3l4 13L41 8l-5 17-13 17-5-12L5 34l9-11Z" stroke="#72ffce" stroke-width="3"/><path d="M13 20 24 9l3 12 9-5-13 19-3-11-8 4 7-9Z" fill="#72ffce"/></svg><b>星际兔兔<span id="familyTitle"> / 小队派对</span></b></div>
+ <nav><button id="back">← 游戏大厅</button><button id="logBtn">派对战绩</button><button id="help">玩法</button><button id="sound">音效</button><button id="full">全屏</button><button id="pause" hidden>长按暂停 P</button><button id="abandon" hidden>回大厅</button></nav></header>
  <div id="status" role="status" hidden></div>
  <section id="lobby">
-  <div class="bar"><div id="families" role="group" aria-label="玩法分类"><button>合作与对抗</button><button>轻松赛</button><button>深空远征 <i>NEW</i></button></div><small id="presence"></small><span id="roleLine"></span></div>
+  <div class="bar"><button id="chooseMode" aria-expanded="false" aria-controls="families modes">切换玩法</button><div id="families" role="group" aria-label="玩法分类"><button>小队派对</button><button>轻松赛</button><button>深空远征</button></div><small id="presence"></small><span id="roleLine"></span></div>
   <div id="modes"></div>
   <div id="setup" class="bar"><span id="explain"></span><div id="config"></div></div>
   <article>
@@ -55,9 +83,10 @@
  <div id="controls" hidden><span id="keysHint">WASD / 方向键移动</span><div id="actions"><button id="dash">冲刺 Space</button><button id="shield">护盾 E</button><button id="ability">专属 Q</button></div><div id="faces"></div><button id="hush">屏蔽 M</button></div>
  <div id="note" hidden role="status"></div>
  <dialog id="guide"><div class="bar"><h2>派对手册</h2><button>关闭</button></div>
- <p><b>联机：</b>房主双击「双击开房.cmd」，点「小队派对」，复制此处的邀请链接发给最多三位室友。只需房主开房，其他人用浏览器打开。校园网不互通时可用同一手机热点。</p>
+ <p><b>联机：</b>房主双击「双击开房.cmd」，在大厅选好分区和玩法，复制此处的邀请链接发给最多三位室友。只需房主开房，其他人用浏览器打开。校园网不互通时可用同一手机热点。</p>
  <p><b>准备：</b>各自选角色，客人准备后房主开始。可单人练习。开局后新来的先观战，断线由 AI 暂时代打，原页面重连可接管。请保持房主网页在前台，刷新房主网页将中断本场。</p>
  <p><b>操作：</b>WASD / 方向键或按住场地拖动。空格 / Shift 冲刺，E 开盾，可反弹冲撞，Q 角色技。按 1–6 发大表情，M 屏蔽其他人。房主长按 P 或暂停按钮 0.5 秒暂停，长按全屏按钮 0.6 秒后松开切换全屏。</p>
+ <p><b>裂隙速递 · 1–4 人：</b>六站一局，不存档。每人选枪，武器自动瞄准。冲刺穿过红弹、开盾瞬间接弹或冲进蓝色电容可触发超频，下次冲刺释放武器绝招。橙色虚线是敌人的突进路线。捡起金色邮包送往绿色投递环，换邮票在站间维修或刷新芯片。首领锁盾时必须送达。全队倒下即结束。打败首领可选择深潜，继承最后两枚芯片并开始限时六站。深潜每次送达加 6 秒，首领第二次锁盾需携信与一名队友同时站进绿环（单人除外）。</p>
  <p><b>深空远征 · 1–4 人：</b>余烬航线 3 章 15 站；零号堡垒 6 章 36 站。点击任务或芯片投票，房主选定并确认。每站可选一次协作解谜，成功得 2 合金、降低本站敌人生命 15%。不做题也能出发。精英路线敌人更强，合金翻倍。每站满血，失败可重选航线。单人每站有一个备用舱；多人倒地后靠近救援。</p>
  <p><b>星海战术：</b>靠近敌机自动射击，冲刺起步震击，躲开粉色弹幕与红圈。紫色巢核必须进圈攻击。首领在 2/3 和 1/3 生命时张开护盾，摧毁两枚巢核破盾。长篇中拦截冲向中枢的橙色攻城舰，站进炮塔小圈可加速射击，关间用合金永久升级本篇炮塔。</p>
  <p><b>断点续玩：</b>两篇独立保存在房主电脑。通关、芯片选择、解谜成功和消费后存档，未完成的战斗或谜题从本站重来。下次可换人继续。不计入短局胜负。请用自动存档或开房启动器；直接开 HTML 仅存当前浏览器。</p>

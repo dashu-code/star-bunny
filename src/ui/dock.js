@@ -2,6 +2,13 @@ function voyageLobby(can,waiting){
  const on=voyage();$('modes').classList.toggle('campaign',on);if(!on)return;
  const a=vSlot(),v=a?.v,guest=!host;
  for(let m=6;m<=7;m++)portCover($('modes').children[m].firstChild,m,s.skins[me]??0);
+ riftCover($('modes').children[8].firstChild,s.skins[me]??0);
+ if(rift()){
+  $('explain').textContent='六站连战 · 每人选枪，组队选芯片。生命跨站保留，本局不写入长篇存档。';
+  $('roomTip').textContent='冲刺穿弹触发超频 · 顺路送件换取补给';
+  if(can&&!waiting)$('start').textContent='进入武器库  →';
+  return;
+ }
  $('explain').textContent=guest?'在房主的远征存档上继续 · 可共同解谜、投票':a.msg+'　/　'+(v?`已完成 ${v.done} / ${lastPort(s.mode)} 站 · 击破 ${v.kills}`:'新航线 · 分站自动存档');
  $('roomTip').textContent='共同解谜 · 失败可重试本站 · 换队友也能续玩';
  if(!guest){
@@ -10,13 +17,14 @@ function voyageLobby(can,waiting){
   if(can&&!waiting)$('start').textContent=busy?'存档未就绪':v?(v.done===lastPort(s.mode)?'查看通关档  →':v.loot?'继续选择芯片  →':`继续第 ${v.done+1} 站  →`):'进入远征  →';
  }
 }
-function dockKey(){return [s.turn,s.deck,s.votes?.join(','),s.puzzle?.rev,s.v?.bank,s.boostNext,vSlot()?.msg].join('/')}
+function dockKey(){return [s.turn,s.deck,s.votes?.join(','),s.puzzle?.rev,s.v?.bank,s.fight?.run?.stamps,s.boostNext,vSlot()?.msg].join('/')}
 const canVote=()=>netReady&&pilot(me)&&!isBot(pilot(me));
 
 function dockButton(parent,label,fn,enable=true,style=''){
  const el=button(label,fn,undefined,!!enable);el.className=style;parent.append(el);return el;
 }
 function renderDock(){
+ if(rift())return renderRiftDock();
  const v=s.v,d=$('dock'),w=world(),loot=s.deck==='loot',map=s.deck==='map',final=s.deck==='final',ch=worldAt(s.mode,s.stage),radio=s.deck==='puzzle',num=s.stage+1,can=host&&netReady;
  const title=radio?radioNames[s.puzzle.type]:final?'航程完成':loot?'本站通关 · 选择芯片':w[0];
  const caption=final?(hold()?'反应堆重新点火。六道防线，全部守住。':'船队穿过最后一道星门。你们把所有人带回了家。'):s.failed?s.failed+' · 已保留进度，可换路线或补给再战。':loot?'芯片全队共享，保留到本篇结束，同一种可叠加 4 次。':w[hold()?5:4];

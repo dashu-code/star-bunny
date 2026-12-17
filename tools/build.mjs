@@ -26,7 +26,7 @@ function script(page) {
   if (page === 'classic') return read('entry/classic.js');
   if (page === 'ai') return '\n'+parts('ai')+read('ui/guards.js');
   return read('entry/main.js')
-    .replace(/^\/\/ @bundle (party|duel)\n/gm, (_, name) => parts(name))
+    .replace(/^\/\/ @bundle (party|duel|hub)\n/gm, (_, name) => parts(name))
     .replace('// @part ui/guards\n', () => read('ui/guards.js'));
 }
 

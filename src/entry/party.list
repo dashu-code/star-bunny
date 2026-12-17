@@ -1,6 +1,7 @@
 // @part entry/party
 // @part ui/canvas
 // @part characters/party
+// @part modes/party-names
 // @part ui/party-reactions
 // @part core/squad
 // @part modes/casual
@@ -13,9 +14,12 @@
 // @part storage/voyage
 // @part modes/dock
 // @part modes/expedition
+// @part modes/rift
+// @part modes/rift-combat
 // @part minigames/radio
 // @part ui/expedition
 // @part ui/dock
+// @part ui/rift
 // @part ui/radio
 // @part ui/lobby
 // @part ui/party-input

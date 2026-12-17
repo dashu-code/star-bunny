@@ -1,11 +1,11 @@
 $('mic').classList.toggle('guest',me===1);
-function renderMenu(){micView();document.body.classList.toggle('after',openMic);$('night').hidden=online||s.mode!=='lobby';syncPause();
+function renderMenu(){micView();document.body.classList.toggle('after',openMic);syncPause();
   recordMatch();changed=true;if(s.mode!=='lobby')renderGarage();
   const play=active(),end=s.mode==='result',paused=s.mode==='pause',waiting=online&&(!paired||(!authority&&!guestAck)),mine=s.ready[me];
   $('net').textContent=online?(paired?(guestAck||authority?'室友已连接 · '+(me?'2P':'1P'):'同步中'):linkState):play||end?'陪练对战':'本地模式';
   $('dot').style.setProperty('--light',waiting?'#ffda72':'#6af0cf');
   $('links').hidden=!(role==='host'&&links&&!play&&!paired);document.body.classList.toggle('invite',!$('links').hidden);
-  document.body.classList.toggle('play',play);$('solo').hidden=play;$('pause').hidden=!play;$('pause').innerHTML=svg(paused?'play':'pause');
+  document.body.classList.toggle('play',play);$('hubBack').hidden=play;$('pause').hidden=!play;$('pause').innerHTML=svg(paused?'play':'pause');
   $('menu').hidden=live();if(live()){if($('info').open)$('info').close();return}
   $('menu').classList.toggle('result',end||paused);
   $('eyebrow').textContent=paused?`第 ${s.round} 局　·　${s.ot?(isRing()?'决胜一击':'金星加时'):Math.ceil(s.t)+' 秒'}`:end?seriesName(s.need)+'　·　比赛结束':'1 V 1　·　'+seriesName(s.load.need);
@@ -25,8 +25,8 @@ function renderMenu(){micView();document.body.classList.toggle('after',openMic);
     btn('alt',mine?'back':'help',mine?'取消准备':'查看玩法',mine?ready:()=>explain());
     hint=s.ready[1-me]?'对方已准备，等你开打！':mine?'两人都准备好后自动开始':'双方准备就绪后自动开始';
   }else{
-    btn('go',paused||end?'play':'lan',paused?'继续比赛':end?'再战一场':'双人联机',paused||end?ready:()=>explain(true));
-    btn('alt',paused||end?'back':'cpu',paused||end?'返回大厅':'挑战陪练',paused||end?resetRoom:ready);
+    btn('go','play',paused?'继续比赛':end?'再战一场':'开始陪练',ready);
+    btn('alt',paused||end?'back':'lan',paused||end?'对战准备':'联机说明',paused||end?resetRoom:()=>explain(true));
     if(paused)hint='按 P 或点击「继续比赛」';
   }
   $('hint').textContent=hint;if(s.mode==='lobby')renderGarage();
