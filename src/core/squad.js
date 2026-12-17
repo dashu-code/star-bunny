@@ -1,7 +1,7 @@
 // Squad simulation. Only the host advances this fixed-step state; the wire never carries client positions.
 const seats=[0,1,2,3], mint='#68ffce', cyan='#66e8ff', pink='#ff739e', amber='#ffd470', violet='#c4a1ff';
-const inks=[cyan,pink,amber,mint], modeNames=['方舟突围','轨道拉锯','过载派对','星图漫游','云上花园','流光合奏','余烬航线','零号堡垒'];
-const voyage=()=>s.mode===6||s.mode===7, mellow=()=>s.mode>=3&&s.mode<=5, accents=[mint,cyan,amber,violet,'#ffadca','#7eeafe','#ffb683','#8adaff'];
+const inks=[cyan,pink,amber,mint], modeNames=['方舟突围','轨道拉锯','过载派对','星图漫游','云上花园','流光合奏','余烬航线','零号堡垒','裂隙速递'];
+const rift=()=>s.mode===8, voyage=()=>s.mode===6||s.mode===7||rift(), mellow=()=>s.mode>=3&&s.mode<=5, accents=[mint,cyan,amber,violet,'#ffadca','#7eeafe','#ffb683','#8adaff','#7effcd'];
 const mission=['回收能源','护送方舟','击破守卫'], hub={x:600,y:334};
 const blank=()=>({x:0,y:0,dash:false,guard:false,q:false});
 let input=seats.map(blank),s={phase:'lobby',mode:0,hard:false,mate:1,fill:false,paused:false,roster:[1,0,0,0],skins:[0,2,3,6],ready:[],rev:0,clock:0,stamps:[],p:[],fx:[]};
