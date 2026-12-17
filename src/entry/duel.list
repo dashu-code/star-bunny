@@ -1,0 +1,7 @@
+// @part entry/duel
+// @shared
+// @part ui/duel-menu
+// @part network/duel
+// @part ui/duel-input
+// @part core/duel
+// @part ui/duel

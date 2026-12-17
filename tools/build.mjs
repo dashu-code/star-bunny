@@ -1,0 +1,47 @@
+// No runtime imports: the browser must also run this game offline via file://.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const out = join(root, 'dist', 'play', '兔兔对战');
+const read = file => readFileSync(join(root, 'src', file), 'utf8');
+const pages = {main: '星际兔兔快递.html', ai: '极夜疾驰-AI对战.html', classic: '经典单人.html'};
+const files = new Map();
+
+function parts(name) {
+  return read(`entry/${name}.list`).trim().split('\n').map(line => {
+    if (line === '// @shared' && name !== 'shared') return parts('shared');
+    const ref = /^\/\/ @part ([a-z-]+\/[a-z-]+)$/.exec(line);
+    if (!ref) throw Error(`Invalid entry/${name}.list: ${line}`);
+    return read(`${ref[1]}.js`).trimEnd() + '\n';
+  }).join('');
+}
+
+function script(page) {
+  if (page === 'classic') return read('entry/classic.js');
+  if (page === 'ai') return '\n'+parts('ai')+read('ui/guards.js');
+  return read('entry/main.js')
+    .replace(/^\/\/ @bundle (party|duel)\n/gm, (_, name) => parts(name))
+    .replace('// @part ui/guards\n', () => read('ui/guards.js'));
+}
+
+for (const [id, name] of Object.entries(pages)) {
+  const body = script(id);
+  if (/<\/script/i.test(body)) throw Error(`Unexpected closing script tag: ${name}`);
+  new Script(body, {filename:name});
+  const html = read(`ui/${id}.html`)
+    .replace(/@@([a-z0-9-]+\.css)@@/g, (_, file) => read(`ui/styles/${file}`))
+    .replace('@@script@@', () => body);
+  if (html.includes('@@') || !html.includes(`<script>${body}</script>`)) throw Error(`Incomplete ${name}`);
+  files.set(name, html);
+}
+for (const file of ['room.cs','双击开房.cmd','双击AI对战-自动存档.cmd','双击陪练-自动存档.cmd',
+  '玩法与联机说明.txt','一键更新.cmd','update.ps1']) {
+  files.set(file, readFileSync(join(root, '兔兔对战', file)));
+}
+mkdirSync(out, {recursive:true});
+if (existsSync(join(out,'release.json'))) throw Error('Refusing to overwrite a signed installation.');
+for (const [name, data] of files) writeFileSync(join(out, name), data);
+console.log(`Built ${files.size} files in ${out}`);

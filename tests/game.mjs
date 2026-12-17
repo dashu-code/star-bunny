@@ -1,4 +1,5 @@
 // Node 24+, Windows PowerShell 5.1. Test servers bind loopback and never use real saves.
+import '../tools/build.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -9,7 +10,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Script, runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../兔兔对战/', import.meta.url));
+const root = fileURLToPath(new URL('../dist/play/兔兔对战/', import.meta.url));
 const pages = ['星际兔兔快递.html', '极夜疾驰-AI对战.html', '经典单人.html'];
 for (const name of pages) {
   const html = readFileSync(join(root, name), 'utf8');

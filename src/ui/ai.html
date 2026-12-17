@@ -1,0 +1,165 @@
+﻿<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090b0e">
+<title>极夜疾驰 · NIGHT RUSH | 星际兔兔快递</title>
+<style>@@ai-1.css@@</style>
+<style>@@ai-2.css@@</style><style>@@ai-3.css@@</style>
+<style>@@ai-4.css@@</style>
+<style>@@ai-5.css@@</style><style>@@ai-6.css@@</style><style>@@ai-7.css@@</style></head>
+<body>
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0"><defs>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M6 4h12v4q0 7-6 8-6-1-6-8zM6 6H2q0 6 5 6M18 6h4q0 6-5 6M12 16v4M7 21h10"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M11 4 5.5 8.5H2v7h3.5L11 20zM15.5 9a4.7 4.7 0 0 1 0 6M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M11 4 5.5 8.5H2v7h3.5L11 20zM16 9l6 6M16 15l6-6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5"/></symbol>
+<symbol id="contract" viewBox="0 0 24 24"><path d="M8 4v5H3M21 9h-5V4M16 20v-5h5M3 15h5v5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15"/></symbol>
+<symbol id="chev" viewBox="0 0 35 30"><path d="M0 2h10l9 13-9 13H0l9-13zM15 2h10l9 13-9 13H15l9-13z"/></symbol>
+<symbol id="protect" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM12 7v9M8 11h8"/></symbol>
+<symbol id="gravity" viewBox="0 0 24 24"><path d="M3 5h6v8a3 3 0 0 0 6 0V5h6v8a9 9 0 0 1-18 0zM3 9h6m6 0h6"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="core" viewBox="0 0 24 24"><path d="M12 1 22 12 12 23 2 12zM12 7l4 5-4 5-4-5z"/></symbol>
+</defs></svg>
+<div class="wrap" id="app">
+<header><div class="brand"><svg viewBox="0 0 54 48" aria-hidden="true"><path fill="#d0ff30" d="M0 2h11l10 19h4L22 2h9l3 19 12-7-3 12-9 4-6 12H16L8 29l9-3z" transform="skewX(-14) translate(9)"/><path d="M16 30l10 2-3 4z" fill="#0a0b0e"/></svg>星际兔兔快递<i>VS AI</i><a id="partyPractice" href="星际兔兔快递.html#party" style="color:#d0ff30;text-decoration:none;font-size:14px;letter-spacing:0">小队派对 ↗</a></div><div class="tools"><span id="cpu" hidden></span><button type="button" class="record" id="bookBtn" aria-haspopup="dialog"><svg class="icon"><use href="#cup"/></svg><span>战绩</span><b id="best">0 胜 0 负</b></button><button id="sound" aria-label="音效"><svg><use id="speaker" href="#volume"/></svg></button><button id="pause" title="长按 P 或暂停按钮 0.5 秒暂停" aria-label="长按暂停"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="3"/></svg></button><button id="full" title="长按 0.6 秒后松开切换全屏" aria-label="全屏"><svg><use id="screenIcon" href="#expand"/></svg></button></div></header>
+<main id="cover">
+<div class="splash" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 820" fill="none">
+<defs>
+<linearGradient id="shell" x1=".36" y1=".06" x2=".9" y2=".74"><stop stop-color="#fcfffc"/><stop offset=".4" stop-color="#c7d0d5"/><stop offset=".72" stop-color="#8995a2"/><stop offset="1" stop-color="#383f4b"/></linearGradient>
+<linearGradient id="titanium" x1=".15" y1="0" x2=".65" y2="1"><stop stop-color="#a2b0bb"/><stop offset=".3" stop-color="#555d67"/><stop offset=".6" stop-color="#212933"/><stop offset="1" stop-color="#101318"/></linearGradient>
+<linearGradient id="onyx" x2=".25" y2="1"><stop stop-color="#323a44"/><stop offset=".5" stop-color="#0e1219"/><stop offset="1" stop-color="#030508"/></linearGradient>
+<linearGradient id="mirror" x1="0" y1=".48" x2=".99" y2=".27"><stop stop-color="#161b24"/><stop offset=".08" stop-color="#3e4e59"/><stop offset=".155" stop-color="#0c1017"/><stop offset=".44" stop-color="#181e29"/><stop offset=".7" stop-color="#060810"/><stop offset="1" stop-color="#121923"/></linearGradient>
+<linearGradient id="neon" x1=".08" y1=".31" x2=".96" y2=".44"><stop stop-color="#fff"/><stop offset=".38" stop-color="#e6ff74"/><stop offset="1" stop-color="#beff00"/></linearGradient>
+<linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#080a0d" stop-opacity="0"/><stop offset="1" stop-color="#080a0d"/></linearGradient>
+<linearGradient id="trace"><stop stop-color="#caff23" stop-opacity="0"/><stop offset=".55" stop-color="#caff23"/><stop offset="1" stop-color="#caf923" stop-opacity="0"/></linearGradient>
+<radialGradient id="emerald"><stop stop-color="#e1ff00" stop-opacity=".36"/><stop offset="1" stop-color="#beff00" stop-opacity="0"/></radialGradient>
+<radialGradient id="hub"><stop offset=".6" stop-color="#151d26"/><stop offset=".86" stop-color="#3f4b5a"/><stop offset="1" stop-color="#1c232e"/></radialGradient>
+<pattern id="dots" patternUnits="userSpaceOnUse" width="7" height="7"><circle cx="2" cy="2" r="1.1" fill="#9ca5a8"/></pattern>
+<pattern id="hash" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(38)"><path stroke="#05070b" stroke-width="4" d="M2 0v8"/></pattern>
+<pattern id="grate" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(34)"><rect width="10" height="10" fill="#0c0e11"/><path d="M0 1h5m0 5h5" stroke="#191d21" stroke-width="4"/></pattern>
+<filter id="blur" x="-70%" width="240%" y="-160%" height="420%"><feGaussianBlur stdDeviation="5"/></filter>
+<path id="slash" d="M360 438L512 372 458 424 356 457 300 457Z"/>
+</defs>
+<g transform="translate(35 3)">
+<g opacity=".54" stroke="#737f8b" stroke-width=".7"><circle cx="590" cy="413" r="303" stroke-dasharray="2 6"/><circle cx="590" cy="413" r="297"/><path d="M550 94h80m-40-10v30M303 258H50m100 138h125M391 101v637M112 615h760" opacity=".45"/><circle cx="590" cy="413" r="283" stroke-dasharray="8 103 171 50" stroke-width="3"/></g>
+<path d="M107 586L579 95h93L201 586Z" fill="url(#dots)" opacity=".48"/>
+<path d="M909 136H1015L617 704H331L782 136Z" fill="#c9fc24"/>
+<path d="M720 136h36L310 704h-38zM644 704h13l398-568h-9zM270 649l383-492L240 667Z" fill="#caff23"/>
+<path d="M667 694l360-511v97L751 692z" fill="url(#dots)" opacity=".32"/>
+<path d="M930 135h100L620 704H497Z" fill="url(#hash)" opacity=".5"/>
+<path d="M27 675L941 247M734 492l370-169M-125 603l534-216M153 471l387-190M121 512l241-116M722 157L311 678M961 84L545 651" stroke="url(#trace)" stroke-width="1.6"/>
+<g id="speed"><path d="M-5 594L526 374 222 501ZM-127 698L728 348 28 643ZM697 437l548-232-576 238zM213 375l610-218-414 154zM682 566l452-217-327 159z" fill="url(#trace)"/><path d="M144 406l445-170M-51 612l542-228M713 542l408-194" stroke="#d5fc52" opacity=".7"/></g>
+<g id="pilot" stroke-linejoin="round" stroke-linecap="round">
+<!-- Carbon racing collar and shoulder -->
+<path d="M524 468L657 362 765 413 961 561l117 145v112H233L264 742 474 584Z" fill="#080a0e"/>
+<path d="M422 597L646 427 775 465 908 570 791 671 600 637 377 803 298 761Z" fill="url(#grate)"/>
+<path d="M455 584L603 507 677 487 571 602 341 760Z" fill="#1b222c"/>
+<path d="M331 734L572 570 618 527 607 574 344 767Z" fill="url(#titanium)"/><path d="M364 722L471 642 569 580 362 730Z" fill="#bfff14"/>
+<path d="M590 585L707 446 811 460 880 516 713 503Z" fill="url(#shell)" stroke="#0b0d11" stroke-width="7"/><path d="M765 520L822 471 891 503 1001 600 902 618Z" fill="url(#onyx)" stroke="#0c1015" stroke-width="6"/>
+<path d="M548 659L684 525 759 502 866 549 975 678 766 771 483 820Z" fill="url(#shell)" stroke="#0c0e13" stroke-width="9"/>
+<path d="M603 637L701 540 763 513 827 556 756 560Z" fill="#f1f6f5"/><path d="M617 628L756 560 825 555 909 645 784 584 574 706Z" fill="#9ba6ac"/><path d="M518 724L789 600 846 618 805 619 547 747Z" fill="#080a0c"/><path d="M657 671l136-63 18 8-147 70Z" fill="#caff13"/><path d="M491 730l60-98 84-79L580 632Z" fill="#11151a" stroke="#5b6572" stroke-width="2"/>
+<!-- Paired swept-back ear fairings -->
+<path d="M425 280L525 177 761 55 774 59 722 132 536 277Z" fill="#202630" stroke="#07090c" stroke-width="8"/>
+<path d="M439 263L530 181 760 58 681 129Z" fill="url(#shell)"/><path d="M526 218L704 119 539 248Z" fill="#c8fe20"/><path d="M562 210l118-69 24-22-141 78z" fill="#232c34"/>
+<path d="M509 311L641 209 879 73 899 69 884 104 716 290 629 374Z" fill="url(#titanium)" stroke="#080a0c" stroke-width="9"/>
+<path d="M569 285L647 207 885 73 894 73 831 124 743 195Z" fill="url(#shell)"/><path d="M611 265L875 97 790 183 684 273Z" fill="#10151d"/><path d="M632 258L872 101 759 194 709 221Z" fill="url(#neon)"/><path d="M728 203l85-53-115 120-17-13z" fill="#6c7781"/><path d="M717 196l62-39-59 59-23 4z" fill="#090d10"/>
+<path d="M571 307l78-59 88-29 34 26-59 88-45 75-141-22Z" fill="url(#onyx)" stroke="#090c12" stroke-width="6"/><path d="M668 268l74-35 30 20-19 32-72 24z" fill="#667583"/><path d="M691 269l52-25 11 9-68 29z" fill="#d2ff25"/>
+<!-- Helmet base and crown plates -->
+<path d="M296 379Q294 301 361 242Q423 185 548 194L629 214 695 257 734 365 709 442 619 542 471 647 372 659 302 625 300 517 267 473 263 433Z" fill="#0b0e14" stroke="#080b0e" stroke-width="10"/>
+<path d="M292 382Q301 270 416 219Q499 181 597 210L665 244 703 300 644 341 588 355 489 397 368 422Z" fill="url(#shell)"/>
+<path d="M295 364Q332 244 485 209L432 244 392 288 458 273 406 316 345 345Z" fill="#f7faf7"/>
+<path d="M325 304Q397 195 539 197L481 207 415 230 365 266Z" fill="white"/>
+<path d="M314 333L394 303 354 345 302 368Z" fill="#bac4c9"/>
+<path d="M405 313L484 242 589 225 625 236 548 239 499 254Z" fill="#9da6ae"/>
+<path d="M439 287L506 255 569 243 541 268 478 279Z" fill="#0e141d"/><path d="M476 274l27-14 50-11-9 7Z" fill="#caff21"/>
+<path d="M516 313L587 249 650 248 689 292 625 292Z" fill="#3d4651"/><path d="M552 298l48-41 50-1 24 29Z" fill="#090c10"/><path d="M588 287l24-22 32-1 15 16Z" fill="url(#hash)"/>
+<path d="M424 320l30-16 37-9 27-17 24 3m-51 14 37 5 47-41M344 328l43-24 30-41 87-42 67-7" stroke="#505962" stroke-width="1.5"/>
+<path d="M301 358L364 332 468 315 436 343 346 375 268 387Z" fill="#161d25"/><path d="M287 369l75-29 76-11-81 21z" fill="#edffae"/>
+<path d="M318 389l57-31 54-12 21-14L558 307 622 318 568 362 405 438Z" fill="#d1dadd"/>
+<path d="M310 389l67-30 55-10 49-21-87 45z" fill="#fff"/>
+<path d="M258 443L279 392 318 375 420 348 554 322 599 341 528 475 384 530 284 514Z" fill="#05080d" stroke="#090d12" stroke-width="6"/>
+<!-- Black mirror visor -->
+<path d="M276 420Q282 399 321 388L433 354 546 333 560 349 458 454 340 507 285 498 265 464Z" fill="url(#mirror)"/>
+<path d="M276 421Q299 394 372 379L511 345 345 407 271 452Z" fill="#586777" opacity=".77"/>
+<path d="M279 408L329 388 390 376 286 436Z" fill="#bacad3" opacity=".45"/>
+<path d="M310 404l126-40-93 51zM277 449l97-48-39 31z" fill="#e3faff" opacity=".22"/>
+<path d="M276 425L322 402 451 359 320 398Z" fill="white"/>
+<path d="M296 492L476 442 427 481 349 508Z" fill="#212937"/>
+<path d="M260 464L356 445 510 374 418 436 341 463 279 478Z" fill="#d2ff27" opacity=".65" filter="url(#blur)"/>
+<path d="M266 453L328 443 377 427 521 366 447 412 356 449 285 468 266 464Z" fill="url(#neon)"/>
+<path d="M283 477l69-16 70-28-110 33zM360 470l111-53-62 37z" fill="#a7cf1e"/>
+<path id="glass" d="M207 475L451 408 275 465 170 498Z" fill="url(#neon)"/>
+<path d="M274 439l64-22-51 20z" fill="#fff"/>
+<!-- Cheek, jaw and collar -->
+<path d="M279 507L370 501 468 443 556 349 624 335 627 473 550 550 430 621 376 635 321 610Z" fill="url(#titanium)"/>
+<path d="M311 520L378 506 468 449 568 358 529 441 445 532 336 574Z" fill="#e0e7e9"/>
+<path d="M377 511L435 469 383 520 330 543Z" fill="#7f8d9b"/>
+<path d="M312 566L417 509 478 490 526 445 539 474 461 551 392 601 328 604Z" fill="#0c1219"/>
+<path d="M395 542l80-33 44-37-50 64-100 48Z" fill="url(#hash)"/>
+<path d="M281 530L323 502 372 507 340 536 390 523 426 514 390 565 360 576 373 599 450 603 390 651 346 647 300 622 277 564Z" fill="url(#shell)" stroke="#12191f" stroke-width="4"/>
+<path d="M288 529L328 506 352 510 319 541 383 528 336 557 285 556Z" fill="#f7fbf9"/>
+<path d="M286 559L323 568 340 604 309 594Z" fill="#090c10"/><path d="M297 568l23 4 5 10-24-6z" fill="#caff1b"/>
+<path d="M314 603l84 20-48 6Z" fill="#10151a"/>
+<path d="M375 601l133-90 30-62 49-4-39 77-82 56-42 27z" fill="#10151b"/>
+<path d="M397 599l133-85 34-53-17 68-74 51-54 21z" fill="#bdc8ce"/>
+<path d="M397 625l153-95 60-109 42 51-37 60-145 91-47 22-44 11Z" fill="url(#shell)" stroke="#0c1015" stroke-width="6"/>
+<path d="M416 638l147-98 32-64-4 59-107 76z" fill="#535f70"/>
+<path d="M437 595L521 531 544 478 523 544 468 581Z" fill="#caff25"/>
+<g transform="translate(489 490) rotate(-37)" stroke="#788799" stroke-width="4"><path d="M0 0v16m9-21V9m9-17V5m9-18V1"/></g>
+<path d="M576 531l56-74 31 10-42 50z" fill="#0d1117"/>
+<path d="M601 471l34-120 60-36 40 38 6 51-28 52-57 42z" fill="#333f4a" stroke="#0d1117" stroke-width="7"/>
+<path d="M678 389l56-28 7 32-57 43z" fill="#a1acb1"/><path d="M722 398l-32 43-5-16Z" fill="#caff13"/>
+<g transform="translate(602 393) rotate(24) scale(.9 1)">
+<circle r="101" fill="#111820" stroke="#06090d" stroke-width="7"/><circle r="95" fill="url(#shell)"/><circle r="82" fill="#0b0e12" stroke="#505969" stroke-width="3"/><circle r="73" fill="url(#hub)" stroke="#809498" stroke-width="2" stroke-dasharray="2 6"/><circle r="65" fill="none" stroke="#bdff16" stroke-width="5" stroke-dasharray="124 9 14 258"/><circle r="59" fill="url(#onyx)" stroke="#07090e" stroke-width="4"/>
+<path d="M-27-23H-4L-17 2-9 2 6-23H31L-4 24H-25L-9 7H-34Z" fill="#c8fa27"/>
+<g fill="#202931" stroke="#606d76" stroke-width="1"><circle cx="-89" r="4"/><circle cx="89" r="4"/><circle cy="89" r="4"/><circle cy="-89" r="4"/></g></g>
+<g fill="#151c24" stroke="#a2acb3" stroke-width="1.2"><circle cx="430" cy="554" r="5"/><circle cx="402" cy="493" r="3"/><circle cx="471" cy="314" r="4"/><circle cx="368" cy="553" r="4.5"/><circle cx="509" cy="581" r="3"/></g>
+<path d="M558 311l20-13 35-1 44 8 37 25 31 12-5 36-30-48-44-25-62-2Z" fill="#d7e1e4"/>
+<path d="M657 248L704 263 722 304 703 297Z" fill="#caff24"/>
+<path d="M316 611l55 18-31-2zM772 538l47 17-50-5z" fill="#eafaee"/>
+<g transform="translate(670 553) skewX(-27) rotate(-9)"><text x="0" y="0" font-family="Bahnschrift,Arial" font-size="20" font-weight="900" fill="#19232a">RX–07</text></g>
+</g>
+<path d="M286 535L167 579 89 605 248 544Z" fill="#f2ff8a"/><path d="M138 630L492 503 430 531ZM490 579L920 411 811 458Z" fill="url(#trace)" opacity=".65"/>
+<path d="M-50 625h1100v204H-50z" fill="url(#fade)"/>
+</g></svg></div><div class="dust"></div>
+<section class="hero"><div class="eyebrow"><span class="bars"></span>极夜疾驰<small>1V1　/　VS AI</small></div>
+<h1 style="font-size:inherit" aria-label="Night Rush"><div class="wordmark"><svg viewBox="0 0 540 302" aria-hidden="true">
+<g transform="translate(68 3) skewX(-13)" fill="#f8faf8">
+<path d="M0 0H38L73 70V0H108V142H72L35 68V142H0Z M117 0H156V142H117Z M184 0H266V32H203L198 37V105L203 110H232V85H212V56H268V125L250 142H177L160 125V23Z M277 0H315V54H343V0H381V142H343V85H315V142H277Z M389 0H474V32H451V142H412V32H389Z"/>
+<path d="M0 154H95L112 172V224L94 242L115 296H74L56 248H39V296H0Z M39 185V218H69L74 213V190L69 185Z M121 154H161V259L166 264H192L197 259V154H236V276L216 296H141L121 276Z M268 154H360V186H288L284 190V201L289 206L345 218L359 234V278L341 296H245V264H315L320 259V248L315 244L262 232L245 215V175Z M370 154H410V207H444V154H484V296H444V239H410V296H370Z" fill-rule="evenodd" fill="#d0ff30"/>
+<path d="M-9 41h83l-83 4ZM106 120h120l-120 4Z M380 14h99v4ZM-4 261H70L-4 265ZM240 183h70l-70 3ZM412 271h82v-4Z" fill="#0b0e12"/><path d="M-32 104H9v3ZM-18 114H9v5Z"/><path d="M-22 236h40v4ZM-55 249h67v3Z" fill="#d0ff30"/></g></svg></div></h1>
+<p class="tagline">选择玩法和赛制，每局 45 秒。</p><div id="loadbar">
+ <button id="modeLaunch" type="button" aria-haspopup="dialog"><span id="modeIcon"></span><span><small>切换玩法</small><b id="modeName"></b></span><i>›</i></button>
+ <button id="skinLaunch" type="button" aria-haspopup="dialog"><span id="swatch"></span><span><small>更换皮肤</small><b id="skinName"></b></span><i>›</i></button>
+</div><div class="pick" role="group" aria-label="AI 难度"><button type="button"><i aria-hidden="true"><span></span><span></span><span></span></i>新手</button><button type="button"><i aria-hidden="true"><span></span><span></span><span></span></i>标准</button><button type="button"><i aria-hidden="true"><span></span><span></span><span></span></i>高手</button></div><button id="start" class="primary"><svg><use href="#chev"/></svg><b>开始对战</b><kbd>Enter</kbd></button></section>
+<div class="readout"><i></i>RX–07 &nbsp; / &nbsp; HARE</div>
+</main>
+<section id="stage" hidden><div id="rotate" hidden>横屏对战，拖动你的飞行器移动</div><div class="stampFrame"><canvas id="field" width="1200" height="660" aria-label="人机对战竞技场。绿色是你，橙色标记是 AI。"></canvas><div class="stampSlot" id="stamp0" role="status" hidden></div><div class="stampSlot" id="stamp1" role="status" hidden></div></div></section>
+<footer><div class="keys"><div class="group"><kbd>WASD</kbd><span>移动</span></div><div class="group"><kbd>Space</kbd><span>冲刺</span></div><div class="group"><kbd>E</kbd><span>护盾</span></div><div class="group"><kbd>P</kbd><span>长按暂停</span></div></div><div id="stickerTray" role="group" aria-label="对局表情包" hidden><span class="trayTitle">表情</span><div id="stampKeys"></div><button id="stampMute" type="button" aria-pressed="false" aria-label="屏蔽对方表情和喊话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6Q3 3 6 3H18Q21 3 21 6V14Q21 17 18 17H11L6 21V17Q3 17 3 14Z"/><path d="M8 9v.2m8-.2v.2M9 12q3 3 6 0"/><path class="muteSlash" d="M2 2L22 22"/></svg><span>M</span></button></div><div id="mobile"><button id="cast" aria-label="角色专属技能 Q">专属 Q</button><button id="block">护盾</button><button id="rush">冲刺</button></div><button id="guide"><svg><use href="#info"/></svg>对战手册</button></footer>
+<section id="shade" hidden><!-- Separate from the round HUD so cleanup and the result blur never hide it. -->
+<div id="podium" hidden><div id="finish0" class="finishSlot" role="img"></div><div id="finish1" class="finishSlot" role="img"></div></div><div class="panel"><div class="eyebrow" id="eyeline"></div><h2 id="endTitle"></h2><div class="digits" id="finalScore"></div><div class="stats"><div><span id="totalLabel">本场得分</span><b id="picks"></b></div><div><span id="hitsLabel">成功冲撞</span><b id="hits"></b></div><div><span id="peakLabel">最高连击</span><b id="peak"></b></div></div><div id="rounds"></div><section class="mic" id="mic" hidden aria-label="赛后嘲讽"><div class="micHead"><strong>赛后嘲讽</strong><span id="micHint">按 1–4 或点选</span><button type="button" id="hush" aria-pressed="false">屏蔽对方</button></div><div id="quotes" role="log" aria-live="polite"><div id="line0"></div><div id="line1"></div></div><div id="lines"></div></section><button class="primary" id="continue"><svg><use href="#chev"/></svg><b id="next"></b><kbd>Enter</kbd></button><div class="row"><button class="secondary" id="home"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>返回主界面</button><button class="secondary" id="endBook" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24"><path d="M3 21h18M6 17v-5m6 5V3m6 14V8"/></svg>历史战绩</button><button class="secondary" id="seeHelp"><svg><use href="#info"/></svg>对战手册</button></div></div></section>
+<dialog id="garage" aria-labelledby="garageTitle">
+ <div class="loadTop"><div><small>01　/　MATCH SETUP</small><h2 id="garageTitle">对战准备</h2></div><button id="loadClose" aria-label="关闭">×</button></div>
+ <div class="seriesLine"><b>比赛赛制</b><div id="seriesList" role="group" aria-label="选择赛制"></div></div>
+ <div class="deck">
+  <section class="rulesPanel"><h3>对战玩法<small id="modeOwner"></small></h3><div id="circuitList"></div><div id="briefBlock"><strong id="briefTitle"></strong><p id="ruleTip"></p></div></section>
+  <section class="skinPanel"><h3>角色与技能<span id="whoTabs"><button id="mineTab">我的</button><button id="botTab">AI</button></span><small id="seatTag"></small></h3><div id="paintList"></div>
+   <div id="powerInfo" aria-live="polite"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path id="powerGlyph"/></svg><b id="powerName"></b><small id="powerCD"></small><kbd>Q</kbd></div><p id="powerTip"></p></div>
+  </section>
+ </div>
+ <div class="kitRow"><div><b id="kitTitle">战术配置</b><small>冲刺 / 护盾冷却</small></div><div id="modList"></div></div>
+ <div class="loadBottom"><span id="loadNotice" role="status"></span><button type="button" id="loadDone">完成 <b>›</b></button></div>
+</dialog><dialog id="career" aria-labelledby="careerHeading">
+ <div class="careerTop"><div><small id="careerType"></small><h2 id="careerHeading">历史战绩</h2></div><button type="button" id="careerClose" aria-label="关闭战绩">×</button></div>
+ <div id="careerScore"></div>
+ <div class="careerSub"><strong>最近对战</strong><span id="careerCount"></span></div>
+ <div id="careerRows"></div>
+ <div id="diskStatus" role="status"></div><div id="guestRestore" hidden>2P 恢复码　<b id="restoreCode"></b>　<button id="restoreBtn">输入旧码</button></div>
+ <p id="careerNote"></p>
+ <div class="careerActions"><button type="button" id="outBook">导出战绩</button><button type="button" id="inBook">导入合并</button><input type="file" accept=".json,application/json" id="bookFile" hidden><span id="bookNotice" role="status"></span></div>
+</dialog><dialog id="manual"><button aria-label="关闭" id="close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button><div class="eyebrow">1V1　 /　 PILOT GUIDE</div><h2>对战手册</h2><p><b style="color:var(--volt)">荧光绿标记是你</b>，<b style="color:#ff815a">橙色标记是 AI</b>。每局 45 秒，得分高者胜，先达到所选胜局数拿下比赛。平分时先抢到中央金核的一方获胜。</p><p>WASD、方向键或拖动飞行。长按 P 或暂停按钮 0.5 秒暂停，长按全屏按钮 0.6 秒后松开切换全屏。星核争夺中连续收集能叠加分数，最后 10 秒星核得分翻倍。</p>
+<div class="line" style="--tone:#ffd66a"><svg class="icon"><use href="#core"/></svg><b>星核</b>黄色 +10，青色大核 +30，紫色磁场可吸附星核 4 秒。</div>
+<div class="line" style="--tone:var(--volt)"><svg class="icon"><use href="#chev"/></svg><b>空格冲刺</b>朝移动方向冲撞，星核争夺最多夺走 15 分。松开方向键再冲刺，自动朝对方突进。均衡配置冷却 3 秒。</div>
+<div class="line" style="--tone:var(--ice)"><svg class="icon"><use href="#protect"/></svg><b>E 护盾</b>持续 1 秒，能反弹对手的冲撞，均衡配置冷却 5 秒。</div>
+<div class="line" style="--tone:#ff6646"><svg class="icon"><use href="#time"/></svg><b>陨石</b>星核争夺中撞上扣 10 分并打断连击，冲刺或开盾可抵挡。</div><p><b>对局表情包</b>　对局和局间都能按数字 1–6 或点下方的表情，双方的表情会在各自的计分栏弹出。局中每 3 秒、局间每 1.6 秒可发一次。按 M 或点气泡按钮屏蔽 / 恢复对方的表情和赛后喊话。</p><p style="margin-top:10px">赛后自动亮出大表情。按 1–4 或点击台词可带大表情喊话，AI 也会回敬。每次冷却 2.5 秒，可单独屏蔽对手。</p><button class="primary" id="ok">明白了</button></dialog><div id="notice" hidden role="status"></div></div>
+<script>@@script@@</script></body></html>

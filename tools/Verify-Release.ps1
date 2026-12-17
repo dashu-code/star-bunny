@@ -1,7 +1,9 @@
 ﻿# Run in a clean, matching checkout after publishing. Uses the public player path, no gh login.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$src = Join-Path $root '兔兔对战'
+& node (Join-Path $root 'tools\build.mjs')
+if ($LASTEXITCODE -ne 0) { throw '游戏构建失败。' }
+$src = Join-Path $root 'dist\play\兔兔对战'
 . (Join-Path $src 'update.ps1')
 $expected = Convert-GameVersion ([IO.File]::ReadAllText((Join-Path $root 'VERSION')).Trim())
 $remote = Get-GitHubPackage ([version]'0.0.0')
