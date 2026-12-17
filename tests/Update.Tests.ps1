@@ -81,15 +81,28 @@ try {
     Must-Fail { Update-Game $game -CheckOnly } '未完成的事务'
     Update-Game $game -Offline -Yes
     Assert-That ((Current-Version) -eq '2.4.9') 'interrupted transaction repaired on restart'
+    # Exercise the actual CMD -> Windows PowerShell entry with a local signed update.
+    $isolated = Join-Path $area '启动器'
+    [void][IO.Directory]::CreateDirectory($isolated)
+    Write-FileSet $isolated $first
+    [IO.File]::Copy($new,(Join-Path $isolated 'StarBunny-Windows.zip'))
+    "2`r`nY`r`n " | & (Join-Path $isolated '一键更新.cmd')
+    Assert-That ((Read-Installation $isolated).Version -eq [version]'2.4.10') 'CMD updates itself and revalidates installed files'
     $script:requests=0; $script:mock='ok'
-    function Get-ReleaseBytes([string]$Url,[int]$Limit) {
+    function Get-ReleaseBytes([string]$Url,[int]$Limit,[string]$Accept='application/vnd.github+json') {
         $script:requests++
         if ($script:mock -eq 'offline') { throw 'network unavailable' }
         if ($Url -eq 'https://api.github.com/repos/dashu-code/star-bunny/releases/latest') {
             $tag = if ($script:mock -eq 'mismatch') { 'v2.4.11' } else { 'v2.4.10' }
-            $json = @{draft=$false;prerelease=$false;tag_name=$tag;assets=@(@{name='StarBunny-Windows.zip';size=(Get-Item -LiteralPath $new).Length;state='uploaded'})} | ConvertTo-Json -Depth 4
+            $json = @{draft=$false;prerelease=$false;tag_name=$tag;assets=@(@{id=12345;name='StarBunny-Windows.zip';size=(Get-Item -LiteralPath $new).Length;state='uploaded'})} | ConvertTo-Json -Depth 4
             return , [Text.Encoding]::UTF8.GetBytes($json)
         }
+        if ($Accept -ne 'application/octet-stream') { throw 'unexpected media type' }
+        if ($Url -eq 'https://api.github.com/repos/dashu-code/star-bunny/releases/assets/12345') {
+            if ($script:mock -eq 'short') { return , [byte[]]@(1,2,3) }
+            return , [IO.File]::ReadAllBytes($new)
+        }
+        if ($script:mock -ne 'short') { throw 'unexpected fallback' }
         if ($Url -notmatch '^https://github.com/dashu-code/star-bunny/releases/download/v2\.4\.1[01]/StarBunny-Windows.zip$') { throw 'unexpected URL' }
         return , [IO.File]::ReadAllBytes($new)
     }
@@ -99,8 +112,12 @@ try {
     Assert-That ((Current-Version) -eq '2.4.10') 'no automatic downgrade'
     Update-Game $game -Restore -Yes
     Assert-That ((Current-Version) -eq '2.4.9') 'manual restore of signed backup'
-    $script:mock='mismatch'
+    $script:mock='short'; $script:requests=0
+    $retried = Get-GitHubPackage ([version]'2.4.9')
+    Assert-That ($script:requests -eq 3 -and $retried.Version -eq [version]'2.4.10') 'incomplete asset download retries the official browser link'
+    $script:mock='mismatch'; $script:requests=0
     Must-Fail { Get-GitHubPackage ([version]'2.4.9') } '版本号与签名不符'
+    Assert-That ($script:requests -eq 2) 'no fallback after verification failure'
     $script:mock='offline'
     Must-Fail { Update-Game $game -Places @() -Yes } '无法确认最新版本'
     Update-Game $game -Places @($packages) -Yes

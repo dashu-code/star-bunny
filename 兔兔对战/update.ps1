@@ -84,12 +84,14 @@ function Read-LocalPackage([string]$Path) {
     $stream = [IO.File]::OpenRead($Path)
     try { Read-GameZip $stream } finally { $stream.Dispose() }
 }
-function Get-ReleaseBytes([string]$Url,[int]$Limit) {
+function Get-ReleaseBytes([string]$Url,[int]$Limit,[string]$Accept='application/vnd.github+json') {
     Add-Type -AssemblyName System.Net.Http
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $client = [Net.Http.HttpClient]::new()
     try {
-        $client.Timeout = [TimeSpan]::FromSeconds(25)
+        $seconds = if ($Accept -eq 'application/octet-stream') { 120 } else { 25 }
+        $client.Timeout = [TimeSpan]::FromSeconds($seconds)
+        $client.DefaultRequestHeaders.Accept.ParseAdd($Accept)
         $client.MaxResponseContentBufferSize = $Limit
         $client.DefaultRequestHeaders.UserAgent.ParseAdd('StarBunny-Updater/2')
         return ,$client.GetByteArrayAsync($Url).GetAwaiter().GetResult()
@@ -106,8 +108,17 @@ function Get-GitHubPackage([version]$After) {
     $assets = @($release.assets | Where-Object { $_.name -ceq 'StarBunny-Windows.zip' -and $_.state -ceq 'uploaded' })
     if ($assets.Count -ne 1 -or $assets[0].size -gt 32MB -or $assets[0].size -le 0) { throw '没有符合要求的 Windows 发布包。' }
     Write-Host '正在下载并校验签名…'
-    $bytes = Get-ReleaseBytes "https://github.com/$repo/releases/download/v$ver/StarBunny-Windows.zip" 32MB
-    if ($bytes.Length -ne $assets[0].size) { throw '下载不完整。' }
+    $id = [string]$assets[0].id
+    if ($id -cnotmatch '\A[1-9][0-9]{0,18}\z') { throw 'GitHub 附件编号无效。' }
+    try {
+        $bytes = Get-ReleaseBytes "https://api.github.com/repos/$repo/releases/assets/$id" 32MB 'application/octet-stream'
+        if ($bytes.Length -ne $assets[0].size) { throw '附件下载不完整。' }
+    } catch {
+        Write-Warning 'GitHub 附件接口未能完整下载，正在改用发布页下载地址…'
+        $bytes = Get-ReleaseBytes "https://github.com/$repo/releases/download/v$ver/StarBunny-Windows.zip" 32MB 'application/octet-stream'
+        if ($bytes.Length -ne $assets[0].size) { throw '下载不完整。' }
+    }
+    # A signature or version failure is final. Only transport failures try the other endpoint.
     $stream = [IO.MemoryStream]::new($bytes,$false)
     try { $pkg = Read-GameZip $stream } finally { $stream.Dispose() }
     if ($pkg.Version -ne $ver) { throw 'GitHub 版本号与签名不符。' }
@@ -120,7 +131,7 @@ function Write-FileSet([string]$Dir,$Bundle) {
         $path = Join-Path $Dir $name
         if ([IO.File]::Exists($path)) {
             Assert-RegularPath $path
-            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ceq (Get-ContentHash $Bundle.Files[$name])) { continue }
+            if ((Get-ContentHash ([IO.File]::ReadAllBytes($path))) -ceq (Get-ContentHash $Bundle.Files[$name])) { continue }
         }
         $tmp = Join-Path $Dir ('.starbunny-'+[guid]::NewGuid().ToString('N'))
         $old = $tmp+'.old'
