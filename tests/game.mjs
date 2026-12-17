@@ -12,6 +12,7 @@ import { Script, runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const production = process.argv.includes('--production');
+if (!production) await import('./modules.mjs');
 const root = fileURLToPath(new URL(production ? '../dist/package/兔兔对战/' : '../dist/play/兔兔对战/', import.meta.url));
 const roomCode = readFileSync(join(root,'room.cs'),'utf8');
 assert.equal(roomCode.includes('#define STARBUNNY_PREVIEW'), !production);

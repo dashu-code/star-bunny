@@ -8,14 +8,20 @@
 
 ## 选一个入口
 
+以下为开发分支试玩版的导航。游戏大厅按「深空远征、双人竞技、小队派对、轻松赛、单人挑战」分区。点击分区查看具体项目，再进入准备页。分区之间可以直接切换，按 Esc 回主页。「随机挑一局」只选短局，不自动开战。
+
 | 想玩什么 | 双击 | 然后呢 |
 | --- | --- | --- |
-| 深空远征、单人派对 | `双击陪练-自动存档.cmd` | 选「小队派对」→「深空远征」。余烬航线 15 站，零号堡垒 36 站。 |
-| 与朋友联机 | `双击开房.cmd` | 复制邀请链接。经典对战 2 人，小队派对 1–4 人；派对链接保留 `#party`。 |
+| 深空远征、单人派对 | `双击陪练-自动存档.cmd` | 选择「深空远征」或「小队派对」。裂隙速递单局不存档；余烬航线、零号堡垒可续玩。 |
+| 与朋友联机 | `双击开房.cmd` | 选好玩法再复制邀请链接。双人竞技 2 人；远征、派对和轻松赛 1–4 人，链接保留 `#party`。 |
 | 和电脑单挑 | `双击AI对战-自动存档.cmd` | 选玩法、皮肤与赛制，或在对战准备中切换到「星港擂台」。 |
-| 直接用浏览器 | `星际兔兔快递.html` | 不开服务也能陪练或进派对。存档只在当前浏览器中。 |
+| 直接用浏览器 | `星际兔兔快递.html` | 可进入所有分区，双人竞技为 AI 陪练。存档只在当前浏览器中。 |
 
 WASD / 方向键移动，空格冲刺，E 防御，Q 专属技，长按 P 暂停。擂台使用 J / K 攻击。不同模式的完整操作见[说明](兔兔对战/玩法与联机说明.txt)。
+
+**查玩法**：大厅按 **H** 打开手册，输入「足球」「投递」「表情」等关键词。选中条目后可直接进入准备页。进房再按 H 优先显示当前项目、操作和难度对照，按 Esc 关闭。对局中请先长按 P 暂停；小队只有房主能暂停。
+
+**选难度**：在准备页切换轻松 / 标准 / 挑战，首次默认标准。远征调整基础生命和敌人生命，长篇续玩可重选；方舟突围调整时限、危险和备用舱。轻松赛只调团队星级目标。经典单人分档记最高分，旧纪录在标准档。陪练和极夜疾驰选择新手 / 标准 / 高手。联机小队由房主设置，改变难度后其他人需重新准备；推车和传核只调 AI，真人 1V1 不套用陪练难度。难度偏好仅在当前浏览器和入口地址下记忆。
 
 **联机**：在可信的局域网或手机热点使用。房主保持启动窗口和游戏页面开启；`127.0.0.1` 是自己的地址，不要发给队友。若提示防火墙权限，仅考虑可信专用网络。不要转发路由器端口或公开邀请链接。联机使用 HTTP / WebSocket，不提供公网匹配。
 
@@ -50,6 +56,7 @@ node tools/build.mjs
 
 打开 `dist/play/兔兔对战/星际兔兔快递.html`。无需安装 npm 依赖。改完源码后重新构建、刷新页面；如果通过 CMD 开房，还要重启旧窗口。只有开发者需要 Node.js，收到成品的玩家不用安装。
 
+- **接入游戏**：[游戏接入约定 v1](docs/GAMES.md)。运行 `node tools/games.mjs list` 找目录，`node tools/games.mjs check` 构建并验收。新增单机和谜题不需要编辑大厅。
 - **做关卡和小游戏**：[跟着教程改第一站](docs/CONTENT.md)，再试试独立示例 [追踪脉冲](examples/03-pulse/game.mjs)。
 - **交给朋友试玩**：运行 `powershell.exe -NoProfile -File tools/Preview.ps1`，把 `dist/StarBunny-Preview-2.6.0.zip` 发给对方。也可以从 PR 对应的 Windows tests 工作流下载试玩包。
 - **试玩不是正式更新**：解压到独立目录。试玩 CMD 版存档在 `%LOCALAPPDATA%\StarBunny-Preview\scores`，默认端口 18731 / 18732，不附带一键更新。浏览器直开仍使用当前浏览器存储，建议用单独配置测试。
@@ -61,7 +68,7 @@ node tools/build.mjs
 ### 提交前检查
 
 ```powershell
-node tests/content.mjs
+node tools/games.mjs check
 node tests/game.mjs
 node tests/game.mjs --production
 powershell.exe -NoProfile -File tests/Update.Tests.ps1
@@ -69,7 +76,7 @@ powershell.exe -NoProfile -File tests/Update.Tests.ps1
 
 改好友房还要在构建后运行 `npm --prefix relay ci --ignore-scripts --no-audit --no-fund` 和 `npm --prefix relay test`。
 
-第一项可跨平台运行。房间和更新测试使用 Windows PowerShell 5.1、临时目录、回环网络和一次性密钥，无需正式发布身份。`--production` 只构建和测试正式配置，不签名也不发布。
+第一项可跨平台运行，包含关卡、模块、手册、难度及远征测试。房间和更新测试使用 Windows PowerShell 5.1、临时目录、回环网络和一次性密钥，无需正式发布身份。`--production` 只构建和测试正式配置，不签名也不发布。
 
 [团队协作](CONTRIBUTING.md) · [架构](ARCHITECTURE.md) · [开发计划](ROADMAP.md) · [更新记录](CHANGELOG.md) · [安全反馈](SECURITY.md) · [历史审计](docs/AUDIT.md) · [正式发布](docs/RELEASING.md)
 

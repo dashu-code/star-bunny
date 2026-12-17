@@ -11,7 +11,7 @@ function applySeries(n){
 }
 function applyKind(k){
  if(me||!editable()||!Number.isInteger(k)||!circuits[k]||s.load.kind===k)return;
- s.load.kind=k;saveSelection('rule',k);if(online)s.ready=[false,false];setupChanged();
+ s.load.kind=k;if(!online&&!vectorGame)difficulty=practiceLevel(k);saveSelection('rule',k);if(online)s.ready=[false,false];setupChanged();
 }
 function applyLook(i,k){
  if(!editable()||!Number.isInteger(k)||!looks[k])return;
@@ -100,7 +100,7 @@ function initGarage(){initBook();
   for(const key of ['fill','stroke','stop-color'])art.querySelectorAll(`[${key}]`).forEach(n=>{if(/^#[bcde][0-9a-f]f[f9][0-7][0-9a-f]$/i.test(n.getAttribute(key)))n.dataset.suit=key});
  }
  formats.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.disabled=!!me;b.onclick=()=>{applySeries(i+1);tone(500+i*40,.1)};$('seriesList').append(b)});
- [0,1,2,3,5,6,7,4,RING].forEach(i=>{const m=circuits[i];
+ [...circuits].sort((a,b)=>a.order-b.order).forEach(m=>{const i=m.slot;
   const el=document.createElement('button');el.innerHTML=`<span class="circuitIcon">${iconFor(i)}</span><span><b>${m.name}<em>${m.tag}</em></b><small>${m.brief}</small></span>`;
   el.dataset.kind=i;el.style.setProperty('--paint',m.color);el.onclick=()=>{applyKind(i);tone(500+i*50,.1)};$('circuitList').append(el);
  });
@@ -120,4 +120,8 @@ function initGarage(){initBook();
  $('mineTab').onclick=()=>{if(!online){painting=0;renderGarage()}};$('botTab').onclick=()=>{if(!online){painting=1;renderGarage()}};
  $('loadDone').onclick=$('loadClose').onclick=()=>$('garage').close();$('garage').onclose=()=>document.activeElement?.blur();
 }
-function ruleHelp(){return '<p><b>八种玩法 · 随机全能</b>　开局前点玩法名称或「更换皮肤」，选一局定胜负至九局五胜。整场打完后点「战绩」查看或导出。战术配置决定冲刺 / 护盾冷却：均衡 3 / 5 秒，突袭 2.2 / 6.5 秒，坚守 3.6 / 3.6 秒。星港擂台单独选取，闪避 / 格挡冷却减半。其他玩法最后 10 秒目标得分翻倍。开盾 0.25 秒内弹开对手，消耗护盾并立即刷新冲刺。仅争夺模式可偷分，其他模式的陨石只会撞晕。</p>'+powerHelp()+circuits.map(m=>`<p><b>${m.name}</b>　${m.tip}</p>`).join('')}
+function openMatchBook(){
+ const k=active()?s.rule:s.load.kind;
+ showHandbook({friends:!!friendRoom,scope:'versus',selected:'duel/'+k,context:'duel/'+k,grade:online?null:difficulty,vector:vectorGame,online,
+  skills:powerHelp});
+}

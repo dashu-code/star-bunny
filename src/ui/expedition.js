@@ -69,9 +69,12 @@ function enemyArt(e,t,k=1){
  if(e.hp>0)meter(e.x-22,e.y+(e.k===4?43:31),44,4,e.hp/e.max,c);
 }
 function taskProgress(){const f=s.fight,b=s.boss;
+ if(b&&f.run)return [f.lock?'锁盾 · 送达邮包':riftBossName(f.run)+'  '+Math.ceil(b.hp*100/b.max)+'%',b.hp/b.max];
  if(b)return [f.lock?'摧毁护盾核心':world()[1]+'  '+Math.ceil(b.hp*100/b.max)+'%',b.hp/b.max];
+ if(f.gates)return [`跃迁　${f.part} / ${f.goal} 环`,f.part/f.goal];
+ if(f.quiz){const q=f.quiz.question;return [`${q.includes('?')?q:q+' = ?'}　·　${f.part} / ${f.goal}`,f.part/f.goal]}
  const wave=f.kind===0||f.kind===5,unit=['波','座','段','枚','个','波'][f.kind];
- return [(wave?'第 ':'')+(f.part+ +wave)+' / '+f.goal+' '+unit,(f.part+(wave?f.arrived/(7+s.p.length*3+(hold()?3:0)):f.progress))/f.goal];
+ return [(wave?'第 ':'')+(f.part+ +wave)+' / '+f.goal+' '+unit,(f.part+(wave?f.arrived/waveSize():f.progress))/f.goal];
 }
 let voyageBG=null;
 function flagshipArt(b,f,col,t){
@@ -101,27 +104,33 @@ function drawVoyage(t){
   rr(5,86,1190,496,20,null,col+'80',1.5);rr(0,0,W,83,0,'#071225');rr(0,585,W,75,0,'#071225');
  })}
  g.drawImage(voyageBG,0,0);g.save();g.beginPath();g.rect(0,83,W,502);g.clip();
+ if(f.run)drawRiftFloor(f,t);
  if(hold()||f.kind===3){ring(hub,84,mint,t);ship(600,334,t,.86);if(hold())label('中枢 '+f.base+'/'+f.maxBase,600,380,f.base<=5?pink:mint,'#071829',14)}
  for(const a of f.towers){ring(a,80,[mint,cyan,amber][a.i],t);drawGun(a,t);text(a.hot?'增幅中':towers[a.i][0]+' '+(a.l+1),a.x,a.y+43,14,a.hot?mint:'#dae6fc')}
- if(f.kind===2){track(convoy,mint);ring(s.ark,123,mint,t);ship(s.ark.x,s.ark.y,t);label('护送 '+Math.floor((f.part+f.progress)*100/3)+'%',s.ark.x,s.ark.y+52,mint)}
+ if(f.kind===2){track(convoy,mint);ring(s.ark,123,mint,t);ship(s.ark.x,s.ark.y,t);label('护送 '+Math.floor((f.part+f.progress)*100/f.goal)+'%',s.ark.x,s.ark.y+52,mint)}
  if(f.kind===1){const a=f.point;ring(a,100,mint,t);ship(a.x,a.y,t,.68);label('充能 '+Math.floor(f.progress*100)+'%',a.x,a.y+53,mint)}
  for(const a of s.drops){if(a.heal){disk(a.x,a.y,15,'#0f514b',mint,2);text('+',a.x,a.y,24,mint)}else gem(a.x,a.y,-.2,.82)}
- if(b)flagshipArt(b,f,col,t);
- for(const a of f.foes)enemyArt(a,t);
+ if(b){if(f.run?.mirage)riftNavigator(b,f,t);else if(f.run)riftInspector(b,f,t);else flagshipArt(b,f,col,t)}
+ for(const a of f.foes){
+  enemyArt(a,t);
+  if(a.bounty){ring(a,45,amber,t);label('悬赏 +2',a.x,a.y-51,amber)}
+ }
  for(const a of f.rays){line(a.x,a.y,a.u,a.v,a.color+'5d',a.w*3);line(a.x,a.y,a.u,a.v,a.color,a.w);glint(a.u,a.v,12,'#fff')}
  for(const o of s.ground){disk(o.x,o.y,o.r,'#ff395930','#ff6474',2);disk(o.x,o.y,o.r*(1-clamp(o.t/1.13,0,1)),'#ff425757',pink,1.5);text('!',o.x,o.y,33,'#ffd1c6')}
- for(const p of [...s.p].sort((a,b)=>+(a.i===me)-+(b.i===me))){courierArt(p,t);if(p.load)label('×'+p.load,p.x+44,p.y,amber,'#08122b',14);if(!p.down)meter(p.x-25,p.y+30,50,4,p.hp/maxHull(),p.hp<=3?pink:mint)}
+ for(const p of [...s.p].sort((a,b)=>+(a.i===me)-+(b.i===me))){courierArt(p,t);if(f.run&&!p.down)drawRiftArm(p,f,t);if(p.load)label('×'+p.load,p.x+44,p.y,amber,'#08122b',14);if(!p.down)meter(p.x-25,p.y+30,50,4,p.hp/maxHull(),p.hp<=3?pink:mint)}
  for(const o of s.bolts){glow(o.x,o.y,19,'#ff687fb3');disk(o.x,o.y,7,'#ff3159','#ffe3b3',2)}
- for(const o of s.fx){g.globalAlpha=clamp(o.life*3,0,1);if(o.r)disk(o.x,o.y,o.r*(1-o.life),null,o.color,2.5);if(o.msg)label(o.msg,clamp(o.x,85,1115),clamp(o.y-64+o.life*42,113,545),o.color)}g.restore();
+ for(const o of s.fx){g.globalAlpha=clamp(o.life*3,0,1);if(f.run)riftSparks(o);if(o.r)disk(o.x,o.y,o.r*(1-o.life),null,o.color,2.5);if(o.msg)label(o.msg,clamp(o.x,85,1115),clamp(o.y-64+o.life*42,113,545),o.color)}g.restore();
  for(const [j,p] of s.p.entries()){
   const x=[16,207,818,1009][j],c=inks[p.i];rr(x,11,175,61,10,c+'11',p.i===me?c:c+'55');rabbit(p.i,x+29,45,.217,1,.03,0,true,p.skin);
   text((p.i+1)+'P '+(isBot(p)?'AI':p.i===me?'你':looks[p.skin][0]),x+57,31,16,c,'left');text(p.down?'倒地':p.hp+'/'+maxHull(),x+163,31,15,p.hp<3?pink:'#fff','right');meter(x+57,49,105,7,p.hp/maxHull(),c);
  }
- const [status,pct]=taskProgress();text(`${w[0]}   /   第 ${s.stage+1} 站　·　${assignments[f.kind][0]}`,600,20,16,col);text(status,600,45,21,'#effaff');meter(443,64,314,6,pct,b?pink:col);
+ const [status,pct]=taskProgress();text(f.run?`${f.run.lap?'深潜 '+f.run.lap:'裂隙速递'}　0${s.stage+1} / 06　·　${riftTaskName(f.kind)}`:`${w[0]}   /   第 ${s.stage+1} 站　·　${assignments[f.kind][0]}`,600,20,16,col);text(status,600,45,21,'#effaff');meter(443,64,314,6,pct,b?pink:col);
  const p=pilot(me),mine=p&&!isBot(p);
+ if(f.run)riftHud(f,p,mine);else{
  const task=f.lock?'进入紫圈 · 摧毁两枚护盾核心':assignments[f.kind][2];
  text(mine?(p.down?'等待救援':task):'观战 · 回大厅后可加入',23,609,20,'#fff','left');
  text(`击破 ${f.kills}    /    `+(hold()?'拦截橙色攻城舰 · 站在塔旁加速':`靠近自动射击 · ${s.p.length===1?'备用舱 × '+s.spares:'靠近倒地队友救援'}`),23,636,16,col,'left');
+ }
  if(mine)[['Space 冲刺',p.cd],['E 护盾',p.sd],['Q '+(p.skin===5&&p.zone?'回溯':powers[p.skin][0]),p.skin===5&&p.zone?0:p.qd]].forEach(([a,cd],j)=>{const x=579+j*204,c=cd?'#a3afcd':mint;rr(x,600,190,45,9,c+'12',c+'58');text(a,x+12,622,16,c,'left');text(cd?cd.toFixed(1):'可用',x+176,622,15,c,'right')});
  roundOverlay();
 }

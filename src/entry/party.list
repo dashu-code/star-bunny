@@ -9,11 +9,11 @@
 // @part network/state
 // @part storage/party
 // @part network/party
-// @content
 // @part levels/routes
 // @part storage/voyage
 // @part modes/dock
 // @part modes/expedition
+// @games party
 // @part minigames/radio
 // @part ui/expedition
 // @part ui/dock

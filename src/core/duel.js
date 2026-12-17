@@ -14,17 +14,17 @@ function startRound(){
 function place(type){let x,y;for(let k=0;k<30;k++){x=rand(70,1130);y=rand(144,548);if(s.p.every(p=>dxy({x,y},p)>123)&&s.items.every(o=>dxy({x,y},o)>74))break}add(type,x,y)}
 function rock(){const left=Math.random()<.5,v=rand(182,244)+Math.min(s.round,3)*18+(s.t<=10?75:0);add('rock',left?-35:1235,rand(125,560),left?v:-v,rand(-85,85))}
 function bot(dt){
-  aiTick-=dt;const c=controls[1],a=s.p[1],b=s.p[0],d=dxy(a,b);if(aiTick>0)return;aiTick=rand(.1,.19);
-  if((b.burst>0&&d<200||s.items.some(o=>o.type==='rock'&&dxy(a,o)<81))&&Math.random()<.73)c.block=true;
+  aiTick-=dt;const c=controls[1],a=s.p[1],b=s.p[0],d=dxy(a,b);if(aiTick>0)return;const level=challenge[difficulty];aiTick=rand(.1,.19)*level.think;
+  if((b.burst>0&&d<200||s.items.some(o=>o.type==='rock'&&dxy(a,o)<81))&&Math.random()<level.defense)c.block=true;
   const worth=o=>dxy(a,o)/(o.type==='big'?1.95:o.type==='carrot'?1.3:1);
   let target=s.items.filter(o=>o.type!=='rock').sort((m,n)=>worth(m)-worth(n))[0]||b;
-  if(!s.ot&&d<242&&!b.guard&&a.cd<=0&&b.score>0&&Math.random()<.5){target=b;c.dash=true}
-  else if((s.ot||target.type==='big'&&dxy(a,target)>155)&&Math.random()<.35)c.dash=true;
+  if(!s.ot&&d<242&&!b.guard&&a.cd<=0&&b.score>0&&Math.random()<level.attack){target=b;c.dash=true}
+  else if((s.ot||target.type==='big'&&dxy(a,target)>155)&&Math.random()<level.rush)c.dash=true;
   const dx=target.x-a.x,dy=target.y-a.y,len=Math.max(1,Math.hypot(dx,dy));c.x=.86*dx/len;c.y=.86*dy/len;
 }
 function move(p,b,c,i,dt){
   for(const k of ['burst','guard','cd','sd','stun','immune','ct','mag'])p[k]=Math.max(0,p[k]-dt);if(!p.ct)p.chain=0;
-  p.shoot=false;const len=Math.hypot(c.x,c.y),speed=(withBall(i)? .88:1)*(i===1&&!online?252:302)*(s.rule===2&&!s.ot&&s.field.holder===i ? .78 : s.rule===7&&!s.ot&&s.field.king===i ? .87 : 1)*(p.wind?1.45:1)*(p.slow? .5:1)/Math.max(len,1);
+  p.shoot=false;const len=Math.hypot(c.x,c.y),speed=(withBall(i)? .88:1)*(i===1&&!online?challenge[difficulty].duelSpeed:302)*(s.rule===2&&!s.ot&&s.field.holder===i ? .78 : s.rule===7&&!s.ot&&s.field.king===i ? .87 : 1)*(p.wind?1.45:1)*(p.slow? .5:1)/Math.max(len,1);
   if(!p.stun&&!p.burst){
     if(c.block&&!p.sd){p.slow=0;p.guard=1;p.sd=kit(i)[2];event('shield',p,'',team[i])}
     if(c.dash&&withBall(i)){p.shoot=true}
@@ -52,7 +52,7 @@ function update(dt){
   if(s.mode==='count'){s.count-=dt;if(s.count<=0){const next=s.next;mode(next);if(next==='fight'&&s.t>=45)label(circuits[s.rule].goal,1.4)}return}
   if(s.mode==='break'){s.rest-=dt;if(s.rest<=0){s.round++;startRound()}return}
   if(s.mode!=='fight')return;
-  s.ttl=Math.max(0,s.ttl-dt);if(isRing()){ringTick(dt);return}
+  s.ttl=Math.max(0,s.ttl-dt);if(isRing()){objectiveTick(dt);return}
   if(!s.ot){
     s.t=Math.max(0,s.t-dt);if(s.t<=10&&s.t+dt>10)label('最后 10 秒 · 目标双倍！',1.6);
     if(!s.t){const [a,b]=s.p;if(a.score!==b.score){finish(+(a.score<b.score));return}
@@ -80,6 +80,6 @@ function update(dt){
       if(p.guard||p.burst||p.immune||p.gold)event('shield',o,'抵挡',team[i]);else{let cost=s.rule?0:Math.min(10,p.score);p.score-=cost;knock(p,Math.sign(o.vx),0,550);event('bump',p,cost?'−'+cost:'撞晕','#ffa1a1')}
     }else if(o.type==='carrot'){p.mag=4;event('pick',p,'磁力 4s','#a6ffb8')}
     else if(o.type==='gold'){p.score+=1;p.picks++;finish(i);return}
-    else{p.chain++;extraCombo(p,i);p.ct=2.25;p.picks++;const gain=((o.type==='big'?30:10)+Math.min(10,(p.chain-1)*2))*(s.t<=10?2:1);p.score+=gain;event('pick',o,'+'+gain,o.type==='big'?'#baffe1':'#ffdf78')}
+    else duelRules[0].pick(p,i,o.type);
   }
 }

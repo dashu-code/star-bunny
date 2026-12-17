@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 import { compileContent } from './content.mjs';
+import { catalog, compileRules, compileLocal, readGames } from './modules.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const production = process.argv.includes('--production');
@@ -11,31 +12,38 @@ const out = join(root, 'dist', production ? 'package' : 'play', '兔兔对战');
 const read = file => readFileSync(join(root, 'src', file), 'utf8');
 const pages = {main: '星际兔兔快递.html', ai: '极夜疾驰-AI对战.html', classic: '经典单人.html'};
 const files = new Map();
+const games = readGames();
+const src = join(root,'src');
+const rules = {duel:compileRules('duel',src,games), party:compileRules('party',src,games)};
 
 function parts(name) {
   return read(`entry/${name}.list`).trim().split('\n').map(line => {
-    if (line === '// @content') return compileContent(join(root, 'src'));
+    if (line === '// @local') return compileLocal(src, games);
+    if (line === '// @catalog') return catalog(games);
+    if (line === '// @games duel') return rules.duel;
+    if (line === '// @games party') return rules.party;
+    if (line === '// @content') return compileContent(src);
     if (line === '// @shared' && name !== 'shared') return parts('shared');
-    const ref = /^\/\/ @part ([a-z-]+\/[a-z-]+)$/.exec(line);
+    const ref = /^\/\/ @part ((?:[a-z-]+\/)+[a-z-]+)$/.exec(line);
     if (!ref) throw Error(`Invalid entry/${name}.list: ${line}`);
     return read(`${ref[1]}.js`).trimEnd() + '\n';
   }).join('');
 }
 
 function script(page) {
-  if (page === 'classic') return read('entry/classic.js');
+  if (page === 'classic') return read('games/classic/rules.js');
   if (page === 'ai') return '\n'+parts('ai')+read('ui/guards.js');
   return read('entry/main.js')
-    .replace(/^\/\/ @bundle (party|duel)\n/gm, (_, name) => parts(name))
+    .replace(/^\/\/ @bundle (party|duel|hub|puzzles|local)\n/gm, (_, name) => parts(name))
     .replace('// @part ui/guards\n', () => read('ui/guards.js'));
 }
 
 for (const [id, name] of Object.entries(pages)) {
-  const body = script(id);
+  const body = "'use strict';\n" + parts('common') + script(id);
   if (/<\/script/i.test(body)) throw Error(`Unexpected closing script tag: ${name}`);
   new Script(body, {filename:name});
-  const html = read(`ui/${id}.html`)
-    .replace(/@@([a-z0-9-]+\.css)@@/g, (_, file) => read(`ui/styles/${file}`))
+  const html = read(id === 'main' ? 'ui/main.html' : `games/${id}/page.html`)
+    .replace(/@@([a-z0-9-]+\.css)@@/g, (_, file) => read(id === 'main' || file === 'handbook.css' ? `ui/styles/${file}` : `games/${id}/${file}`))
     .replace('@@script@@', () => body);
   if (html.includes('@@') || !html.includes(`<script>${body}</script>`)) throw Error(`Incomplete ${name}`);
   files.set(name, html);

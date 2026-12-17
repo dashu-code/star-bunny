@@ -1,8 +1,7 @@
 // @part characters/powers
 // @part modes/objectives
 // @part modes/side-games
-// @part modes/arena
-// @part ui/arena
+// @games duel
 // @part storage/career
 // @part characters/equipment
 // @part ui/garage
