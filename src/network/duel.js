@@ -1,6 +1,6 @@
-function send(data){if(socket?.readyState===1&&socket.bufferedAmount<65000)socket.send(data)}
+function send(data){if(socket?.readyState!==1||socket.bufferedAmount>=65000)return false;socket.send(data);return true}
 function input(cmd=''){if(!paired||!me)return;const c=controls[1];send('I'+JSON.stringify(isRing()?[c.x,c.y,cmd,c.held]:[c.x,c.y,cmd]))}
-function snapshot(){if(!online||!authority||!paired)return;send('S'+JSON.stringify(s,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1000)/1000:v));changed=false}
+function snapshot(){if(!online||!authority||!paired)return;sendSnapshot();changed=false}
 function connect(){
   if(!online)return;const w=socket=new WebSocket('ws://'+location.host+location.pathname+'sync');
   w.onopen=()=>{lastPacket=performance.now();retry=0;guestConnect()};
@@ -18,7 +18,9 @@ function connect(){
       let n;try{n=JSON.parse(msg.slice(1))}catch{return}
       const firstSync=!guestAck,refresh=firstSync||s.load.need!==n.load.need||s.load.kind!==n.load.kind||s.load.skins.join()!==n.load.skins.join()||s.load.mods.join()!==n.load.mods.join()||s.mode!==n.mode||s.ready.join()!=n.ready.join();if(n.mode!==s.mode&&n.mode==="count")particles=[];
       if(s.mode!==n.mode&&!(s.mode==="count"&&n.mode==="fight"))clearInput();s=n;guestAck=true;if(firstSync)syncGuestLook();
-      if(refresh)renderMenu();readMic();readStamps();for(const event of s.fx)if(event[0]>seen){seen=event[0];effect(...event.slice(1))}
+      if(refresh)renderMenu();
+      if(s.readyPing){delete s.readyPing;if(!firstSync)readyUI.receive()}
+      readMic();readStamps();for(const event of s.fx)if(event[0]>seen){seen=event[0];effect(...event.slice(1))}
     }else if(authority&&msg[0]==='I'){
       let a;try{a=JSON.parse(msg.slice(1))}catch{return}if(!Array.isArray(a)||!Number.isFinite(a[0])||!Number.isFinite(a[1]))return;
       const c=controls[1];c.x=clamp(a[0],-1,1);c.y=clamp(a[1],-1,1);
