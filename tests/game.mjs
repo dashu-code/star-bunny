@@ -1,4 +1,5 @@
 // Node 24+, Windows PowerShell 5.1. Test servers bind loopback and never use real saves.
+import '../tools/build.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -9,7 +10,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Script, runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../兔兔对战/', import.meta.url));
+const production = process.argv.includes('--production');
+const root = fileURLToPath(new URL(production ? '../dist/package/兔兔对战/' : '../dist/play/兔兔对战/', import.meta.url));
+const roomCode = readFileSync(join(root,'room.cs'),'utf8');
+assert.equal(roomCode.includes('#define STARBUNNY_PREVIEW'), !production);
+assert.equal(existsSync(join(root,'一键更新.cmd')), production);
 const pages = ['星际兔兔快递.html', '极夜疾驰-AI对战.html', '经典单人.html'];
 for (const name of pages) {
   const html = readFileSync(join(root, name), 'utf8');
@@ -40,7 +45,12 @@ const servers = [], sockets = [];
 async function startServer() {
   const url = join(work, 'test-url.txt');
   if (existsSync(url)) unlinkSync(url);
-  const command = `$ErrorActionPreference='Stop';Add-Type -TypeDefinition ([IO.File]::ReadAllText('room.cs'));[BunnyRoom]::Run($true)`;
+  const command = `$ErrorActionPreference='Stop'
+    Add-Type -TypeDefinition ([IO.File]::ReadAllText('room.cs'))
+    $profileName = [BunnyRoom].GetField('saveProfile','NonPublic,Static').GetRawConstantValue()
+    $basePort = [BunnyRoom].GetField('roomPort','NonPublic,Static').GetRawConstantValue()
+    if ($profileName -cne '${production?'StarBunny':'StarBunny-Preview'}' -or $basePort -ne ${production?8731:18731}) { throw 'Wrong save or port profile' }
+    [BunnyRoom]::Run($true)`;
   const child = spawn('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',command],{cwd:work,windowsHide:true,stdio:['ignore','ignore','inherit']});
   servers.push(child);
   for (let i=0; i<300; i++) {

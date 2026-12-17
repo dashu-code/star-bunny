@@ -1,67 +1,4 @@
-﻿<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#090d24">
-<title>星际兔兔快递</title>
-<style>
-  :root { color-scheme: dark; --ink:#f5f4ff; --muted:#a8b0d8; --pink:#ff75c3; --cyan:#79f3ff; }
-  * { box-sizing:border-box; }
-  html,body { margin:0; min-height:100%; background:#080b1c; color:var(--ink); font-family:ui-rounded,"SF Pro Rounded","Microsoft YaHei",system-ui,sans-serif; }
-  body { min-height:100dvh; display:flex; justify-content:center; align-items:center; padding:14px; overflow:hidden; background:radial-gradient(ellipse at 50% 10%,#202357 0%,#10142f 38%,#080b1c 78%); }
-  .app { width:min(100%,500px); display:flex; flex-direction:column; align-items:center; gap:10px; }
-  .topline { width:100%; display:flex; align-items:center; justify-content:space-between; padding:0 5px; }
-  .brand { font-weight:900; letter-spacing:.03em; font-size:clamp(17px,4.5vw,21px); text-shadow:0 0 18px #9d8cff88; }
-  .brand span { color:var(--cyan); }
-  .header-actions { display:flex; align-items:center; gap:6px; }
-  .best { font-size:12px; color:var(--muted); background:#ffffff0c; border:1px solid #ffffff18; padding:6px 10px; border-radius:999px; }
-  .icon-btn { width:34px; height:32px; border-radius:11px; border:1px solid #ffffff20; background:#ffffff0c; color:#e8eaff; font-weight:800; }
-  .icon-btn:hover { background:#ffffff18; }
-  .icon-btn:disabled { opacity:.4; cursor:default; }
-  .stage { width:min(100%,500px,46dvh); aspect-ratio:2/3; position:relative; overflow:hidden; border-radius:24px; border:1px solid #a9b1ff35; background:#111633; box-shadow:0 22px 75px #0008,0 0 35px #736bff20; touch-action:none; }
-  canvas { display:block; width:100%; height:100%; }
-  .shade { position:absolute; inset:0; display:grid; place-items:center; padding:22px; background:linear-gradient(#090d2477,#090d24a8); backdrop-filter:blur(5px); transition:opacity .2s; }
-  .shade.hidden { opacity:0; pointer-events:none; }
-  .card { width:min(100%,340px); text-align:center; padding:24px 22px 20px; border:1px solid #d4d6ff35; border-radius:24px; background:linear-gradient(150deg,#292d5feF,#151a3df2); box-shadow:0 18px 55px #03051999,inset 0 1px #ffffff20; }
-  .mascot { font-size:54px; line-height:1.15; filter:drop-shadow(0 7px 14px #ff8ce966); animation:bob 2s ease-in-out infinite; }
-  @keyframes bob { 50% { transform:translateY(-7px) rotate(3deg); } }
-  h1 { font-size:clamp(24px,7vw,32px); margin:9px 0 7px; letter-spacing:.02em; }
-  .desc { color:#c1c7ea; font-size:14px; line-height:1.7; margin:0 auto 17px; max-width:270px; }
-  .pillrow { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
-  .pill { padding:6px 9px; border-radius:999px; background:#ffffff0d; border:1px solid #ffffff1b; font-size:12px; color:#e2e5ff; }
-  button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .start { width:100%; border:0; padding:13px 18px; border-radius:15px; color:#17152f; font-weight:900; font-size:16px; background:linear-gradient(100deg,#8cf4ff,#b5a1ff 52%,#ff9ed7); box-shadow:0 8px 26px #a38fff55; transition:transform .12s,filter .12s; }
-  .start:hover { filter:brightness(1.08); transform:translateY(-1px); }
-  .start:active { transform:translateY(1px) scale(.99); }
-  .tiny { color:#a9b0d8; font-size:11px; margin:12px 0 0; }
-  .controls { display:flex; align-items:center; justify-content:space-between; width:100%; color:#b8c0e8; font-size:12px; padding:0 5px; }
-  .control-hint { opacity:.9; }
-  .touch-controls { display:flex; gap:9px; }
-  .move { display:grid; place-items:center; width:46px; height:38px; border-radius:13px; border:1px solid #ffffff26; background:#ffffff0c; font-size:19px; user-select:none; touch-action:none; }
-  .move:active,.move.active { background:#9a91ff36; border-color:#b8adff80; }
-  @media (max-height:700px) { body { padding:8px; } .app { gap:7px; } .stage { width:min(100%,500px,46dvh); } .controls { font-size:11px; } }
-</style>
-</head>
-<body>
-<main class="app">
-  <header class="topline"><div class="brand">🌙 星际<span>兔兔</span>快递</div><div class="header-actions"><div class="best">🏆 最佳 <b id="best">0</b></div><button class="icon-btn" id="sound" aria-label="切换音效" title="切换音效">🔊</button><button class="icon-btn" id="pause" aria-label="暂停" title="暂停">Ⅱ</button></div></header>
-  <section class="stage" aria-label="星际兔兔快递游戏">
-    <canvas id="game" aria-label="游戏画面"></canvas>
-    <div class="shade" id="shade">
-      <div class="card">
-        <div class="mascot" id="mascot">🐰</div>
-        <h1 id="title">星际兔兔快递</h1>
-        <p class="desc" id="desc">每 28 秒完成一段星星订单，订单达成有额外奖励！撞上陨石会失去爱心，连击、擦弹和道具能帮你冲更高分。</p>
-        <div class="pillrow"><span class="pill">⭐ 28 秒星星订单 · 完成有奖</span><span class="pill">✨ 连击加分 · 惊险擦弹 +5</span><span class="pill">⚡ 冲刺 · 🧲磁力 · 🕰️减速 · 🥕护盾</span></div>
-        <button class="start" id="start">开始送货！</button>
-        <p class="tiny">电脑：← → 移动，Shift / 空格冲刺，长按 P 或暂停按钮 0.5 秒暂停<br>手机：滑动或按左右键，点 ⚡ 冲刺</p>
-      </div>
-    </div>
-  </section>
-  <footer class="controls"><span class="control-hint">左右移动 · 接星星 · 擦弹冲刺</span><div class="touch-controls"><button class="move" id="left" aria-label="向左">←</button><button class="move" id="right" aria-label="向右">→</button><button class="move dash" id="dash" aria-label="冲刺" title="冲刺">⚡</button></div></footer>
-</main>
-<script>(() => {
+(() => {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const stage = canvas.parentElement;
@@ -504,6 +441,4 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     render(state === 'playing' ? dt : 0); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-})();</script>
-</body>
-</html>
+})();

@@ -2,13 +2,21 @@
 
 玩家使用固定仓库 `dashu-code/star-bunny` 的最新正式 Release，标签必须为 `vX.Y.Z`，资产必须叫 `StarBunny-Windows.zip`。不要复用旧标签替换游戏内容。预发布版不是稳定更新源。只推 main 不会触发玩家升级。
 
+## 试玩和正式构建是两条路径
+
+- PR 与日常开发只运行 `tools/Preview.ps1`。它生成 8 个游戏文件、独立的存档目录与端口，归档为 `dist/StarBunny-Preview-X.Y.Z.zip`。不要将试玩包改名后发布。
+- 正式构建由 `node tools/build.mjs --production` 组装到 `dist/package/兔兔对战`，含更新器。打包、更新测试、线上复核都会先重新组装这 10 个文件，不依赖源文件夹中的 HTML。只有最终签名步骤需要发布机身份。
+- PR 确认前不要签出同版本的候选包。需要核验旧版本时请使用与目标 Release 一致的源码，不能在未发布的新分支中运行线上版本比对来证明旧版有问题。
+
 ## 维护者操作
 
 1. 更新根目录 `VERSION` 与 `兔兔对战/玩法与联机说明.txt` 首行，二者版本号应相同。先核对变更，提交并推送源码。确认待发布提交在 Windows CI 通过。
 2. 在持有发布身份的原 Windows 用户环境中，从干净检出目录执行下面的命令。不要用其他来源的构建脚本访问发布身份。测试使用独立临时密钥，不要把正式密钥传给 CI。
 
 ```powershell
+node tests/content.mjs
 node tests/game.mjs
+node tests/game.mjs --production
 powershell.exe -NoProfile -File tests/Update.Tests.ps1
 powershell.exe -NoProfile -File tools/Build.ps1
 ```

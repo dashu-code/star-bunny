@@ -120,8 +120,15 @@ public static class BunnyRoom {
       Serve(test);
     }
   }
+#if STARBUNNY_PREVIEW
+  const string saveProfile="StarBunny-Preview";
+  const int roomPort=18731;
+#else
+  const string saveProfile="StarBunny";
+  const int roomPort=8731;
+#endif
   static void Serve(bool test){
-    saveDir=test?Path.GetFullPath("test-saves"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"StarBunny","scores");
+    saveDir=test?Path.GetFullPath("test-saves"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),saveProfile,"scores");
     aiPage=File.ReadAllText("极夜疾驰-AI对战.html");
     page=File.ReadAllText("星际兔兔快递.html");solo=File.ReadAllText("经典单人.html");code="/"+Token()+"/";
     if(!test&&!soloOnly)foreach(NetworkInterface n in NetworkInterface.GetAllNetworkInterfaces()){
@@ -132,7 +139,7 @@ public static class BunnyRoom {
       }
     }
     var bind=(test||soloOnly)?IPAddress.Loopback:IPAddress.Any;
-    TcpListener server=new TcpListener(bind,test?0:(soloOnly?8732:8731));
+    TcpListener server=new TcpListener(bind,test?0:(soloOnly?roomPort+1:roomPort));
     try{server.Start();}catch(SocketException){server=new TcpListener(bind,0);server.Start();}
     port=((IPEndPoint)server.LocalEndpoint).Port;home="http://127.0.0.1:"+port+code+"host/"+startPage;
     if(!soloOnly){

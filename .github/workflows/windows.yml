@@ -17,8 +17,23 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
-      - name: Game, room relay and saves
-        run: node tests/game.mjs
+      - name: Level data, puzzle logic and plug-in example
+        run: node tests/content.mjs
+      - name: Game, room relay and saves (both profiles)
+        run: |
+          node tests/game.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/game.mjs --production
       - name: Upgrade, interruption and recovery (disposable test key)
         shell: powershell
         run: .\tests\Update.Tests.ps1
+      - name: Build playtest ZIP without publisher keys
+        shell: powershell
+        run: .\tools\Preview.ps1
+      - name: Upload playtest ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: false
+          path: dist/StarBunny-Preview-*.zip
+          if-no-files-found: error
+          retention-days: 7

@@ -2,7 +2,9 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
 $root = Split-Path -Parent $PSScriptRoot
-$src = Join-Path $root '兔兔对战'
+& node (Join-Path $root 'tools\build.mjs') --production
+if ($LASTEXITCODE -ne 0) { throw '游戏构建失败。' }
+$src = Join-Path $root 'dist\package\兔兔对战'
 . (Join-Path $src 'update.ps1')
 . (Join-Path $PSScriptRoot 'Package.ps1')
 $version = [IO.File]::ReadAllText((Join-Path $root 'VERSION')).Trim()

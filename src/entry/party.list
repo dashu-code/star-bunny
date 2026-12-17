@@ -1,0 +1,22 @@
+// @part entry/party
+// @part ui/canvas
+// @part characters/party
+// @part ui/party-reactions
+// @part core/squad
+// @part modes/casual
+// @part ui/squad
+// @part network/seats
+// @part storage/party
+// @part network/party
+// @content
+// @part levels/routes
+// @part storage/voyage
+// @part modes/dock
+// @part modes/expedition
+// @part minigames/radio
+// @part ui/expedition
+// @part ui/dock
+// @part ui/radio
+// @part ui/lobby
+// @part ui/party-input
+// @part entry/party-loop
