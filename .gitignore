@@ -1,0 +1,13 @@
+/dist/
+*.zip
+*.dpapi
+*.pfx
+*.pem
+*.key
+*.xml
+**/备份-v*/
+**/.starbunny-*
+**/test-saves/
+**/test-url.txt
+/兔兔对战/release.json
+/兔兔对战/release.sig
