@@ -15,6 +15,18 @@ function riftGun(x,y,k,angle,scale=1){
     rr(31,j*8-8,13,16,3,'#2a2739',c,2);line(41,j*8-4,41,j*8+4,'#fff8cb',2);
    }
    rr(-20,-14,21,28,5,'#302235',c,2);
+  }else if(k===3){
+   disk(18,0,26,'#092837',c,3);
+   path('M-6 -20Q38 -43 56 2Q31 -25 -6 -5ZM-6 20Q38 43 56 -2Q31 25 -6 5Z',c);
+   disk(18,0,9,null,'#dcfffa',2);
+  }else if(k===4){
+   rr(-14,-16,64,32,10,grad(0,-16,0,16,c,'#7d2755','#240f30'),c,2);
+   oval(41,0,13,22,'#210f2b',c,3);oval(44,0,6,14,'#ffdeef');
+   for(const x of [-2,9,20])rr(x,-11,5,22,2,'#ffbbd9');
+  }else if(k===5){
+   for(const [x,y] of [[5,0],[24,-11],[24,11],[43,0]])local(x,y,0,1,()=>{
+    path('M-7 0L-3 -9H5L11 0L5 9H-3Z','#442842',c,2);disk(2,0,4,'#fff0bf');
+   });
   }else{
    path('M-13 -13H22L37 -7H66L52 -2H9L2 9H-16Z','#453566',c,2);
    path('M-8 12L18 1H66L42 9H27L16 15Z',c);
@@ -76,16 +88,34 @@ function riftBackdrop(){
   text(i<s.stage?'✓':i===riftLast?'✦':i+1,x,y,15,i===s.stage?'#101b32':c);
  }
 }
+function riftWorkshop(run){
+ const list=$('modList'),box=$('modBook');
+ list.innerHTML=`<p>本轮改装 · 4 邮票 · 仅可选一项，深潜后清空。　余额 ${run.stamps} ◇</p>`;
+ for(const [id,[name,desc]] of Object.entries(riftForges)){
+  const button=dockButton(list,'',()=>{riftBuy(id);box.close()},host&&netReady&&!run.forge&&run.stamps>=4,'forgeItem');
+  button.innerHTML=`<b>${run.forge===id?'✓ 已装配 · ':''}${name}</b>　${desc}`;
+ }
+ list.insertAdjacentHTML('beforeend','<h3>芯片共鸣 · 同系两枚激活</h3>');
+ for(const [id,[name,keys,desc]] of Object.entries(riftSets)){
+  const count=riftCount(run,id);
+  const names=keys.map(k=>run.chips.includes(k)?`<b>✓ ${riftChips[k][0]}</b>`:riftChips[k][0]);
+  list.insertAdjacentHTML('beforeend',`<p><b>${count>=2?'✦ ':''}${name}　${count}/3</b>　${names.join(' / ')}<br>${desc}</p>`);
+ }
+ if(run.chips.length){
+  list.insertAdjacentHTML('beforeend','<h3>已装配</h3>'+run.chips.map(k=>`<p><b>${riftChips[k][0]}</b>　${riftChips[k][1]}</p>`).join(''));
+ }
+ box.showModal();box.scrollTop=0;
+}
 function renderRiftDock(){
  const d=$('dock'),run=s.fight.run,arm=s.deck==='armory',end=s.deck==='receipt',last=s.stage===riftLast;
  const valid=host&&netReady,turn=s.turn,chosen=s.votes[0];
- const title=end?s.failed?'信号中断':'最后一封，送达！':arm?'选择你的主炮':last?'终点 · '+riftBoss:'选择下一张运单';
+ const title=end?s.failed?'信号中断':'最后一封，送达！':arm?'选择你的主炮':last?'终点 · '+riftBossName(run):'选择下一张运单';
  let sub='每张运单绑定一枚全队芯片，出发即生效。危险航线多赚邮票。';
  if(end){
   sub='星门再次开启，失联船队终于收到了来自家乡的回信。';
   if(s.failed)sub=s.failed==='派送超时'?'派送超时。顺路投递能争取额外 6 秒。':'小队全员倒下。试试保留邮票，在决战前修复装甲。';
  }else if(arm){
-  sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'靠近自动射击，每人可选不同武器。六站连战，生命跨站保留。';
+  sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'每人独立选枪，靠近自动射击。冲刺穿弹或电容蓄能，下次冲刺放绝招。';
  }else if(last){
   sub=run.lap&&s.p.length>1?'第二次锁盾时，请带上邮包，与一名队友同站绿环。':'装上最后一枚芯片，锁盾时将金色邮包送达绿环。';
  }
@@ -107,29 +137,45 @@ function renderRiftDock(){
  }else{
   for(const [j,opt] of s.options.entries()){
    const gun=arm&&riftArms[j],color=arm?gun.color:[mint,amber,pink][j];
-   const risk=['常规','火线','重围'][j],tag=arm?gun.tag:last?'终战  /  '+riftBoss:`${risk}  /  ${assignments[opt.kind][0]}　+${j+1} 邮票`;
+   const risk=['常规','火线','重围'][j],tag=arm?gun.tag:last?'终战  /  '+riftBossName(run):`${risk}  /  ${riftTaskName(opt.kind)}　+${j+1} 邮票`;
    const [name,info]=arm?[gun.name,gun.info]:riftChips[opt.chip];
    const votes=s.p.filter(p=>!isBot(p)&&s.votes[p.i]===j).map(p=>`<i style="color:${inks[p.i]}">${p.i+1}P</i>`).join(' ');
-   const detail=arm?`射程 ${gun.range}  ·  ${(1/gun.delay).toFixed(1)} 发/秒`:last?'全队生效':run.lap?['深潜 · 激光','深潜 · 火线','深潜 · 装甲强化'][j]:['无额外威胁','激光封路','激光 + 重装增援'][j];
+   const family=!arm&&riftFamily(opt.chip),count=arm?0:riftCount(run,family);
+   const trait=arm?'':riftSets[family][0]+(count===1?' · 共鸣激活':count?' · 已共鸣':' · 1/2');
+   const detail=arm?`射程 ${gun.range}  ·  ${(1/gun.delay).toFixed(1)} 发/秒`:trait;
    const el=dockButton(panel,'',()=>intent('vote'+turn,j),canVote(),'vcard');
    el.setAttribute('aria-pressed',String(s.votes[me]===j));el.style.setProperty('--pc',color);
-   el.innerHTML=`<span>${tag}</span><b>${name}</b><p>${info}</p><div>${detail}　${votes}</div>`;
+   el.innerHTML=`<span>${tag}</span><b>${name}</b>${arm?'':'<p>'+info+'</p>'}<div>${detail}　${votes}</div>`;
+   el.title=arm?info:riftSets[family][2];
+   if(!arm&&count===1)el.classList.add('linked');
    if(arm){const art=document.createElement('canvas');art.width=300;art.height=174;el.append(art);paint(art,()=>riftGun(124,95,j,-.38,2.18))}
    else el.insertAdjacentHTML('beforeend',`<strong>${['◈','✧','✹'][j]}</strong>`);
   }
   help.textContent=!canVote()?'观战中':!host?arm?'点击选择自己的武器，等待房主出发':'点击卡片投票，房主确认后出发':arm?'未选枪的队友跟随房主 · AI 自动配枪':chosen===undefined?'选择芯片和航线，队友可以投票':riftTasks[s.options[chosen].kind];
-  if(arm)line.innerHTML='<b>超频</b>　冲刺穿红弹或蓝电容，或开盾瞬间接弹：火力增强 3 秒，下次冲刺释放绝招。';
+  if(arm){
+   const gun=riftArms[s.votes[me]];
+   line.innerHTML=gun?'<b>'+gun.special+'</b>　'+gun.info:'<b>超频</b>　选择主炮查看招式。开盾瞬间接弹也可蓄能，生命跨站保留。';
+  }
   else{
    line.innerHTML='<span>'+s.p.map(p=>`${p.i+1}P　<b style="color:${p.hp<=3?pink:mint}">${p.hp}/${maxHull()}</b>`).join('　 · 　')+'</span>';
    dockButton(line,'全队修复 +3　/ 3◇',()=>riftBuy('repair'),valid&&run.stamps>=3&&s.p.some(p=>p.hp<maxHull()));
    dockButton(line,run.reroll?'本站已刷新':'刷新芯片　/ 2◇',()=>riftBuy('roll'),valid&&!run.reroll&&run.stamps>=2);
   }
+  if(!arm){
+   const choice=s.options[s.votes[me]??chosen];
+   if(choice){
+    const family=riftFamily(choice.chip);
+    if(riftCount(run,family)===1)help.textContent='✦ '+riftSets[family][2];
+    else if(choice.kind===riftGates||choice.kind===riftCipher)help.textContent=riftTasks[choice.kind];
+    else if(s.options.indexOf(choice)===2&&!last)help.textContent='重围：激光 + 重装增援，击破悬赏舰另得 2 邮票';
+    else if(s.options.indexOf(choice)===1&&!last)help.textContent='火线：留意激光预警 · '+riftTasks[choice.kind];
+    else if(last&&run.mirage)help.textContent='只打实心舰，虚影也会发射弹幕。';
+   }
+   dockButton(foot,run.forge?riftForges[run.forge][0]:'共鸣 / 改装 4◇',()=>riftWorkshop(run),true,'vradio');
+  }
   if(host)dockButton(foot,arm?'装备出发  →':last?'进入决战  →':'确认运单  →',commitVoyage,valid&&chosen!==undefined,'cta');
  }
  if(end)line.textContent='装配　/　'+riftArms[(pilot(me)||s.p[0]).arm].name+'　'+run.chips.map(k=>riftChips[k][0]).join(' · ');
- else if(!arm&&run.chips.length)dockButton(foot,'芯片 ×'+run.chips.length,()=>{
-  $('modList').innerHTML=run.chips.map(k=>`<p><b>${riftChips[k][0]}</b>　${riftChips[k][1]}</p>`).join('');$('modBook').showModal();
- });
 }
 
 // 击破碎光从既有事件派生，不发送粒子坐标。
@@ -140,7 +186,72 @@ function riftSparks(o){
   line(o.x+x*d,o.y+y*d,o.x+x*(d+9),o.y+y*(d+9),o.color,2.4-age*5);
  }
 }
+function riftNavigator(b,f,t){
+ const draw=(o,ghost)=>{
+  const c=ghost?'#8ebaff':f.lock?amber:'#75ffe9';
+  local(o.x,o.y,0,1,()=>{
+   if(ghost)g.globalAlpha=.47;
+   glow(0,0,131,c+'62');
+   local(0,0,t*.48,1,()=>{
+    for(const a of [0,pi/2,pi,pi*1.5])local(0,0,a,1,()=>{
+     path('M-36 -47L-14 -81L0 -58L37 -50L9 -43L0 -34Z','#112443',c,2);
+     disk(-13,-61,4,c);
+    });
+   });
+   path('M0 -45L54 0L0 45L-54 0Z',grad(0,-45,0,45,c,'#2a426a','#11132e'),c,2.5);
+   path('M-45 0Q-4 -34 45 0Q4 34 -45 0Z','#070e26',c,2);
+   disk(0,0,15,'#19324e',c,3);glint(0,0,14,'#fff');
+   if(ghost)text('虚影',0,48,17,'#fff');
+   else if(f.lock){disk(0,0,87,'#ffb14822',amber,3);label('锁盾',0,40,amber)}
+   else if(b.hit)disk(0,0,49,'#fff6');
+  });
+ };
+ if(f.ghost)draw(f.ghost,true);draw(b,false);
+}
+function drawRiftFields(f,t){
+ for(const a of f.fields){
+  if(a.kind==='trail'){
+   const u=a.x+a.dx*172,v=a.y+a.dy*172;
+   line(a.x,a.y,u,v,'#80dbff2b',50);line(a.x,a.y,u,v,cyan,3*a.t);
+  }else if(a.kind==='orbit'||a.kind==='well'){
+   const well=a.kind==='well',c=well?pink:mint,r=well?212:155;
+   disk(a.x,a.y,r,c+'0c',c+'88',2);
+   const blades=well?5:4;
+   for(let i=0;i<blades;i++)local(a.x,a.y,t*(well?-2:4)+i*TAU/blades,1,()=>{
+    if(well){g.scale(r/100,r/100);path('M0 -92Q105 -56 6 0Q79 -55 0 -92',c+'68')}
+    else path('M-66 -118Q14 -176 81 -103Q17 -138 -66 -118',c);
+   });
+  }else{
+   local(a.x,a.y,t*.7,1,()=>{
+    disk(0,0,24,'#2c253e',amber,2);
+    for(let i=0;i<3;i++)local(0,0,i*TAU/3,1,()=>rr(8,-4,23,8,2,amber));
+    glint(0,0,14,'white');
+   });
+   if(a.t<20)text(Math.ceil(a.t),a.x,a.y+39,14,amber);
+  }
+ }
+}
+function drawRiftContract(f,t){
+ if(f.gates){
+  const a=f.gates[f.part],next=f.gates[f.part+1];
+  if(next){
+   g.save();g.setLineDash([12,12]);g.lineDashOffset=-36*t;
+   line(a.x,a.y,next.x,next.y,cyan+'84',2);g.restore();
+   disk(next.x,next.y,43,'#09173781',cyan+'77',2);
+   text('下一环',next.x,next.y,15,cyan);
+  }
+  ring(a,66,cyan,t);ring(a,55,mint,-t);label('冲刺穿环',a.x,a.y,cyan);
+ }
+ if(f.quiz)for(const a of f.quiz.nodes){
+  const c=f.quiz.wait>0?'#a3b5d0':a.time?mint:violet;
+  ring(a,70,c,t);disk(a.x,a.y,40,'#0e1837dd',c,2);
+  text(String(a.value),a.x,a.y,30,c);
+  if(a.time)meter(a.x-48,a.y+46,96,7,a.time/1.2,mint);
+ }
+}
 function drawRiftFloor(f,t){
+ drawRiftFields(f,t);
+ drawRiftContract(f,t);
  for(const e of f.foes){
   if(e.twin)for(const x of [-23,23])disk(e.x+x,e.y,4,'#ffb170');
   if(!e.dart)continue;
@@ -179,10 +290,12 @@ function drawRiftFloor(f,t){
   local(o.x+dx*75,o.y+dy*75,Math.atan2(dy,dx),1,()=>path('M-6 -8L3 0L-6 8',null,mint,4));
  }
  ring(m.to,69,mint,t);text(riftDual(f)?'双人签收':'投递',m.to.x,m.to.y,18,mint);
- if(!courier){ring(o,46,amber,t);riftLetter(o.x,o.y+Math.sin(t*3)*5,t);text(f.lock?'破盾急件':'+2 邮票',o.x,o.y+58,15,amber)}
+ if(!courier){ring(o,46,amber,t);riftLetter(o.x,o.y+Math.sin(t*3)*5,t);text(f.lock?'破盾急件':riftHas('express')?'+3 邮票':'+2 邮票',o.x,o.y+58,15,amber)}
 }
 function drawRiftArm(p,f,t){
  const a=p.rounds?p.aim:(p.face>0?0:pi),x=Math.cos(a),y=Math.sin(a);
+ if(p.shell)disk(p.x,p.y,46,'#91fffb0c',cyan+'bb',1.8);
+ if(p.arm===5)for(let j=0;j<p.tags;j++)glint(p.x-12+j*12,p.y-41,6,amber);
  if(p.over){
   g.save();g.setLineDash([15,7]);g.lineDashOffset=-t*36;disk(p.x,p.y,40,null,mint,2.2);g.restore();
  }
@@ -193,10 +306,10 @@ function drawRiftArm(p,f,t){
 }
 function riftHud(f,p,mine){
  const m=f.mail;
- const primary=riftDual(f)?'带信与队友同站绿环':f.lock?'锁盾 · 送信解除':s.boss?'击破稽查官 · 闪避红弹':riftTasks[f.kind];
+ const primary=riftDual(f)?'带信与队友同站绿环':f.lock?'锁盾 · 送信解除':s.boss?(f.run.mirage?'瞄准实心舰 · 躲避虚影':'击破稽查官 · 闪避红弹'):riftTasks[f.kind];
  const bonus=!m?'':m.carrier<0?'拿金色信封':m.carrier===me?'沿虚线送到绿环':(m.carrier+1)+'P 投递中';
  const text1=!mine?'观战中':p.down?'倒地 · 等待队友靠近救援':primary+(bonus?'　/　'+bonus:'');
- text(text1,22,609,text1.length>25?17:19,f.lock?amber:'#fff','left');
+ text(text1,22,609,Math.min(19,(f.run.lap?462:526)/text1.length),f.lock?amber:'#fff','left');
  if(f.run.lap)text(Math.ceil(s.time)+'s',549,609,20,s.time<12?pink:amber,'right');
  if(!mine)return;
  const c=p.over?mint:riftArms[p.arm].color;
@@ -209,6 +322,6 @@ function riftAudio(){
  const key=s.turn+':'+p.rounds;
  if(key===riftSoundAt)return;riftSoundAt=key;
  if(performance.now()-riftSoundTime<100)return;riftSoundTime=performance.now();
- const [hz,duration,end]=[[620,.09,191],[172,.15,48],[870,.24,83]][p.arm];
+ const [hz,duration,end]=[[620,.09,191],[172,.15,48],[870,.24,83],[442,.16,1160],[112,.26,38],[714,.09,525]][p.arm];
  tone(hz,duration,.023,end);if(p.over)tone(hz*1.42,.13,.014,hz*.65);
 }

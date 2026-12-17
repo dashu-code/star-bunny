@@ -109,7 +109,7 @@ function roundOverlay(){
  let title=count?(!s.mode?`第 ${s.stage+1} 关 · `+mission[s.stage]:s.mode===1?'轨道拉锯 · 2 对 2':`第 ${s.stage+1} 轮 · ${s.hot+1}P 持核`):!s.mode?mission[s.stage]+' · 完成':`${s.hot+1}P 过载 · 其余人 +3 分`;
  let sub=!s.mode?['碰到晶体自动拾取，送回中央绿圈','至少一人在绿圈内，护送方舟穿越封锁','进入大圈自动开火，靠近队友伤害提高'][s.stage]:s.mode===1?'站进车圈 · 蓝队向右，红队向左':'带核碰人转移 · 躲过爆炸 +3，捡晶体 +1';
  if(rest)sub=!s.mode?'下一关 · '+mission[s.stage+1]+'　/　全队回满生命':'下一轮即将开始 · 按 1–6 发送表情';
- if(rift()){title=`第 ${s.stage+1} 站 · ${s.boss?riftBoss:assignments[s.fight.kind][0]}`;sub=riftTasks[s.fight.kind]}else if(voyage()){const f=s.fight;title=`第 ${s.stage+1} 站 · ${f.kind===6?world()[1]:assignments[f.kind][0]}`;sub=assignments[f.kind][2]+(hold()?" · 守住中央反应堆":" · 靠近自动射击")}if(mellow()){title=modeNames[s.mode]+' · 45 秒';sub=gentle[s.mode-3].hint}if(s.paused){title='比赛暂停';sub=host?'按 P 继续，或点击上方返回大厅':'等房主继续比赛'}
+ if(rift()){title=`第 ${s.stage+1} 站 · ${s.boss?riftBossName(s.fight.run):riftTaskName(s.fight.kind)}`;sub=riftTasks[s.fight.kind]}else if(voyage()){const f=s.fight;title=`第 ${s.stage+1} 站 · ${f.kind===6?world()[1]:assignments[f.kind][0]}`;sub=assignments[f.kind][2]+(hold()?" · 守住中央反应堆":" · 靠近自动射击")}if(mellow()){title=modeNames[s.mode]+' · 45 秒';sub=gentle[s.mode-3].hint}if(s.paused){title='比赛暂停';sub=host?'按 P 继续，或点击上方返回大厅':'等房主继续比赛'}
  rr(0,82,1200,504,0,'#060b1e66');rr(308,233,584,204,22,'#0a142afa',mint+'75',2);
  text(title,600,277,29,mint);text(s.paused?'II':Math.ceil(s.wait),600,338,54,amber);text(sub,600,401,21,'#eef6ff');
 }

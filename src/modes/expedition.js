@@ -53,6 +53,9 @@ function voyagePower(p,k){
 }
 function wound(p){
  if(!p||p.down||p.inv||safe(p)||p.burst)return;
+ if(s.fight.run&&p.shell){
+  p.shell=false;p.inv=1.34;(s.fight.clear??=[]).push({x:p.x,y:p.y});effect(p,'缓冲舱壁',mint,144);return;
+ }
  p.inv=1.34;p.hp--;effect(p,'−1',pink,46);
  if(!p.hp&&s.spares){s.spares--;p.hp=maxHull();p.inv=3;effect(p,'备用舱启动',mint,104)}
  else if(!p.hp){p.down=9;p.revive=0;effect(p,'待救援',amber,72)}
@@ -137,7 +140,7 @@ function advanceFoes(dt,alive){
   if(d<(k===4?40:32))wound(p);
   if((e.t-=rate)<=0){e.t=k===5?2.1:3.35;const a=Math.atan2(p.y-e.y,p.x-e.x);
    if(k===1){if(e.twin)barrage(e,a,3,.21,231);else barrage(e,a,1,0,217)}
-   if(k===2)warn(p);if(k===4)barrage(e,s.elapsed,7,TAU/7,137);if(k===5)barrage(e,a,5,.33,168);
+   if(k===2)warn(p);if(k===4)barrage(e,s.elapsed,7,TAU/7,137);if(e.bounty)riftHunter(e,p,a);else if(k===5)barrage(e,a,5,.33,168);
   }
  }
  s.ground=s.ground.filter(b=>{if((b.t-=dt)>0)return true;for(const a of alive)if(dxy(b,a)<b.r)wound(a);effect(b,'',pink,b.r);return false});
@@ -150,6 +153,7 @@ function salvage(){
  for(const e of f.foes)if(e.hp<=0&&!e.gone){
   e.gone=true;f.kills++;effect(e,'',amber,54);
   if(e.k===4&&!e.shield)f.part++;
+  if(f.run)riftOnKill(f,e);
   if(f.run&&riftHas('nova')){quake(e,134,e.frost?32:16);effect(e,'',cyan,134)}
   if(s.v.mods[3]){quake(e,119,5*s.v.mods[3]);effect(e,"",cyan,119)}
   const heal=(f.run?f.kills%14===0:f.kills%6===0||e.k===5||e.k===4)&&s.drops.filter(o=>o.heal).length<5;
@@ -158,7 +162,7 @@ function salvage(){
  f.foes=f.foes.filter(e=>!e.gone);
  s.drops=s.drops.filter(a=>{
   const p=nearest(a,s.p.filter(b=>!b.down&&(a.heal?b.hp<maxHull():b.load<3)));
-  if(!p||dxy(p,a)>48)return true;
+  if(!p||dxy(p,a)>(f.run&&riftHas('cargo')?114:48))return true;
   if(a.heal){p.hp=Math.min(maxHull(),p.hp+2);effect(p,'补给 +2',mint,50)}else{p.load++;effect(p,'晶体 '+p.load+'/3',amber,42)}return false;
  });
 }
@@ -181,6 +185,8 @@ function voyageBot(p){
  const f=s.fight,k=f.kind,foes=aliveEnemies(),near=nearest(p,foes),help=nearest(p,s.p.filter(a=>a.down)),heart=p.hp<maxHull()-2&&nearest(p,s.drops.filter(a=>a.heal));
  const nest=nearest(p,foes.filter(a=>a.k===4)),attacker=hold()&&nearest(hub,foes.filter(e=>e.k===3));
  let q=help||heart||nest||(k===1?f.point:k===2?s.ark:k===3?(p.load>=2?hub:nearest(p,s.drops.filter(a=>!a.heal))||(p.load?hub:null)):null);
+ if(!q&&f.gates)q=f.gates[f.part];
+ if(!q&&f.quiz&&riftAutoSolve())q=f.quiz.nodes.find(n=>n.value===riftAnswer);
  if(!help&&f.mail&&(f.lock||p.i===1||s.p.length===1)){
   if(f.mail.carrier===p.i||f.mail.carrier>=0&&riftDual(f))q=f.mail.to;
   else if(f.mail.carrier<0)q=f.mail.from;
@@ -196,7 +202,8 @@ function voyageBot(p){
   const a=red||near,[x,y]=towards(a,p);evade=true;q={x:p.x+x*125,y:p.y+y*125};if(q.x<60||q.x>1140)q.x=600;if(q.y<118||q.y>550)q.y=334;
  }
  const d=dxy(p,q),[x,y]=d<30?[0,0]:towards(p,q);
- input[p.i]={x,y,dash:evade||d>405,guard:!!(red||close),q:!!(red||close||p.hp<5||p.skin===0&&d>148)};
+ const dashGate=f.gates&&q===f.gates[f.part]&&d<210;
+ input[p.i]={x,y,dash:evade||dashGate||d>405,guard:!!(red||close),q:!!(red||close||p.hp<5||p.skin===0&&d>148)};
 }
 function voyageTick(dt){
  const f=s.fight;f.rays=f.rays.filter(a=>(a.t-=dt)>0);
@@ -216,7 +223,10 @@ function voyageTick(dt){
   warn(alive[Math.floor(rand(0,alive.length))]);
   if(f.risk||(f.run?f.run.lap>0:f.ch>=3))warn({x:rand(125,1075),y:rand(135,510)},95);
  }
- advanceFoes(dt,alive);salvage();
+ advanceFoes(dt,alive);
+ // 受伤可能发生在弹幕遍历中，清弹推迟至遍历结束。
+ if(f.clear){s.bolts=s.bolts.filter(b=>f.clear.every(o=>dxy(o,b)>144));f.clear=null}
+ salvage();
  if(hold()&&f.base<=0)return portResult('中枢失守');if(s.p.every(p=>p.down))return portResult('全队倒下');
  if(updateTask(dt))portResult();
  else if(f.run&&s.time<=0)portResult('派送超时');

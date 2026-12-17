@@ -43,6 +43,14 @@ dialog{width:min(94vw,620px);max-height:86dvh;color:white;background:#111e34;lin
 .riftCards .vcard i{padding:.15cqw .32cqw}
 #dock .riftCards+.vline{top:40.55cqw;height:5.8cqw}
 #dock[data-deck=armory] .vline b{border:1px solid #79eedc77;padding:.26cqw .95cqw;border-radius:.64cqw;margin:0;background:#183241}
+#dock[data-deck=armory] .riftCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;top:20.7cqw;height:19.9cqw;gap:1cqw}
+#dock[data-deck=armory] .vcard{padding:.92cqw 1.2cqw}
+#dock[data-deck=armory] .vcard b{font-size:2cqw;margin:.12cqw 0;line-height:1.45}
+#dock[data-deck=armory] .vcard div{font-size:1.08cqw}
+#dock[data-deck=armory] .vcard canvas{width:12cqw;top:.6cqw}
+#dock .riftCards .linked div{font-weight:bold;color:#ffda83}
+#modList .forgeItem{display:block;text-align:left;width:100%;margin:.45rem 0;font-size:14px}
+#modList .forgeItem:disabled{color:#c2d1ea;opacity:.82}
 .riftStat{flex:1;display:grid;align-content:center;gap:1cqw;text-align:center;background:linear-gradient(#152942cf,#0a1429);border:1px solid #6689b380;border-radius:1.3cqw;color:#d2e3ff}
 .riftStat b{font-size:3.2cqw;color:var(--mint)}
 @media(min-width:581px) and (max-width:900px){#modes.campaign b{font-size:17px}#modes.campaign em{display:block;margin:3px 0}#modes.campaign span{font-size:12px}}
