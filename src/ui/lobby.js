@@ -1,4 +1,5 @@
 let muted=false,audio=null,timer=0,keys=new Set(),finger=null,view='',lastPhase='',lastBeat=-1;
+const readyUI=bindReadyReminder('start',host,()=>netReady&&s.phase==='lobby',()=>seats.filter(i=>i&&s.roster[i]));
 function initAudio(){if(muted)return;try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}catch{}}
 function note(msg){$('note').textContent=msg;$('note').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('note').hidden=true,2200)}
 function button(label,fn,selected,enabled=true){const el=document.createElement('button');el.textContent=label;el.disabled=!enabled;if(selected!==undefined)el.setAttribute('aria-pressed',String(selected));el.onclick=()=>{initAudio();tone(670,.08);fn();el.blur()};return el}
@@ -87,6 +88,7 @@ function refresh(){
   $('status').hidden=!socketStatus;$('status').textContent=socketStatus;
   $('back').hidden=!host&&netReady||active()||s.phase==='dock';$('help').hidden=$('logBtn').hidden=!lobby&&s.phase!=='end';$('pause').hidden=!host||!active();$('pause').textContent=s.paused?'继续 P':'长按暂停 P';syncPause();$('abandon').hidden=!host||!s.paused;
   $('dock').hidden=s.phase!=='dock';if(s.phase==='dock')renderDock();if(lobby)fillLobby();else if(s.phase==='end')finishView();
+  readyUI.update();
   $('keysHint').textContent=s.phase==='dock'?'远征通讯 · 1–6 发表情':mellow()?(s.mode===5?'A / D 或 ← → 移动，自动接音符':'WASD / 方向键移动 · 无碰撞'):'WASD / 方向键移动';
   $('actions').hidden=mellow()||!active()||!pilot(me)||isBot(pilot(me));
   if(!lobby){$('ability').textContent=(powers[s.skins[me]]?.[0]||'专属')+' Q'}

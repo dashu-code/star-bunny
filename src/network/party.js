@@ -14,8 +14,8 @@ function command(i,a){
  }
 }
 function intent(cmd='',k=0){if(!netReady||me<0)return;const [x,y]=axes(),a=[x,y,cmd,k];if(host)command(0,a);else send('I'+JSON.stringify(a))}
-function send(msg){if(ws?.readyState===1&&ws.bufferedAmount<128000)ws.send(msg)}
-function sync(){if(online&&host&&netReady&&countPeople()>1)send('S'+JSON.stringify(s,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1000)/1000:v));dirty=false}
+function send(msg){if(ws?.readyState!==1||ws.bufferedAmount>=128000)return false;ws.send(msg);return true}
+function sync(){if(online&&host&&netReady&&countPeople()>1)sendSnapshot();dirty=false}
 function received(msg){
  if(msg==='!')return;
  if(msg==='full'){full=true;socketStatus=host?'房主页面已打开，请关闭重复窗口。':'四个席位已满或正在等待重连 · 稍后自动重试';return}
@@ -33,7 +33,9 @@ function received(msg){
  }
  if(host&&msg[0]==='I'&&/^[123]$/.test(msg[1])){let a;try{a=JSON.parse(msg.slice(2))}catch{return}command(+msg[1],a)}
  if(!host&&msg[0]==='S'){
+  const connected=netReady;
   s=JSON.parse(msg.slice(1));netReady=true;socketStatus='';
+  if(s.readyPing){delete s.readyPing;if(connected)readyUI.receive()}
   if(s.phase==='lobby'&&!registered){registered='ok';if(pref>=0&&pref!==s.skins[me])intent('skin',pref)}
   if(s.phase==='end'&&!voyage()&&s.match!==lastRecord){const p=pilot(me);if(p&&!isBot(p))logRows([finishedRow(p)]);lastRecord=s.match}
  }

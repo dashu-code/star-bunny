@@ -1,4 +1,5 @@
 $('mic').classList.toggle('guest',me===1);
+const readyUI=bindReadyReminder('go',authority,()=>paired&&!live(),()=>[1]);
 function renderMenu(){micView();document.body.classList.toggle('after',openMic);$('night').hidden=online||s.mode!=='lobby';syncPause();
   recordMatch();changed=true;if(s.mode!=='lobby')renderGarage();
   const play=active(),end=s.mode==='result',paused=s.mode==='pause',waiting=online&&(!paired||(!authority&&!guestAck)),mine=s.ready[me];
@@ -6,7 +7,7 @@ function renderMenu(){micView();document.body.classList.toggle('after',openMic);
   $('dot').style.setProperty('--light',waiting?'#ffda72':'#6af0cf');
   $('links').hidden=!(role==='host'&&links&&!play&&!paired);document.body.classList.toggle('invite',!$('links').hidden);
   document.body.classList.toggle('play',play);$('solo').hidden=play;$('pause').hidden=!play;$('pause').innerHTML=svg(paused?'play':'pause');
-  $('menu').hidden=live();if(live()){if($('info').open)$('info').close();return}
+  $('menu').hidden=live();if(live()){readyUI.update();if($('info').open)$('info').close();return}
   $('menu').classList.toggle('result',end||paused);
   $('eyebrow').textContent=paused?`第 ${s.round} 局　·　${s.ot?(isRing()?'决胜一击':'金星加时'):Math.ceil(s.t)+' 秒'}`:end?seriesName(s.need)+'　·　比赛结束':'1 V 1　·　'+seriesName(s.load.need);
   $('title').innerHTML=paused?'比赛<b>暂停</b>':end?(names[s.winner]+'<b>获胜！</b>'):'星星<b>争夺战</b>';
@@ -29,7 +30,7 @@ function renderMenu(){micView();document.body.classList.toggle('after',openMic);
     btn('alt',paused||end?'back':'cpu',paused||end?'返回大厅':'挑战陪练',paused||end?resetRoom:ready);
     if(paused)hint='按 P 或点击「继续比赛」';
   }
-  $('hint').textContent=hint;if(s.mode==='lobby')renderGarage();
+  $('hint').textContent=hint;readyUI.update();if(s.mode==='lobby')renderGarage();
 }
 function clearInput(){keys.clear();finger=padFinger=null;Object.assign(controls[me],empty())}
 function resetRoom(){const load=s.load;s=fresh();s.load=load;clearInput();Object.assign(controls[1],empty());particles=[];flash=0;renderMenu()}

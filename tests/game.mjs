@@ -1,5 +1,6 @@
 // Node 24+, Windows PowerShell 5.1. Test servers bind loopback and never use real saves.
 import '../tools/build.mjs';
+import './ready.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';

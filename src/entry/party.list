@@ -6,6 +6,7 @@
 // @part modes/casual
 // @part ui/squad
 // @part network/seats
+// @part network/state
 // @part storage/party
 // @part network/party
 // @content
@@ -17,6 +18,7 @@
 // @part ui/expedition
 // @part ui/dock
 // @part ui/radio
+// @part ui/ready
 // @part ui/lobby
 // @part ui/party-input
 // @part entry/party-loop

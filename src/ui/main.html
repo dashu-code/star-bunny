@@ -9,7 +9,7 @@
  <button id="skinLaunch" type="button" aria-haspopup="dialog"><span id="swatch"></span><span><small>更换皮肤</small><b id="skinName"></b></span><i>›</i></button>
 </div><div class="tools"><div class="capsule"><i class="dot" id="dot"></i><span id="net" role="status">本地模式</span></div><button type="button" id="bookBtn" aria-haspopup="dialog"><strong>战绩</strong><b id="best"></b></button><button id="help" title="玩法说明" aria-label="玩法说明"></button><button class="square" id="sound" aria-label="切换音效"></button><button class="square" id="pause" title="长按 P 或暂停按钮 0.5 秒暂停" aria-label="长按暂停" hidden></button><button class="square" id="full" title="长按 0.6 秒后松开切换全屏" aria-label="切换全屏"></button></div></header>
 <div class="stampFrame"><div id="board"><canvas id="field" width="1200" height="660" aria-label="多模式竞技场"></canvas>
-<div id="menu"><div id="eyebrow">1 V 1　·　三局两胜</div><h1 id="title">星星<b>争夺战</b></h1><div id="subtitle">抢星星，撞飞对手，守住你的分数！</div><div id="vs">VS</div><div class="name one"><i>1P</i><span id="runner0">薄荷兔</span><small id="tag0"></small></div><div class="name two"><i>2P</i><span id="runner1">蜜桃兔</span><small id="tag1"></small></div><div id="actions"><a class="action squadLink" href="#party">小队派对 · 1–4 人</a><button id="go" class="action"></button><button id="alt" class="action alt"></button></div><div id="hint"></div></div>
+<div id="menu"><div id="eyebrow">1 V 1　·　三局两胜</div><h1 id="title">星星<b>争夺战</b></h1><div id="subtitle">抢星星，撞飞对手，守住你的分数！</div><div id="vs">VS</div><div class="name one"><i>1P</i><span id="runner0">薄荷兔</span><small id="tag0"></small></div><div class="name two"><i>2P</i><span id="runner1">蜜桃兔</span><small id="tag1"></small></div><div id="actions"><a class="action squadLink" href="#party">小队派对 · 1–4 人</a><button id="go" class="action"></button><button id="alt" class="action alt"></button><button id="remindReady" type="button" class="action alt" hidden>催促准备</button></div><div id="hint"></div></div>
 <div id="notice" hidden role="status"></div></div>
 <div class="stampSlot" id="stamp0" role="status" hidden></div><div class="stampSlot" id="stamp1" role="status" hidden></div><!-- Separate from the round HUD so cleanup and the result blur never hide it. -->
 <div id="podium" hidden><div id="finish0" class="finishSlot" role="img"></div><div id="finish1" class="finishSlot" role="img"></div></div></div><div class="linkbar" id="links" hidden><span>室友邀请链接</span><select id="addresses" aria-label="选择局域网邀请链接"></select><button id="copy">复制链接</button></div>
@@ -49,14 +49,14 @@
    <div id="lineup"></div>
    <div id="locker"><h2>我的角色</h2><div id="skins"></div><div id="trait"></div></div>
   </article>
-  <div id="launch" class="bar"><div id="lane"><b id="laneTitle"></b><div id="linkZone"><select id="addresses" aria-label="选择小队邀请链接"></select><button id="copy">复制邀请链接</button></div></div><button id="start" class="cta"></button></div>
+  <div id="launch" class="bar"><div id="lane"><b id="laneTitle"></b><div id="linkZone"><select id="addresses" aria-label="选择小队邀请链接"></select><button id="copy">复制邀请链接</button></div></div><div id="launchButtons"><button id="remindReady" type="button" hidden>催促准备</button><button id="start" class="cta" aria-live="polite"></button></div></div>
  </section>
  <div id="arena" hidden><canvas width="1200" height="660" id="field" aria-label="小队派对竞技场"></canvas><div id="results" hidden></div><section id="dock" hidden></section><div id="emotes"></div></div>
  <div id="controls" hidden><span id="keysHint">WASD / 方向键移动</span><div id="actions"><button id="dash">冲刺 Space</button><button id="shield">护盾 E</button><button id="ability">专属 Q</button></div><div id="faces"></div><button id="hush">屏蔽 M</button></div>
  <div id="note" hidden role="status"></div>
  <dialog id="guide"><div class="bar"><h2>派对手册</h2><button>关闭</button></div>
  <p><b>联机：</b>房主双击「双击开房.cmd」，点「小队派对」，复制此处的邀请链接发给最多三位室友。只需房主开房，其他人用浏览器打开。校园网不互通时可用同一手机热点。</p>
- <p><b>准备：</b>各自选角色，客人准备后房主开始。可单人练习。开局后新来的先观战，断线由 AI 暂时代打，原页面重连可接管。请保持房主网页在前台，刷新房主网页将中断本场。</p>
+ <p><b>准备：</b>各自选角色，客人点「准备出战」。房主可每 5 秒催促一次，仅提醒未准备的队友。全员准备后，房主的出发按钮变绿并显示 ✓，由房主开局。可单人练习。开局后新来的先观战，断线由 AI 暂时代打，原页面重连可接管。请保持房主网页在前台，刷新房主网页将中断本场。</p>
  <p><b>操作：</b>WASD / 方向键或按住场地拖动。空格 / Shift 冲刺，E 开盾，可反弹冲撞，Q 角色技。按 1–6 发大表情，M 屏蔽其他人。房主长按 P 或暂停按钮 0.5 秒暂停，长按全屏按钮 0.6 秒后松开切换全屏。</p>
  <p><b>深空远征 · 1–4 人：</b>余烬航线 3 章 15 站；零号堡垒 6 章 36 站。点击任务或芯片投票，房主选定并确认。每站可选一次协作解谜，成功得 2 合金、降低本站敌人生命 15%。不做题也能出发。精英路线敌人更强，合金翻倍。每站满血，失败可重选航线。单人每站有一个备用舱；多人倒地后靠近救援。</p>
  <p><b>星海战术：</b>靠近敌机自动射击，冲刺起步震击，躲开粉色弹幕与红圈。紫色巢核必须进圈攻击。首领在 2/3 和 1/3 生命时张开护盾，摧毁两枚巢核破盾。长篇中拦截冲向中枢的橙色攻城舰，站进炮塔小圈可加速射击，关间用合金永久升级本篇炮塔。</p>
