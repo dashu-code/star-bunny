@@ -71,11 +71,20 @@ try {
   const api=Function(catalog(games)+compileLocal(work,games)+read('modes/directory.js')+
     read('entry/main.js').split('const initialRoute=')[0]+'return {gameDirectory,mainRoute,localGames}')();
   assert.equal(typeof api.localGames[id],'function');
-  const item=api.gameDirectory('file').at(-1).items.find(g=>g.id===id);
+  const item=api.gameDirectory('file').find(a=>a.id==='solo').items.find(g=>g.id===id);
   assert.equal(item.href,'#game/'+id);
   assert.deepEqual(api.mainRoute(item.href,'file'),{screen:'local',choice:id});
   assert.equal(api.mainRoute(item.href,'guest').screen,'hub');
   assert.equal(api.mainRoute('#game/not-registered','file').screen,'hub');
+  const manifest=join(work,'games',id,'game.json');
+  const custom=JSON.parse(readFileSync(manifest,'utf8'));
+  writeFileSync(manifest,JSON.stringify({...custom,section:'relax'}));
+  const updated=Function(catalog(readGames(work))+read('modes/directory.js')+'return gameDirectory("file")')();
+  assert.deepEqual(updated.filter(a=>a.items.some(g=>g.id===id)).map(a=>a.id),['relax']);
+  for(const section of ['casual','squad','versus','expedition','bad']){
+    writeFileSync(manifest,JSON.stringify({...custom,section}));assert.throws(()=>readGames(work),/分区与引擎/);
+  }
+  writeFileSync(manifest,JSON.stringify(custom));
   const last=Function(compileContent(work)+'return radioGames.at(-1)')();
   assert.equal(last.id,puzzleId);
   assert.equal(last.name,'脉冲 '+id);

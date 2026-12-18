@@ -36,7 +36,7 @@ function diskMsg(msg){
   else if(msg==='B!'){saveInfo='磁盘同步失败，请保留浏览器存档。'}
   else{
    if(!host){recovery=msg.slice(1);try{localStorage.setItem('starBunny.party.code',recovery)}catch{}}
-   saveInfo=host?'派对战绩独立存档 · 已连接本机磁盘':'新战绩按恢复码备份至房主电脑，换地址后可输入旧码找回。请自行保存此码。';
+   saveInfo=host?'小队战绩独立存档 · 已连接本机磁盘':'新战绩按恢复码备份至房主电脑，换地址后可输入旧码找回。请自行保存此码。';
    try{if(logBuffer)logRows(logBuffer.split('\n').filter(Boolean).map(r=>JSON.parse(r)))}catch{saveInfo='未能读取备份'}
   }
  }

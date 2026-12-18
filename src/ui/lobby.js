@@ -34,7 +34,7 @@ function fillLobby(){
  lastChoice[family(k)]=k;
  [...$('families').children].forEach((b,i)=>{b.disabled=!can;b.setAttribute('aria-pressed',String(i===family(k)))});
  [...$('modes').children].forEach((el,i)=>{el.hidden=family(i)!==family(k);el.disabled=!can||$('families').hidden;el.setAttribute('aria-pressed',String(i===k))});
- $('explain').textContent=mellow()?'45 秒 · '+softRule().hint+'，不计胜负。':['连续三关 · 全员倒下或超时则失败，每过一关恢复生命和技能。','60 秒争夺 · 圈内人数多的一方推车，抢金晶增加推力。','六轮积分 · 躲过爆炸 +3，捡晶体 +1。两人也能玩。'][k];
+ $('explain').textContent=mellow()?'45 秒 · '+softRule().hint+'。个人冲高分，全队争星级。':['连续三关 · 全员倒下或超时则失败，每过一关恢复生命和技能。','60 秒争夺 · 圈内人数多的一方推车，抢金晶增加推力。','六轮积分 · 躲过爆炸 +3，捡晶体 +1。两人也能玩。'][k];
  const cfg=$('config');cfg.replaceChildren();
  if(k===1){cfg.append('与房主同队',...[1,2,3].map(j=>button((j+1)+'P',()=>option('mate',j),s.mate===j,can)))}
  else{
@@ -54,7 +54,7 @@ function fillLobby(){
  [...$('skins').children].forEach((el,i)=>{el.disabled=!netReady;el.setAttribute('aria-pressed',String(i===mine))});
  let trait=powers[mine][3];if([1,2,3].includes(mine))trait=(!k?['','放出旋涡，吸取晶体并吞噬附近弹幕。','清除附近的红圈与弹幕，近身重创守卫。','冰封附近的红圈与弹幕，近身重创守卫。']:['','在原地吸引附近对手和晶体，持续 2.4 秒。','击退范围内对手。护盾可抵抗。','使范围内的对手减速 50%，持续 2.4 秒。'])[mine];
  if(voyage())trait=['加速 45%，持续 2.2 秒。','吸引附近小怪、晶体并清除弹幕。','清除弹幕与红圈，重创身边的敌人。','清除弹幕与红圈，冰封附近小怪。','位移','留下信标，4 秒内再按 Q 回到原位。','刷新冲刺与护盾，附近队友和自己回复 2 点生命。','金身'][mine];if(mine===4)trait='沿移动方向瞬移，未移动时向面朝的方向闪现。';if(mine===6&&!k)trait='解控并刷新冲刺和护盾，自己与身边队友回复 1 点生命。';if(mine===7)trait='2.4 秒内免伤、免控，也能防止被传核。';
- $('trait').innerHTML=mellow()?`<b style="color:${looks[mine][1]}">${looks[mine][0]}　/　轻松赛</b>只需${k===5?'左右移动':'移动'} · 不碰撞、不抢道具，角色仅影响外观。`:`<b style="color:${looks[mine][1]}">Q　${powers[mine][0]}　/　${powers[mine][1]} s</b>${trait}`;
+ $('trait').innerHTML=mellow()?`<b style="color:${looks[mine][1]}">${looks[mine][0]}　/　合作冲分</b>只需${k===5?'左右移动':'移动'} · 不碰撞、不抢道具，角色仅影响外观。`:`<b style="color:${looks[mine][1]}">Q　${powers[mine][0]}　/　${powers[mine][1]} s</b>${trait}`;
  $('laneTitle').textContent=friendRoom&&host?'使用顶部房号或邀请链接 · 房主请保持页面在前台':online?(host?links?'把同一条小队链接发给室友，最多再加入 3 人':'未发现局域网地址，请联网后重新开房':'你已进入小队 · 选好角色后点准备'): '想和室友一起玩？双击「双击开房.cmd」→ 选择玩法 → 复制邀请链接';
  $('linkZone').hidden=!(online&&host&&links);
  const waiting=s.roster.filter((id,i)=>id&&i&&!s.ready[i]).length;
@@ -65,8 +65,8 @@ function bestFor(mode,except=''){
  let peak=0;for(const r of cache.values())if(r[2]===mode&&r[0]!==except)peak=Math.max(peak,r[4]);return peak;
 }
 function mellowFinish(board,watched){
- const rank=medal(tally(),s.goal),title=['旅途完成','一星达成','点亮双星','三星满载'][rank];
- board.innerHTML=`<h1>${title} <span style="color:#ffe298">${'★'.repeat(rank)}${'☆'.repeat(3-rank)}</span></h1><p>${modeNames[s.mode]}　/　${s.reason}</p><section></section><p>不计胜负　·　按 1–6 发表情　·　${host?'回大厅可换项目':'等待房主返回大厅'}</p>`;
+ const rank=medal(tally(),s.goal),title=['未达星级目标','一星达成','点亮双星','三星满载'][rank];
+ board.innerHTML=`<h1>${title} <span style="color:#ffe298">${'★'.repeat(rank)}${'☆'.repeat(3-rank)}</span></h1><p>${modeNames[s.mode]}　/　${s.reason}</p><section></section><p>个人得分 · 团队评星　·　按 1–6 发表情　·　${host?'回大厅可换项目':'等待房主返回大厅'}</p>`;
  for(const a of s.p){
   const i=a.i,self=!watched&&i===me,old=bestFor(s.mode,s.match),card=document.createElement('article');card.style.setProperty('--c',side(i));
   const stat=self?(a.score>old?'个人新纪录！':'个人最佳 '+old+' 分'):softRule().unit+' × '+a.got;

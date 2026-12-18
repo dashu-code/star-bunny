@@ -35,14 +35,15 @@ function select(join) {
   $('message').textContent='';
   if (join) { $('code').focus(); $('code').select(); }
 }
+const categories=['duel','party','expedition'];
 function choose(id) {
+  if (connection || room) return;
   mode=id;
-  for (const key of ['party','duel']) $(key).setAttribute('aria-pressed',String(id===key));
+  for (const key of categories) $(key).setAttribute('aria-pressed',String(id===key));
 }
 $('create').onclick=()=>select(false);
 $('joinTab').onclick=()=>select(true);
-$('party').onclick=()=>choose('party');
-$('duel').onclick=()=>choose('duel');
+for (const id of categories) $(id).onclick=()=>choose(id);
 $('scope').textContent=loopback ? '本机预览 · 请在同一台电脑另开标签页加入，外地好友暂时无法访问。' : '公网好友房 · 不用同一 Wi-Fi。邀请链接仅发给信任的好友，房主请保持页面在前台。';
 // 房间邀请只预填一次。收藏和快捷方式都指向空白加入页，不携带本局信息。
 function openLobby() {
@@ -128,7 +129,9 @@ function welcome(data, name) {
   $('leave').textContent=room.seat?'退出房间':'解散房间';
   $('lobby').hidden=true;
   $('session').hidden=false;
-  $('game').src=lobbyURL.pathname+'play/'+(room.seat?'guest':'host')+(room.mode==='party'?'#party':'#duel');
+  // 远征与多人短局仍是同一房型。只预选房主的入口，客人跟随房主同步。
+  const route=room.mode==='duel'?'#duel':!room.seat&&mode==='expedition'?'#party/8':'#party';
+  $('game').src=lobbyURL.pathname+'play/'+(room.seat?'guest':'host')+route;
 }
 function connect(request) {
   const name=request.name;
@@ -179,7 +182,7 @@ $('entry').onsubmit=e=>{
   }
   $('enter').disabled=true;
   $('message').textContent='正在连接…';
-  connect(joining ? {type:'join',code:$('code').value,name,password} : {type:'create',mode,name,password});
+  connect(joining ? {type:'join',code:$('code').value,name,password} : {type:'create',mode:mode==='expedition'?'party':mode,name,password});
 };
 $('copy').onclick=async()=>{
   const url=lobbyURL.href+'#'+room.code;

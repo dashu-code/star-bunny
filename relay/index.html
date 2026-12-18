@@ -54,7 +54,7 @@
         </g>
       </svg>
       <h1>好友<span>联机</span></h1>
-      <p>开好房，告诉队友六位房号就行。<br>经典双人对战，或组队挑战深空远征。</p>
+      <p>开好房，告诉队友六位房号就行。<br>双人单挑、多人冲分，或组队远征。</p>
     </section>
     <form id="entry" autocomplete="off">
       <div class="tabs" role="group" aria-label="进入方式">
@@ -62,8 +62,9 @@
       </div>
       <label>你的昵称 <small>本机记住，可修改</small><input id="nickname" placeholder="例如：薄荷兔" required maxlength="16"></label>
       <div id="modes" role="group" aria-label="房间玩法">
-        <button type="button" id="party">小队派对<small>1–4 人</small></button>
-        <button type="button" id="duel">经典双人<small>1 对 1</small></button>
+        <button type="button" id="duel">双人对抗<small>1 对 1</small></button>
+        <button type="button" id="party">多人对抗<small>1–4 人</small></button>
+        <button type="button" id="expedition">深空远征<small>1–4 人</small></button>
       </div>
       <label id="number" hidden>六位房间号<input id="code" placeholder="输入六位房号" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required></label>
       <label>房间密码 <small>可选</small><input id="password" type="password" autocomplete="new-password" placeholder="没有密码就留空" maxlength="48"></label>

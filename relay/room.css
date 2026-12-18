@@ -35,7 +35,8 @@ kbd{display:inline-block;margin-left:3px;padding:0 5px;border:1px solid #697197;
 #joinLink{color:var(--mint);text-underline-offset:3px;cursor:grab}
 #joinLink:active{cursor:grabbing}
 @media(hover:none) and (pointer:coarse){kbd,#quickJoin span{display:none}}
-#modes{margin-top:21px}
+#modes{margin-top:21px;gap:7px}
+#modes button{padding:10px 2px;font-size:clamp(13px,4vw,16px)}
 #modes button[aria-pressed=true]{background:#163948;color:var(--mint);border-color:var(--mint)}
 #modes small{display:block;margin-top:3px}
 #enter{width:100%;margin-top:26px;background:linear-gradient(115deg,#ffec95,#ffc950);border-color:#ffeda5;color:#332044;font-weight:800;font-size:18px;padding:13px;box-shadow:0 4px #c07c32}

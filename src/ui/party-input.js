@@ -1,8 +1,8 @@
 function showLog(){
  const rows=[...cache.values()].sort((a,b)=>b[1]-a[1]);$('saveInfo').textContent=saveInfo;$('code').textContent=recovery;$('recovery').hidden=host||!!friendRoom;
  $('summary').textContent=modeNames.slice(0,6).map((name,i)=>{const a=rows.filter(r=>r[2]===i),w=a.filter(r=>r[3]===1).length,d=a.filter(r=>r[3]===2).length;return i>=3?`${name} ${a.length}场 · 最佳 ${bestFor(i)} 分`:`${name} ${w}胜 ${a.length-w-d}负${d?' '+d+'平':''}`}).join('　');
- const list=$('history');list.replaceChildren();if(!rows.length)list.textContent='完成一场派对后记录战绩，不计入原双人对战。';
- for(const row of rows.slice(0,30)){const [,at,m,won,val,skin,n]=row,el=document.createElement('div');el.textContent=`${new Date(at).toLocaleString()}　${modeNames[m]} · ${n}人　${looks[skin][0]}　${m>=3?'轻松赛':won===2?'平':won?'胜':'负'}　${val}${m===1?'秒':'分'}`;list.append(el)}
+ const list=$('history');list.replaceChildren();if(!rows.length)list.textContent='完成一场小队短局后记录战绩，与双人对抗分开。';
+ for(const row of rows.slice(0,30)){const [,at,m,won,val,skin,n]=row,el=document.createElement('div');el.textContent=`${new Date(at).toLocaleString()}　${modeNames[m]} · ${n}人　${looks[skin][0]}　${m>=3?'合作冲分':won===2?'平':won?'胜':'负'}　${val}${m===1?'秒':'分'}`;list.append(el)}
 }
 function axes(){
  if(finger&&pilot(me)){
@@ -29,7 +29,7 @@ function openTeamBook(){
  showHandbook({friends:!!friendRoom,scope:'party',selected:'party/'+s.mode,grade:partyGrade(s),count:teamSize(),context:teamContext()});
 }
 function bind(){
- modePicker(host&&initialRoute.choice===null);
+ modePicker(host&&(initialRoute.choice===null||!!friendRoom));
  $('chooseMode').onclick=()=>modePicker($('families').hidden);
  $('abandon').onclick=()=>{if(confirm(rift()?'结束这趟速递并返回大厅？本局不存档。':'返回大厅？短局不计战绩，远征保留至本站出发前。'))goLobby()};
  bindScreenGuard($('full'));

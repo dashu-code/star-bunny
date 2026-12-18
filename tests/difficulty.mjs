@@ -36,7 +36,13 @@ console.log('OK  isolated preferences, invalid/unavailable storage and old boole
 
 for(const role of ['file','practice','host','guest']){
   const rows=guideEntries({scope:'hub',role});
-  assert.equal(rows.length,20+extra.length);assert.equal(new Set(rows.map(r=>r.code)).size,20+extra.length);
+  assert.equal(rows.length,21+extra.length);assert.equal(new Set(rows.map(r=>r.code)).size,21+extra.length);
+  assert.equal(rows.find(r=>r.code==='arcade').group,'单人单机');
+  assert.equal(rows.find(r=>r.code==='game/free-garden').group,'休闲');
+  for(const k of [3,4,5]){
+    const r=rows.find(r=>r.code==='party/'+k);
+    assert.equal(r.group,'多人对抗');assert.match(r.search,/合作冲分/);assert.doesNotMatch(r.search,/不计胜负/);
+  }
   for(const r of rows){
     if(r.key==='local'){assert.ok(r.name&&r.goal&&r.tip&&r.controls.length);continue}
     assert.ok(r.name&&r.goal&&r.tip&&r.controls.length&&r.more.length);

@@ -54,6 +54,7 @@ test('大厅和两种身份的游戏页面可加载，不提供本机存档接�
   const get=path=>fetch(origin+path);
   const lobby=await (await get('/')).text();
   assert.ok(lobby.includes('<title>好友联机 · 星际兔兔</title>'));
+  for(const name of ['双人对抗','多人对抗','深空远征'])assert.ok(lobby.includes(name));
   assert.doesNotMatch(lobby,/星际兔兔快递/);
   assert.doesNotMatch(lobby,/\bid="join"/, '避免浏览器跳转 #join 时把焦点从房号框移走');
   new Script(await (await get('/room.js')).text());
@@ -203,6 +204,23 @@ function lobbyPage(localStorage, suffix='') {
   };
   return {element,window,document:doc,sockets,timers,keydown,get clipboard(){return clipboard},get url(){return url}};
 }
+
+test('网页：远征只预选小队入口，不增加房型或改变受邀者的入口',()=>{
+  for (const [option,mode,route] of [['duel','duel','#duel'],['party','party','#party'],['expedition','party','#party/8']]) {
+    for (const seat of [0,1]) {
+      const {element,sockets}=lobbyPage({getItem:()=>null,setItem(){}},'friends/test/');
+      element(option).onclick();
+      if(seat){element('joinTab').onclick();element('code').value='123456'}
+      element('nickname').value='测试'; element('entry').onsubmit({preventDefault(){}});
+      const ws=sockets[0]; ws.open();
+      assert.equal(ws.sent[0].mode,seat?undefined:mode);
+      element('duel').onclick(); // 等待建房时不能改变提交的选择
+      ws.receive({type:'welcome',seat,mode,code:'123456',token:'temporary'});
+      const page=seat?'guest#'+mode:'host'+route;
+      assert.equal(element('game').src,'/friends/test/play/'+page);
+    }
+  }
+});
 
 test('网页：建房与邀请加入共用上次成功的昵称，改名、失败、重连及禁用存储',()=>{
   const saved=new Map();

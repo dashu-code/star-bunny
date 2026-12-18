@@ -10,7 +10,7 @@ const slots = {
   party: ['ark','tug','overload','trail','garden','music','ember','hold','rift'],
   solo: ['ai','classic']
 };
-const sections = {duel:['versus'], party:['squad','casual','expedition'], solo:['solo'], local:['solo']};
+const sections = {duel:['versus'], party:['squad','casual','expedition'], solo:['solo'], local:['solo','relax']};
 const text = v => typeof v === 'string' && v.trim() && !/[<>]/.test(v);
 const pair = v => Array.isArray(v) && v.length === 2 && v.every(text);
 const fields = ['version','id','engine','section','order','name','tag','brief','color','icon'];
@@ -34,7 +34,7 @@ function game(src, id) {
   } else if (!Object.hasOwn(slots, engine) || !Number.isInteger(slot) || slots[engine][slot] !== id)
     fail('不兼容的 engine/slot，禁止重用或擅自增减联机与存档编号');
   const sectionIndex = engine === 'party' ? Math.floor(slot/3) : 0;
-  if (section !== sections[engine][sectionIndex]) fail('分区与引擎不匹配');
+  if (engine === 'local' ? !sections.local.includes(section) : section !== sections[engine][sectionIndex]) fail('分区与引擎不匹配');
   const allowed = [...fields, ...extra[engine]];
   if (engine !== 'local') allowed.push('slot');
   for (const key of Object.keys(g)) if (!allowed.includes(key)) fail(`未知字段 ${key}`);
@@ -48,8 +48,8 @@ function game(src, id) {
   if (section === 'casual') {
     const c = g.casual;
     if (!c || Object.keys(c).some(k=>!['hint','unit','targets'].includes(k)) || !text(c.hint) || !text(c.unit) || !Array.isArray(c.targets) || c.targets.length !== 3 ||
-        !c.targets.every(n => Number.isSafeInteger(n) && n > 0)) fail('轻松赛须配置提示、单位与三档目标');
-  } else if ('casual' in g) fail('只有轻松赛使用 casual');
+        !c.targets.every(n => Number.isSafeInteger(n) && n > 0)) fail('合作冲分须配置提示、单位与三档目标');
+  } else if ('casual' in g) fail('只有合作冲分使用 casual');
   return g;
 }
 
