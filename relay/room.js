@@ -1,6 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const loopback = location.hostname==='127.0.0.1';
+// Keep links, game frames and the socket under the same private mount, never copy search parameters.
+const lobbyURL = new URL('./',location.href);
 const nicknameKey='starBunny.friends.nickname';
 const validName=name=>name.length>0 && name.length<=16 && !/[\p{Cc}\p{Cf}<>]/u.test(name);
 try {
@@ -35,7 +37,7 @@ $('create').onclick=()=>select(false);
 $('join').onclick=()=>select(true);
 $('party').onclick=()=>choose('party');
 $('duel').onclick=()=>choose('duel');
-$('scope').textContent=loopback ? '本机预览 · 请在同一台电脑另开标签页加入，外地好友暂时无法访问。' : '仅邀请信任的好友 · 房主请保持页面在前台，刷新会中断本局。';
+$('scope').textContent=loopback ? '本机预览 · 请在同一台电脑另开标签页加入，外地好友暂时无法访问。' : '公网好友房 · 不用同一 Wi-Fi。邀请链接仅发给信任的好友，房主请保持页面在前台。';
 if (/^#[1-9]\d{5}$/.test(location.hash)) $('code').value=location.hash.slice(1);
 select(!!$('code').value);
 choose(mode);
@@ -71,7 +73,7 @@ function finish(reason) {
   $('game').removeAttribute('src');
   window.friendRoom=null;
   $('message').textContent=messages[reason] || messages.offline;
-  history.replaceState(null,'','/');
+  history.replaceState(null,'',lobbyURL.pathname);
 }
 // 同源游戏沿用原有收发接口。凭据只在这一页内存中，绝不放入 URL 或浏览器存档。
 function transport() {
@@ -97,17 +99,17 @@ function welcome(data, name) {
   $('nickname').value=name;
   try { localStorage.setItem(nicknameKey,name); } catch {}
   window.friendRoom=transport();
-  history.replaceState(null,'','/#'+room.code);
+  history.replaceState(null,'',lobbyURL.pathname+'#'+room.code);
   $('password').value='';
-  $('identity').textContent=(loopback?'本机 · ':'')+'房间 '+room.code+(room.locked?' · 有密码':'');
+  $('identity').textContent=(loopback?'本机 · ':'公网 · ')+'房间 '+room.code+(room.locked?' · 有密码':'');
   $('leave').textContent=room.seat?'退出房间':'解散房间';
   $('lobby').hidden=true;
   $('session').hidden=false;
-  $('game').src='/play/'+(room.seat?'guest':'host')+(room.mode==='party'?'#party':'#duel');
+  $('game').src=lobbyURL.pathname+'play/'+(room.seat?'guest':'host')+(room.mode==='party'?'#party':'#duel');
 }
 function connect(request) {
   const name=request.name;
-  const url = new URL('/relay',location.href);
+  const url = new URL('relay',lobbyURL);
   url.protocol=location.protocol==='https:'?'wss:':'ws:';
   const ws=connection=new WebSocket(url);
   const timeout=setTimeout(()=>ws.close(),8000);
@@ -157,10 +159,10 @@ $('entry').onsubmit=e=>{
   connect(joining ? {type:'join',code:$('code').value,name,password} : {type:'create',mode,name,password});
 };
 $('copy').onclick=async()=>{
-  const url=location.origin+'/#'+room.code;
+  const url=lobbyURL.href+'#'+room.code;
   try {
     await navigator.clipboard.writeText(url);
-    $('copy').textContent=loopback?'已复制 · 仅本机':'已复制 · 密码另发';
+    $('copy').textContent=loopback?'已复制 · 仅本机':room.locked?'已复制 · 密码另发':'已复制邀请链接';
     setTimeout(()=>$('copy').textContent='复制邀请链接',2200);
   } catch { prompt('复制邀请链接（不含密码）',url); }
 };

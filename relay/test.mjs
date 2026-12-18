@@ -168,7 +168,7 @@ test('好友房战绩、远征均使用独立浏览器键，不请求本机备�
   }
 });
 
-function lobbyPage(localStorage, hash='') {
+function lobbyPage(localStorage, suffix='') {
   const nodes=new Map(), sockets=[], timers=new Set();
   let clipboard='', url='';
   const element=id=>{
@@ -184,7 +184,7 @@ function lobbyPage(localStorage, hash='') {
   }
   const window={};
   runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8'),{
-    window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+hash),URL,performance,
+    window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+suffix),URL,performance,
     document:{getElementById:element},history:{replaceState:(_,__,v)=>{url=v}},
     navigator:{clipboard:{writeText:text=>{clipboard=text}}},
     setTimeout:(fn,ms)=>{const entry={fn,ms};timers.add(entry);return entry},clearTimeout:id=>timers.delete(id)
@@ -254,4 +254,22 @@ test('网页：HTTPS 使用 WSS、链接仅含房号、掉线后不重载对局�
   assert.equal(opened,2); assert.deepEqual(second.sent.slice(1),[{type:'play'},'?']);
   second.receive({type:'end',reason:'closed'});
   assert.equal(window.friendRoom,null); assert.equal(element('session').hidden,true);
+});
+
+test('独立子路径：邀请保留入口，不夹带查询参数、密码或重连凭据',async()=>{
+  const page=lobbyPage({getItem:()=>null,setItem(){}},'friends/test/?ignored=1#654321');
+  const {element,sockets}=page;
+  assert.equal(element('code').value,'654321');
+  element('nickname').value='队员';
+  element('entry').onsubmit({preventDefault(){}});
+  const ws=sockets[0];ws.open();
+  assert.equal(ws.address,'wss://friends.example/friends/test/relay');
+  assert.equal(ws.sent[0].type,'join');
+  ws.receive({type:'welcome',seat:1,mode:'duel',code:'654321',token:'temporary'});
+  assert.equal(element('game').src,'/friends/test/play/guest#duel');
+  assert.equal(page.url,'/friends/test/#654321');
+  await element('copy').onclick();
+  assert.equal(page.clipboard,'https://friends.example/friends/test/#654321');
+  ws.receive({type:'end',reason:'closed'});
+  assert.equal(page.url,'/friends/test/');
 });
