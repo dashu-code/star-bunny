@@ -29,6 +29,12 @@ input::placeholder{color:#8b94b8}
 .tabs button,#modes button{flex:1}
 .tabs button{background:none;border:none;color:var(--soft)}
 .tabs button[aria-pressed=true]{background:#3a4070;color:white}
+kbd{display:inline-block;margin-left:3px;padding:0 5px;border:1px solid #697197;border-radius:5px;font:600 12px/1.45 system-ui}
+#quickJoin{margin-top:19px;text-align:center;font-size:13px;color:var(--soft);line-height:1.9}
+#quickJoin small{display:block}
+#joinLink{color:var(--mint);text-underline-offset:3px;cursor:grab}
+#joinLink:active{cursor:grabbing}
+@media(hover:none) and (pointer:coarse){kbd,#quickJoin span{display:none}}
 #modes{margin-top:21px}
 #modes button[aria-pressed=true]{background:#163948;color:var(--mint);border-color:var(--mint)}
 #modes small{display:block;margin-top:3px}

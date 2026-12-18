@@ -54,21 +54,25 @@
         </g>
       </svg>
       <h1>好友<span>联机</span></h1>
-      <p>开一间房，把邀请链接发给队友。<br>经典双人对战，或组队挑战深空远征。</p>
+      <p>开好房，告诉队友六位房号就行。<br>经典双人对战，或组队挑战深空远征。</p>
     </section>
     <form id="entry" autocomplete="off">
       <div class="tabs" role="group" aria-label="进入方式">
-        <button type="button" id="create">创建房间</button><button type="button" id="join">加入房间</button>
+        <button type="button" id="create">创建房间</button><button type="button" id="joinTab" aria-keyshortcuts="J">加入房间 <kbd aria-hidden="true">J</kbd></button>
       </div>
       <label>你的昵称 <small>本机记住，可修改</small><input id="nickname" placeholder="例如：薄荷兔" required maxlength="16"></label>
       <div id="modes" role="group" aria-label="房间玩法">
         <button type="button" id="party">小队派对<small>1–4 人</small></button>
         <button type="button" id="duel">经典双人<small>1 对 1</small></button>
       </div>
-      <label id="number">六位房间号<input id="code" placeholder="输入房主的房间号" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required></label>
+      <label id="number" hidden>六位房间号<input id="code" placeholder="输入六位房号" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required></label>
       <label>房间密码 <small>可选</small><input id="password" type="password" autocomplete="new-password" placeholder="没有密码就留空" maxlength="48"></label>
       <button type="submit" id="enter">创建房间 →</button>
       <p id="message" role="status"></p>
+      <div id="quickJoin" hidden>
+        <small>收藏此页，下次直接输房号</small>
+        <span>或将 <a id="joinLink" draggable="true" href="#join">星际兔兔 · 加入房间</a> 拖到桌面</span>
+      </div>
     </form>
   </div>
   <footer id="scope"></footer>
