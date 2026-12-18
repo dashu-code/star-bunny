@@ -40,6 +40,11 @@ function assets() {
   for(const [id,file] of [['ai','极夜疾驰-AI对战.html'],['classic','经典单人.html']]){
     page(id,read('../dist/play/兔兔对战/'+file).replace('href="星际兔兔快递.html#home"','href="hub#solo"'));
   }
+  // 同一版本号也会多次部署；用实际提供的资源计算批次，不读取工作树或服务器配置。
+  const digest=createHash('sha256');
+  for (const [path,[,body]] of files) digest.update(path).update('\0').update(body);
+  const lobby=files.get('/');
+  lobby[1]=lobby[1].replace('__BUILD__',digest.digest('hex').slice(0,12));
   return {files,choices};
 }
 
@@ -56,7 +61,7 @@ export async function start({port=18733, publicOrigin='', ...limits}={}) {
     const [mime,body,hash]=asset;
     const policy = hash
       ? `script-src 'sha256-${hash}'; style-src 'unsafe-inline'; frame-ancestors 'self'`
-      : `script-src 'self'; style-src 'self'; connect-src ${origin().replace(/^http/,'ws')}; frame-src 'self'; frame-ancestors 'none'`;
+      : `script-src 'self'; style-src 'self'; connect-src 'self' ${origin().replace(/^http/,'ws')}; frame-src 'self'; frame-ancestors 'none'`;
     res.writeHead(200,{
       'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store',
       'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
