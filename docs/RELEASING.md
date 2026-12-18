@@ -27,7 +27,7 @@ powershell.exe -NoProfile -File tools/Build.ps1
 ```powershell
 $tag = 'v' + (Get-Content VERSION -Raw).Trim()
 $commit = git rev-parse HEAD
-gh release create $tag "dist/$tag/StarBunny-Windows.zip" "dist/$tag/SHA256SUMS.txt" --repo dashu-code/star-bunny --target $commit --latest --title "星际兔兔快递 $tag" --notes-file ../release-notes.md
+gh release create $tag "dist/$tag/StarBunny-Windows.zip" "dist/$tag/SHA256SUMS.txt" --repo dashu-code/star-bunny --target $commit --latest --title "星际兔兔 $tag" --notes-file ../release-notes.md
 powershell.exe -NoProfile -File tools/Verify-Release.ps1
 ```
 

@@ -1,5 +1,5 @@
 'use strict';
-document.title='双人竞技 · 星际兔兔快递';
+document.title='双人竞技 · 星际兔兔';
 const $=id=>document.getElementById(id), C=$('field'); let g=C.getContext('2d');const W=1200,H=660,TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dxy=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),team=['#69f0ff','#ff92be'],names=['薄荷兔','蜜桃兔'];
 const role='__ROOM_ROLE__',links='__ROOM_LINKS__',online=['host','guest'].includes(role),me=+(role==='guest'),authority=!me;
 const practiceLevel=k=>online?1:readGrade(circuits[k].id,'starBunny.level.duel');

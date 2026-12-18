@@ -20,7 +20,7 @@ function fillLobby(){
  const k=s.mode,people=countPeople(),n=seats.filter(inLine).length,can=host&&netReady;
  const category=$('families').children[family(k)].textContent;
  $('familyTitle').textContent=' / '+category;
- document.title=category+' · 星际兔兔快递';
+ document.title=category+' · 星际兔兔';
  $('chooseMode').disabled=!can;
  if(manualBook.open&&manualBook.dataset.context!==teamContext())openTeamBook();
  $('presence').textContent=online?people+' / 4 在线':'本地练习';

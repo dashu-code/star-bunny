@@ -253,7 +253,7 @@ function Update-Game {
 if ($MyInvocation.InvocationName -ne '.') {
     try {
         if ($Menu) {
-            Write-Host "`n 星际兔兔快递 · 更新与恢复`n" -ForegroundColor Cyan
+            Write-Host "`n 星际兔兔 · 更新与恢复`n" -ForegroundColor Cyan
             Write-Host ' [1] 检查 GitHub 和本地安装包（默认）'
             Write-Host ' [2] 仅离线更新     [3] 恢复最近备份     [4] 仅检查     [0] 退出'
             switch (Read-Host '请选择') {
