@@ -35,6 +35,11 @@ function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&acti
  const bar=$('loadbar'),dlg=$('garage');bar.hidden=!editable();
  if(bar.hidden){if(dlg.open)dlg.close();return}
  const k=s.load.kind,m=circuits[k],mine=looks[look(me)];
+ const powerKey=k===RING?'I':'Q';
+ $('powerInfo').querySelector('kbd').textContent=powerKey;
+ for(const [id,key,label] of k===RING?[['rushKey','J','连斩'],['guardKey','L','格挡']]:[['rushKey','Space','冲刺'],['guardKey','E','护盾']]){
+  $(id).querySelector('kbd').textContent=key;$(id).querySelector('span').textContent=label;
+ }
  $('modeIcon').innerHTML=iconFor(k);$('modeName').textContent=m.name;$('skinName').textContent=mine[0];
  $('modeLaunch').style.setProperty('--paint',m.color);$('skinLaunch').style.setProperty('--paint',mine[1]);
  $('modeLaunch').querySelector('small').textContent=(s.mode==='result'?'下场 · ':'')+seriesName(s.load.need);
@@ -50,7 +55,7 @@ function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&acti
   if(s.mode==='lobby'){
    $('title').innerHTML=m.name.slice(0,2)+'<b>'+m.name.slice(2)+(k===0?'战':'')+'</b>';
    $('subtitle').textContent=m.brief+'！';
-   if(!online)$('hint').textContent=k===RING?'按住 J 连斩　·　K 重击　·　E 格挡　·　R 终结技':'每局 45 秒　·　最后 10 秒目标分数双倍';
+   if(!online)$('hint').textContent=k===RING?'按住 J 连斩　·　K 重击　·　L 格挡　·　U 闪避　·　I 技能　·　O 终结技':'每局 45 秒　·　最后 10 秒目标分数双倍';
   }
  }
   $('modeOwner').textContent=me?'玩法和赛制由房主选择':online?'房主设置':'每局 45 秒 · 先赢 '+s.load.need+' 局';
@@ -72,7 +77,7 @@ function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&acti
   '震退近身对手，打断出招。护盾或金身可以抵抗。',
   '使附近对手减速 50%，持续 2.4 秒。格挡可抵抗或解除。',
   '沿移动方向闪现，可穿身。未按方向键时朝对手闪现。',
-  '留下信标，4 秒内再按 Q 返回。可用来骗出对方的终结技。',
+  '留下信标，4 秒内再按 I 返回。可用来骗出对方的终结技。',
   '受击时也能使用，立即解除硬直和减速，刷新闪避与格挡。',
   '2.4 秒内受到的伤害减半，免疫硬直、击退和减速。'
  ][look(painting)];
@@ -80,7 +85,7 @@ function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&acti
  [...$('modList').children].forEach((el,j)=>{const f=k===RING?.5:1;el.lastElementChild.textContent=`${kits[j][1]*f}s / ${kits[j][2]*f}s`});
  $('kitTitle').textContent=painting===me?'我的战术':'AI 战术';Array.from($('modList').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(s.load.mods[painting]===i)));
  $('briefBlock').style.setProperty('--paint',m.color);$('briefTitle').textContent=m.name+'　/　'+m.tag;$('ruleTip').textContent=m.tip;
- $('loadNotice').textContent=online?(me?'Q 释放专属技能 · 换角色或战术后需重新准备。':'Q 释放专属技能 · 更改配置后需重新准备。'):'Q 释放角色专属技能 · 选择自动保存';
+ $('loadNotice').textContent=powerKey+' 释放专属技能 · '+(online?(me?'换角色或战术后需重新准备。':'更改配置后需重新准备。'):'选择自动保存');
 }
 function previewSkin(target,k,fighter=false){
  // Reuse the same vector artwork at higher resolution, with no simulation mutation.

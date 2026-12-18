@@ -19,6 +19,11 @@ function renderMenu(){micView();document.body.classList.toggle('after',openMic);
   document.body.classList.toggle('play',play);$('hubBack').hidden=play||!!friendRoom;$('pause').hidden=!play;$('pause').innerHTML=svg(paused?'play':'pause');
   $('menu').hidden=live();if(live()){readyUI.update();if($('info').open)$('info').close();return}
   $('menu').classList.toggle('result',end||paused);
+  const actions=$('actions'),rematch=end&&!waiting;
+  if(actions.classList.contains('rematch')!==rematch){
+    actions.classList.toggle('rematch',rematch);
+    actions.prepend($(rematch?'alt':'go'));
+  }
   $('eyebrow').textContent=paused?`第 ${s.round} 局　·　${s.ot?(isRing()?'决胜一击':'金星加时'):Math.ceil(s.t)+' 秒'}`:end?seriesName(s.need)+'　·　比赛结束':'1 V 1　·　'+seriesName(s.load.need);
   $('title').innerHTML=paused?'比赛<b>暂停</b>':end?(names[s.winner]+'<b>获胜！</b>'):'星星<b>争夺战</b>';
   $('subtitle').textContent=paused?'比分和技能已冻结，准备好后继续':end&&isRing()?`造成伤害 ${s.p[me].total}　·　命中 ${s.p[me].hits} 次`:end?`本场得分 ${s.p[me].total}　·　成功冲撞 ${s.p[me].hits} 次`:'抢星星，撞飞对手，守住你的分数！';

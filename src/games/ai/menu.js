@@ -65,7 +65,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(moveKeys.includes(k)){keys.add(k);axes()}else if(!e.repeat)skill(k==='KeyQ'?'power':k==='KeyE'?'block':'dash');
  }
 });
-window.addEventListener('keyup',e=>{keys.delete(e.code);if(moveKeys.includes(e.code)||isRing()&&['KeyJ','Space'].includes(e.code))axes()});
+window.addEventListener('keyup',e=>{keys.delete(e.code);if(moveKeys.includes(e.code)||isRing()&&ringSlashKeys.includes(e.code))axes()});
 
 function point(e){const r=C.getBoundingClientRect();finger={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,id:e.pointerId}}
 C.onpointerdown=e=>{if(isRing()?ringTouch(e):hitPowerBar(e))return;if(live()){point(e);C.setPointerCapture(e.pointerId)}};C.onpointermove=e=>{if(finger?.id===e.pointerId)point(e)};C.onlostpointercapture=C.onpointercancel=e=>{if(isRing())return ringRelease(e);finger=null;axes();input()};

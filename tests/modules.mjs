@@ -15,8 +15,9 @@ const read = f => readFileSync(join(source,f),'utf8');
 const duel = Function('document',`'use strict';
  const $=()=>null, s={round:1,p:[{x:120,y:180},{x:920,y:415}],t:45}, W=1200,H=660,TAU=Math.PI*2;
  const dxy=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ const keys=new Set(), finger=null, initAudio=()=>{}, calls=[], skill=action=>calls.push(action);
  ${catalog()}${read('modes/objectives.js')}${compileRules('duel')}
- return {s,duelRules,roundSetup,objectiveTick};`)();
+ return {s,duelRules,roundSetup,objectiveTick,ringKey,ringAxis,ringPad,keys,calls};`)();
 for(const i of [1,2,3,5,6,7]) {
   duel.s.order=[i];duel.roundSetup();duel.objectiveTick(1/120);
   assert.ok(Object.keys(duel.s.field).length);
@@ -29,6 +30,30 @@ assert.equal(order.length,9);
 assert.deepEqual(order.slice(0,7).sort(),[0,1,2,3,5,6,7]);
 assert.notEqual(order[6],order[7]);
 console.log('OK  duel rules, objective ticks and shuffle bag');
+
+assert.equal(duel.ringPad.map(row=>row[1]).join(''),'WJKLUIO');
+const keysFor={leap:['KeyW','ArrowUp'],slash:['KeyJ','Space'],heavy:['KeyK'],block:['KeyL','KeyE'],
+  dash:['KeyU','ShiftLeft','ShiftRight'],power:['KeyI','KeyQ'],nova:['KeyO','KeyR']};
+duel.s.rule=8;duel.s.mode='fight';
+for(const [action,codes] of Object.entries(keysFor)) for(const code of codes) {
+  duel.calls.length=0;let prevented=0;
+  assert.equal(duel.ringKey({code,repeat:false,preventDefault:()=>prevented++}),true,code);
+  assert.deepEqual(duel.calls,[action],code);assert.equal(prevented,1,code);
+}
+duel.keys.clear();duel.calls.length=0;let prevented=0;
+assert.equal(duel.ringKey({code:'KeyJ',repeat:true,preventDefault:()=>prevented++}),true);
+assert.deepEqual(duel.calls,[]);assert.equal(duel.keys.size,0);assert.equal(prevented,1);
+duel.s.rule=7;prevented=0;
+assert.equal(duel.ringKey({code:'KeyW',repeat:false,preventDefault:()=>prevented++}),false);
+assert.equal(prevented,0);assert.deepEqual(duel.calls,[]);
+duel.s.rule=8;duel.s.mode='count';duel.keys.clear();prevented=0;
+assert.equal(duel.ringKey({code:'KeyJ',repeat:false,preventDefault:()=>prevented++}),true);
+assert.deepEqual(duel.calls,[]);assert.equal(prevented,1);
+const c={};duel.ringAxis(c);assert.equal(c.held,true);
+duel.ringKey({code:'Space',repeat:false,preventDefault:()=>{}});
+duel.keys.delete('KeyJ');duel.ringAxis(c);assert.equal(c.held,true);
+duel.keys.delete('Space');duel.ringAxis(c);assert.equal(c.held,false);
+console.log('OK  duel 8 key bindings, repeat guard, countdown hold and axis release');
 
 const work=mkdtempSync(join(tmpdir(),'StarBunny-modules-'));
 try {
