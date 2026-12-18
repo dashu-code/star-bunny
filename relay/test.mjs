@@ -55,6 +55,7 @@ test('大厅和两种身份的游戏页面可加载，不提供本机存档接�
   const lobby=await (await get('/')).text();
   assert.ok(lobby.includes('<title>好友联机 · 星际兔兔</title>'));
   assert.doesNotMatch(lobby,/星际兔兔快递/);
+  assert.doesNotMatch(lobby,/\bid="join"/, '避免浏览器跳转 #join 时把焦点从房号框移走');
   new Script(await (await get('/room.js')).text());
   for (const role of ['guest','host']) {
     const response=await get('/play/'+role);
@@ -171,12 +172,16 @@ test('好友房战绩、远征均使用独立浏览器键，不请求本机备�
 });
 
 function lobbyPage(localStorage, suffix='') {
-  const nodes=new Map(), sockets=[], timers=new Set();
+  const nodes=new Map(), sockets=[], timers=new Set(), on={keydown:[],hashchange:[]};
   let clipboard='', url='';
+  const doc={activeElement:null,addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
   const element=id=>{
-    if (!nodes.has(id)) nodes.set(id,{value:'',setAttribute(){},removeAttribute(){},replaceChildren(){},append(){},classList:{toggle(){}}});
+    if (!nodes.has(id)) nodes.set(id,{value:'',tagName:['code','nickname','password'].includes(id)?'INPUT':'DIV',isContentEditable:false,
+      setAttribute(){},removeAttribute(){},replaceChildren(){},append(){},classList:{toggle(){}},
+      focus(){doc.activeElement=this},select(){}});
     return nodes.get(id);
   };
+  doc.getElementById=element;
   class Socket {
     constructor(address){ this.address=address.href; this.sent=[]; sockets.push(this); }
     open(){ this.readyState=1; this.onopen(); }
@@ -184,14 +189,19 @@ function lobbyPage(localStorage, suffix='') {
     receive(data){ this.onmessage({data:'@'+JSON.stringify(data)}); }
     close(){ this.readyState=3; this.onclose(); }
   }
-  const window={};
+  const window={addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
   runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8'),{
     window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+suffix),URL,performance,
-    document:{getElementById:element},history:{replaceState:(_,__,v)=>{url=v}},
+    document:doc,history:{replaceState:(_,__,v)=>{url=v}},
     navigator:{clipboard:{writeText:text=>{clipboard=text}}},
     setTimeout:(fn,ms)=>{const entry={fn,ms};timers.add(entry);return entry},clearTimeout:id=>timers.delete(id)
   });
-  return {element,window,sockets,timers,get clipboard(){return clipboard},get url(){return url}};
+  const keydown=(key,init={})=>{
+    const target=init.target || doc.activeElement || {tagName:'BODY',isContentEditable:false};
+    const event={ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,isComposing:false,preventDefault(){},...init,key,target};
+    for (const cb of on.keydown) cb(event);
+  };
+  return {element,window,document:doc,sockets,timers,keydown,get clipboard(){return clipboard},get url(){return url}};
 }
 
 test('网页：建房与邀请加入共用上次成功的昵称，改名、失败、重连及禁用存储',()=>{
@@ -262,6 +272,7 @@ test('独立子路径：邀请保留入口，不夹带查询参数、密码或�
   const page=lobbyPage({getItem:()=>null,setItem(){}},'friends/test/?ignored=1#654321');
   const {element,sockets}=page;
   assert.equal(element('code').value,'654321');
+  assert.equal(element('joinLink').href,'https://friends.example/friends/test/#join');
   element('nickname').value='队员';
   element('entry').onsubmit({preventDefault(){}});
   const ws=sockets[0];ws.open();
@@ -273,5 +284,69 @@ test('独立子路径：邀请保留入口，不夹带查询参数、密码或�
   await element('copy').onclick();
   assert.equal(page.clipboard,'https://friends.example/friends/test/#654321');
   ws.receive({type:'end',reason:'closed'});
-  assert.equal(page.url,'/friends/test/');
+  assert.equal(page.url,'/friends/test/#join');
+  assert.equal(element('code').value,'');
+});
+
+test('网页：私有子路径 #join 直接进入加入模式，手填房号提交仍走子路径',()=>{
+  const storage={getItem:k=>k==='starBunny.friends.nickname'?'薄荷':null,setItem(){}};
+  const page=lobbyPage(storage,'friends/test/?ignored=1#join');
+  const {element,document,sockets}=page;
+  assert.equal(element('nickname').value,'薄荷');
+  assert.equal(element('code').value,'');
+  assert.equal(element('number').hidden,false);
+  assert.equal(element('code').disabled,false);
+  assert.equal(element('modes').hidden,true);
+  assert.equal(document.activeElement,element('code'));
+  assert.equal(element('joinLink').href,'https://friends.example/friends/test/#join');
+  assert.equal(sockets.length,0);
+  element('code').value='123456';
+  element('entry').onsubmit({preventDefault(){}});
+  const ws=sockets[0]; ws.open();
+  assert.equal(ws.address,'wss://friends.example/friends/test/relay');
+  assert.deepEqual(ws.sent[0],{type:'join',code:'123456',name:'薄荷',password:''});
+});
+
+test('网页：根地址默认建房，J/j 与 join 按钮进入加入模式并同步 #join，输入或对局中不触发',()=>{
+  const page=lobbyPage({getItem:()=>null,setItem(){}});
+  const {element,document,keydown}=page;
+  const click=id=>{element(id).focus();element(id).onclick()};
+  const joinMode=()=>{
+    assert.equal(element('modes').hidden,true);
+    assert.equal(element('number').hidden,false);
+    assert.equal(element('code').disabled,false);
+    assert.equal(page.url,'/#join');
+  };
+  assert.equal(element('modes').hidden,false);
+  assert.equal(element('number').hidden,true);
+  assert.equal(element('code').disabled,true);
+  keydown('J'); joinMode();
+  click('create');
+  assert.equal(element('modes').hidden,false);
+  assert.equal(element('number').hidden,true);
+  assert.equal(element('code').disabled,true);
+  assert.equal(page.url,'/');
+  keydown('j'); joinMode();
+  click('create');
+  click('joinTab'); joinMode();
+  click('create');
+  assert.equal(page.url,'/');
+  element('nickname').focus(); keydown('j');
+  document.activeElement={tagName:'DIV',isContentEditable:true}; keydown('j');
+  document.activeElement=null;
+  for (const init of [{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{repeat:true},{isComposing:true},{keyCode:229}]) keydown('j',init);
+  assert.equal(element('modes').hidden,false);
+  assert.equal(element('number').hidden,true);
+  assert.equal(element('code').disabled,true);
+  assert.equal(page.url,'/');
+  element('nickname').value='队长'; element('password').value='临时测试';
+  element('entry').onsubmit({preventDefault(){}});
+  const ws=page.sockets[0]; ws.open();
+  ws.receive({type:'welcome',seat:0,mode:'party',code:'123456',locked:true,token:'temporary'});
+  assert.equal(element('session').hidden,false);
+  document.activeElement=null; keydown('j');
+  assert.equal(page.url,'/#123456');
+  assert.equal(element('lobby').hidden,true);
+  assert.equal(element('modes').hidden,false);
+  assert.equal(element('code').disabled,true);
 });

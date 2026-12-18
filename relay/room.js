@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const loopback = location.hostname==='127.0.0.1';
 // Keep links, game frames and the socket under the same private mount, never copy search parameters.
 const lobbyURL = new URL('./',location.href);
+const joinPath=lobbyURL.pathname+'#join';
 const nicknameKey='starBunny.friends.nickname';
 const validName=name=>name.length>0 && name.length<=16 && !/[\p{Cc}\p{Cf}<>]/u.test(name);
 try {
@@ -21,25 +22,46 @@ const messages = {
 let joining=false, mode='party', connection=null, room=null, retry, deadline=0, pingAt=0;
 const action = data => connection.send('@'+JSON.stringify(data));
 function select(join) {
+  if (connection || room) return;
+  if (joining!==join) $('password').value='';
   joining=join;
+  $('quickJoin').hidden=!join;
+  history.replaceState(null,'',join?joinPath:lobbyURL.pathname);
   $('create').setAttribute('aria-pressed', String(!join));
-  $('join').setAttribute('aria-pressed', String(join));
+  $('joinTab').setAttribute('aria-pressed', String(join));
   $('modes').hidden=join;
   $('number').hidden=$('code').disabled=!join;
   $('enter').textContent=join?'加入房间 →':'创建房间 →';
   $('message').textContent='';
+  if (join) { $('code').focus(); $('code').select(); }
 }
 function choose(id) {
   mode=id;
   for (const key of ['party','duel']) $(key).setAttribute('aria-pressed',String(id===key));
 }
 $('create').onclick=()=>select(false);
-$('join').onclick=()=>select(true);
+$('joinTab').onclick=()=>select(true);
 $('party').onclick=()=>choose('party');
 $('duel').onclick=()=>choose('duel');
 $('scope').textContent=loopback ? '本机预览 · 请在同一台电脑另开标签页加入，外地好友暂时无法访问。' : '公网好友房 · 不用同一 Wi-Fi。邀请链接仅发给信任的好友，房主请保持页面在前台。';
-if (/^#[1-9]\d{5}$/.test(location.hash)) $('code').value=location.hash.slice(1);
-select(!!$('code').value);
+// 房间邀请只预填一次。收藏和快捷方式都指向空白加入页，不携带本局信息。
+function openLobby() {
+  if (connection || room) return;
+  const code=/^#[1-9]\d{5}$/.test(location.hash) ? location.hash.slice(1) : '';
+  $('code').value=code;
+  select(location.hash==='#join' || !!code);
+}
+window.addEventListener('hashchange',openLobby);
+document.addEventListener('keydown',e=>{
+  if (connection || room || e.defaultPrevented || e.repeat || e.isComposing || e.keyCode===229 ||
+      e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !/^[jJ]$/.test(e.key) ||
+      e.target.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  e.preventDefault();
+  select(true);
+});
+$('joinLink').href=lobbyURL.origin+joinPath;
+$('joinLink').onclick=e=>{ e.preventDefault(); select(true); };
+openLobby();
 choose(mode);
 
 function roster(players) {
@@ -65,6 +87,7 @@ function roster(players) {
 function finish(reason) {
   clearTimeout(retry);
   const old=connection;
+  if (room) $('code').value='';
   connection=room=null;
   old?.close();
   $('enter').disabled=false;
@@ -73,7 +96,7 @@ function finish(reason) {
   $('game').removeAttribute('src');
   window.friendRoom=null;
   $('message').textContent=messages[reason] || messages.offline;
-  history.replaceState(null,'',lobbyURL.pathname);
+  history.replaceState(null,'',joining?joinPath:lobbyURL.pathname);
 }
 // 同源游戏沿用原有收发接口。凭据只在这一页内存中，绝不放入 URL 或浏览器存档。
 function transport() {
