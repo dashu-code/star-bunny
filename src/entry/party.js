@@ -1,4 +1,4 @@
- document.title='小队派对 · 星际兔兔快递';
+ document.title='小队派对 · 星际兔兔';
  document.head.querySelector('style').remove();
  document.body.replaceChildren(document.getElementById('partyPage').content.cloneNode(true));
  const role='__ROOM_ROLE__',links='__ROOM_LINKS__',online=role==='host'||role==='guest',host=role!=='guest';

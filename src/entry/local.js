@@ -1,7 +1,7 @@
 // 本机插件只在被选中后运行。切换入口会重载页面，销毁本局作用域。
 const game = gameModules.local.find(g=>g.id===initialRoute.choice);
 document.head.querySelector('style').remove();
-document.title = game.name+' · 星际兔兔快递';
+document.title = game.name+' · 星际兔兔';
 document.body.innerHTML = `<style>
  *{box-sizing:border-box}body{margin:0;background:#11152a;color:#f7f8ff;font:16px/1.6 system-ui,sans-serif}
  main{width:min(940px,94vw);margin:5vh auto}header{display:flex;gap:20px;align-items:center;flex-wrap:wrap}

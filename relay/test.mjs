@@ -52,7 +52,9 @@ async function setup(t, options={}) {
 test('大厅和两种身份的游戏页面可加载，不提供本机存档接口',async t=>{
   const {origin}=await setup(t);
   const get=path=>fetch(origin+path);
-  assert.match(await (await get('/')).text(),/好友联机/);
+  const lobby=await (await get('/')).text();
+  assert.ok(lobby.includes('<title>好友联机 · 星际兔兔</title>'));
+  assert.doesNotMatch(lobby,/星际兔兔快递/);
   new Script(await (await get('/room.js')).text());
   for (const role of ['guest','host']) {
     const response=await get('/play/'+role);
@@ -72,12 +74,12 @@ test('四人派对：密码、满房、席位、催促、移除与新成员代�
   await h.join('队友','不匹配','password');
   const team=[h];
   for (let i=1;i<4;i++) {
-    const guest=await h.join('快递员'+i,'临时测试');
+    const guest=await h.join('领航员'+i,'临时测试');
     assert.equal(guest.seat,i);
     team.push(guest);
     for (const p of team) {
       const list=await p.roster();
-      assert.equal(list[i].name,'快递员'+i);
+      assert.equal(list[i].name,'领航员'+i);
       await p.expect('M'+[1,2,3,4].map((n,j)=>j<=i?n:0).join(','));
     }
   }

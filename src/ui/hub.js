@@ -44,7 +44,7 @@ function tile(area,game){
 function renderDirectory(focus=false){
  const area=guest?null:areas.find(a=>'#'+a.id===location.hash);
  const title=guest?'返回房间':area?.name||'游戏大厅';
- document.title=title+' · 星际兔兔快递';
+ document.title=title+' · 星际兔兔';
  $('heading').textContent=title;$('caption').textContent=guest?'ROOM':area?.en||'GAME LOBBY';
  $('shuffle').hidden=!!area||guest;
  $('sections').hidden=!area;

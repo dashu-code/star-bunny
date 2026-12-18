@@ -71,7 +71,7 @@ export async function start({port=18733, publicOrigin='', ...limits}={}) {
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const {origin}=await start({port:Number(process.env.BUNNY_PORT||18733),publicOrigin:process.env.PUBLIC_ORIGIN});
-  console.log('星际兔兔快递 · 好友房预览：'+origin+'  （Ctrl+C 停止）');
+  console.log('星际兔兔 · 好友房预览：'+origin+'  （Ctrl+C 停止）');
   if (process.argv.includes('--open') && process.platform==='win32' && !process.env.PUBLIC_ORIGIN) {
     execFile('explorer.exe',[origin],{windowsHide:true},()=>{});
   }

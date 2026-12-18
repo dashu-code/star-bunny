@@ -20,6 +20,10 @@ assert.equal(existsSync(join(root,'一键更新.cmd')), production);
 const pages = ['星际兔兔快递.html', '极夜疾驰-AI对战.html', '经典单人.html'];
 for (const name of pages) {
   const html = readFileSync(join(root, name), 'utf8');
+  assert.match(html, /<title>[^<]+星际兔兔<\/title>/);
+  // 兼容旧版更新器和本地存档：返回链接仍指向原文件，页面展示用新名称。
+  if (name !== pages[0]) assert.ok(html.includes(`href="${pages[0]}#home"`));
+  assert.doesNotMatch(html.replaceAll(pages[0], '').replace(/<\/?em>/g, ''), /星际兔兔快递/);
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.ok(scripts.length > 0);
   for (const [, code] of scripts) new Script(code, { filename: name });
@@ -89,7 +93,7 @@ try {
   for (const name of [...pages,'room.cs']) copyFileSync(join(root,name),join(work,name));
   const a = await startServer(), b = await startServer();
   const guest = new URL('../',a);
-  for (const [url,needle] of [[a,"role='host'"],[guest,"role='guest'"],[new URL('practice',a),"role='practice'"],[new URL('solo',a),'极夜疾驰'],[new URL(pages[2],a),'星际兔兔快递']]) {
+  for (const [url,needle] of [[a,"role='host'"],[guest,"role='guest'"],[new URL('practice',a),"role='practice'"],[new URL('solo',a),'极夜疾驰'],[new URL(pages[2],a),'<title>经典单人 · 星际兔兔</title>']]) {
     const res = await fetch(url);
     assert.ok(res.ok && (await res.text()).includes(needle),String(url));
   }
