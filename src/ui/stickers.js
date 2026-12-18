@@ -42,6 +42,12 @@ function faceArt(k){
  <path d="M14 70Q45 103 99 72Q83 113 30 94Q13 87 14 70Z" stroke="none" fill="#800d3626"/>
  <path d="M20 73l7 1m57 0 7-1" stroke="#e2325588" stroke-width="7"/>${r.art}</g></svg>`;
 }
+function showBurst(slot,p,k,word=reactions[k].word){
+ const speaker=friendRoom?names[p]:p===me?'你':online?'室友':'AI';
+ slot.setAttribute('aria-label',speaker+'：'+word);
+ slot.innerHTML='<div class="stampPop">'+burstArt(p,k,word)+'</div>';
+ if(friendRoom)slot.querySelector('[data-speaker]').textContent=shortName(speaker,4);
+}
 function burstArt(p,k,word=reactions[k].word){
  const r=reactions[k],speaker=p===me?'你':online?'室友':'AI',seat=online?`  /  ${p+1}P`:'';
  const stars='<path fill="#fff" d="M19 18l2 7 8 3-8 2-2 8-3-8-7-2 7-3ZM290 65l3 9 9 3-9 3-3 9-3-9-9-3 9-3ZM117 9l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>';
@@ -56,7 +62,7 @@ function burstArt(p,k,word=reactions[k].word){
  <text y="22" fill="${r.color}" stroke="#121020" stroke-width="9" font-size="49" textLength="154" lengthAdjust="spacingAndGlyphs">${word}</text>
  <text y="17" fill="#fff" stroke="#fff" stroke-width=".65" font-size="49" textLength="154" lengthAdjust="spacingAndGlyphs">${word}</text>
  </g>
- <g transform="translate(${p?93:134} 10)"><path d="M9 0H96L87 25H0Z" fill="${team[p]}" stroke="#120f1b" stroke-width="3"/><text x="48" y="19" text-anchor="middle" font-size="18" fill="#15111e" font-weight="950">${speaker}${seat}</text></g></svg>`;
+ <g transform="translate(${p?93:134} 10)"><path d="M9 0H96L87 25H0Z" fill="${team[p]}" stroke="#120f1b" stroke-width="3"/><text data-speaker x="48" y="19" text-anchor="middle" font-size="18" fill="#15111e" font-weight="950">${speaker}${seat}</text></g></svg>`;
 }
 // Match channel: the room owner accepts only a whitelisted sticker and publishes
 // its ID once. Snapshot replays neither retrigger the sound nor reset the timer.
@@ -105,9 +111,8 @@ function stampView(){
 }
 function showStamp(p,k){
  const slot=$('stamp'+p);hideStamp(p);slot.hidden=false;
- slot.setAttribute('aria-label',`${p===me?'你':online?'室友':'AI'}：${reactions[k].word}`);
  slot.style.setProperty('--popColor',reactions[k].color);
- slot.innerHTML='<div class="stampPop">'+burstArt(p,k)+'</div>';
+ showBurst(slot,p,k);
  const pilot=s.p[p];pulses[p]={time:performance.now(),x:pilot.x,y:pilot.y,color:reactions[k].color};
  stampTimers[p]=setTimeout(()=>hideStamp(p),stickerLife);
  const pitch=[395,740,259,462,545,885][k];tone(pitch,.18,.042,pitch*([1.9,1.5,2.5,.45,.67,1.65][k]));
@@ -164,9 +169,8 @@ function stampWaves(){
 function finishSticker(p,k,word=reactions[k].word){
  if(!openMic||s.mode!=='result'||(quiet&&p!==me))return;
  const slot=$('finish'+p);
- slot.setAttribute('aria-label',`${p===me?'你':online?'室友':'AI'}：${word}`);
  slot.style.setProperty('--flashColor',reactions[k].color);
- slot.innerHTML='<div class="stampPop">'+burstArt(p,k,word)+'</div>';
+ showBurst(slot,p,k,word);
 }
 function clearFinish(p){const el=$('finish'+p);el.replaceChildren();el.removeAttribute('aria-label')}
 function showOutcome(p){

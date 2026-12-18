@@ -1,4 +1,18 @@
 // Vector staging art is drawn once. Only live couriers, objectives and effects animate.
+// 当前房间可有人观战或接替旧座，战斗中的名字要与开局时的玩家 ID 一致。
+function partyName(i,fallback=(i+1)+'P'){
+ if(!friendRoom)return fallback;
+ const p=s.phase==='lobby'?null:pilot(i);
+ const id=p?p.id:s.roster[i];
+ if(id){
+  const name=friendRoom.nickname?.(i,id);
+  if(name)return p&&isBot(p)&&s.phase!=='end'?name+' · AI':name;
+  if(p&&s.phase==='end')return '已离开';
+  if(!p)return i?'队友':'房主';
+ }
+ return p||inLine(i)?'AI '+(i+1):'等待加入';
+}
+function partyTag(i,limit=6){return shortName(partyName(i),limit)}
 function line(x,y,X,Y,c,w=2){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
 function label(str,x,y,c='#fff',bg='#0a142aff',size=16){const w=(str.length+1.45)*size;rr(x-w/2,y-size*.91,w,size*1.82,7,bg,c+'44');text(str,x,y,size,c)}
 function ring(o,r,c,t){disk(o.x,o.y,r,c+'11',c+'98',2);g.save();g.setLineDash([15,12]);g.lineDashOffset=-t*21;disk(o.x,o.y,r-6,null,c+'84',2);g.restore()}
@@ -71,7 +85,7 @@ function objectives(t){
 function courierArt(p,t){
  const {i,x,y}=p,c=side(i),self=i===me&&!isBot(p),hot=i===s.hot;
  if(p.zone){ring(p.zone,p.skin===1?158:32,violet,t);if(p.skin===5)label('Q',p.zone.x,p.zone.y,violet)}
- if(p.down){ring(p,86,amber,t);disk(x,y,28,'#11223dcb',amber,2);text('+',x,y,36,amber);meter(x-35,y+36,70,6,p.revive/1.2,mint);label((i+1)+'P · '+Math.ceil(p.down)+'s',x,y-45,amber);return}
+ if(p.down){ring(p,86,amber,t);disk(x,y,28,'#11223dcb',amber,2);text('+',x,y,36,amber);meter(x-35,y+36,70,6,p.revive/1.2,mint);label(partyTag(i,5)+' · '+Math.ceil(p.down)+'s',clamp(x,99,W-99),y-45,amber);return}
  if(p.burst||p.wind){line(x,y,x-p.dx*129,y-p.dy*129,c+'44',32);line(x,y,x-p.dx*111,y-p.dy*111,c+'88',7)}
  glow(x,y,59,c+'79');oval(x,y+22,28,8,'#0b112395',c,2);
  if(safe(p)||p.slow)disk(x,y,43,(p.gold?amber:p.slow?violet:cyan)+'2d',p.gold?amber:p.slow?violet:cyan,3);
@@ -80,7 +94,7 @@ function courierArt(p,t){
  if(p.carry)gem(x+29,y-19,.2,.73);
  if(hot){core(x+(x>1125?-35:35),y-19,t,.61);if(s.lock)disk(x,y,48,null,amber,3)}
  const top=y>159?y-52:y+57;
- label((i+1)+'P'+(self?' 你':isBot(p)?' AI':''),clamp(x,47,1153),top,self?'#081329':c,self?c:'#0a132a',14);
+ label(partyTag(i)+(self?' 你':!friendRoom&&isBot(p)?' AI':''),clamp(x,friendRoom?72:47,W-(friendRoom?72:47)),top,self?'#081329':c,self?c:'#0a132a',14);
 }
 function scoreHud(){
  const mid=s.mode===0?`${s.stage+1}/3  ${mission[s.stage]}`:s.mode===1?'轨道拉锯':`过载  ${s.stage+1}/6`;
@@ -91,12 +105,12 @@ function scoreHud(){
   const x=(order.length===2?[252,722]:[15,252,722,959])[j],c=side(p.i),id=p.i;
   rr(x,9,226,65,11,c+'10',id===me?c:c+'47',id===me?2:1);
   rabbit(id,x+30,45,.21,1,-.09,0,true,p.skin);
-  text(`${id+1}P · `+(isBot(p)?'AI':id===me?'你':looks[p.skin][0]),x+58,30,18,c,'left');
+  text(friendRoom?partyTag(id,s.mode===1?8:5):`${id+1}P · `+(isBot(p)?'AI':id===me?'你':looks[p.skin][0]),x+58,30,18,c,'left');
   if(!s.mode){for(let k=0;k<4;k++)rr(x+58+k*37,48,32,9,3,k<p.hp?c:'#d1ddff2a');if(p.down)text('倒地',x+210,30,16,pink,'right')}
   else{text(s.mode===1?`${blue(id)?'蓝 →':'红 ←'}  推车 ${p.score}s`:id===s.hot?'持核 · 快传！':'过载 '+p.burn+' 次',x+58,55,15,id===s.hot?pink:'#bdc9e8','left');if(s.mode===2)text(p.score,x+209,32,25,amber,'right')}
  }
  const p=pilot(me),mine=p&&!isBot(p);
- const task=!s.mode?['拾取晶体 → 送回中央','留在绿圈内护送方舟','进入大圈自动射击 · 靠近队友增伤'][s.stage]:s.mode===1?(blue(me)?'蓝队 → 往右推车':'红队 ← 往左推车'):me===s.hot?'你持核！碰到别人转移':'躲开 '+(s.hot+1)+'P · 捡晶体加分';
+ const task=!s.mode?['拾取晶体 → 送回中央','留在绿圈内护送方舟','进入大圈自动射击 · 靠近队友增伤'][s.stage]:s.mode===1?(blue(me)?'蓝队 → 往右推车':'红队 ← 往左推车'):me===s.hot?'你持核！碰到别人转移':'躲开 '+partyTag(s.hot,10)+' · 捡晶体加分';
  text(mine?(p.down?'等待队友救援':task):'观战中 · 下一场加入',24,622,20,mine&&me===s.hot?pink:'#eef5ff','left');
  if(!s.mode&&s.boss){meter(410,620,139,8,s.boss.hp/s.boss.max,pink);text('守卫 '+Math.ceil(100*s.boss.hp/s.boss.max)+'%',480,605,14,pink)}
  if(!s.mode&&!s.boss)text('红圈预警 · 注意闪避',454,622,16,amber);
@@ -106,7 +120,7 @@ function scoreHud(){
 }
 function roundOverlay(){
  const count=s.phase==='count',rest=s.phase==='rest';if(!count&&!rest&&!s.paused)return;
- let title=count?(!s.mode?`第 ${s.stage+1} 关 · `+mission[s.stage]:s.mode===1?'轨道拉锯 · 2 对 2':`第 ${s.stage+1} 轮 · ${s.hot+1}P 持核`):!s.mode?mission[s.stage]+' · 完成':`${s.hot+1}P 过载 · 其余人 +3 分`;
+ let title=count?(!s.mode?`第 ${s.stage+1} 关 · `+mission[s.stage]:s.mode===1?'轨道拉锯 · 2 对 2':`第 ${s.stage+1} 轮 · ${partyTag(s.hot,9)} 持核`):!s.mode?mission[s.stage]+' · 完成':`${partyTag(s.hot,7)} 过载 · 其余人 +3 分`;
  let sub=!s.mode?['碰到晶体自动拾取，送回中央绿圈','至少一人在绿圈内，护送方舟穿越封锁','进入大圈自动开火，靠近队友伤害提高'][s.stage]:s.mode===1?'站进车圈 · 蓝队向右，红队向左':'带核碰人转移 · 躲过爆炸 +3，捡晶体 +1';
  if(rest)sub=!s.mode?'下一关 · '+mission[s.stage+1]+'　/　全队回满生命':'下一轮即将开始 · 按 1–6 发送表情';
  if(rift()){title=`第 ${s.stage+1} 站 · ${s.boss?riftBossName(s.fight.run):riftTaskName(s.fight.kind)}`;sub=riftTasks[s.fight.kind]}else if(voyage()){const f=s.fight;title=`第 ${s.stage+1} 站 · ${f.kind===6?world()[1]:assignments[f.kind][0]}`;sub=assignments[f.kind][2]+(hold()?" · 守住中央反应堆":" · 靠近自动射击")}if(mellow()){title=modeNames[s.mode]+' · 45 秒';sub=gentle[s.mode-3].hint}if(s.paused){title='比赛暂停';sub=host?'按 P 继续，或点击上方返回大厅':'等房主继续比赛'}

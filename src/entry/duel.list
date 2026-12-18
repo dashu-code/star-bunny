@@ -1,4 +1,5 @@
 // @part entry/duel
+// @part ui/nicknames
 // @shared
 // @part network/state
 // @part ui/ready

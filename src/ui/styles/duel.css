@@ -257,3 +257,12 @@ body.ringPlay footer{justify-content:center!important}
 @media (max-width:670px){#garage .deck{grid-template-columns:1fr}#garage #briefBlock,#garage #powerInfo{min-height:0;padding:8px 10px}#garage #circuitList button{min-height:39px;padding:4px}#garage #circuitList .circuitIcon{height:28px;width:28px}#garage #ruleTip,#garage #powerTip{font-size:12px}#garage #paintList canvas{max-width:64px}#mobile button{padding-inline:14px}}
 @media (orientation:landscape) and (max-height:550px) and (pointer:coarse){body.play #touch #cast,.active #mobile #cast{position:absolute;right:8px;bottom:calc(100% + 6px)}}
 #career #diskStatus{color:var(--accent);font-size:13px;margin-top:12px}#career #guestRestore{margin-top:8px;font-size:13px}#career #restoreCode{font:700 15px monospace;user-select:text}#career #restoreBtn{font-size:12px;padding:6px 8px}
+
+/* 公网昵称可长达 16 个字。优先保留身份、角色和准备标记。 */
+.namedDuel .name{max-width:42cqw}
+.namedDuel .name i{font-family:inherit;font-style:normal}
+.namedDuel .name span,.namedDuel #quotes b,#menu.result h1.winner span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.namedDuel .name i,.namedDuel .name small,#menu.result h1.winner b{flex:none}
+#menu.result h1.winner{display:flex;justify-content:center;max-width:39cqw;font-size:min(6cqw,calc(37cqw / var(--letters)));line-height:1.45;top:19%;transform:translateY(-50%) skewX(-9deg) rotate(-3deg)}
+.namedDuel #quotes b{max-width:38%}
+.namedDuel #notice{max-width:94%;white-space:normal;overflow-wrap:anywhere}

@@ -18,23 +18,36 @@ function assets() {
   if (!game.includes('__ROOM_TRANSPORT__') || !game.includes('__ROOM_ROLE__')) {
     throw Error('请先在项目根目录运行 node tools/build.mjs，再启动好友房。');
   }
-  // 两份固定页面只决定 UI。角色、模式、席位一律以中继的连接身份为准。
-  for (const role of ['guest','host']) {
-    const html = game.replaceAll('__ROOM_TRANSPORT__','friends')
-      .replaceAll('__ROOM_ROLE__',role).replaceAll('__ROOM_LINKS__','')
-      .replace('</head>','<style>#back,#solo,#night,.squadLink{display:none!important}</style></head>');
+  // 与大厅使用同一份构建目录；仅接收已装配的联机引擎和稳定 slot。
+  const catalog = JSON.parse(game.match(/^const gameModules = (.*);$/m)[1]);
+  const choices = new Set(['party','duel'].flatMap(engine=>catalog[engine].map(g=>engine+'/'+g.slot)));
+  function page(id,html) {
+    // 主页面在脚本末尾才装配目标视图。慢网下不能先展示模板中的本地双人准备页。
+    html=html.replace('</head>',`<style>
+      html:not(.mounted) body{visibility:hidden}
+      html:not(.mounted)::after{content:'星际兔兔　·　加载中…';position:fixed;inset:0;display:grid;place-items:center;background:#090f20;color:#85fbe1;font:600 16px system-ui}
+    </style></head>`).replace('</script>',"\ndocument.documentElement.classList.add('mounted');\n</script>");
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
     const hash = createHash('sha256').update(script.replaceAll('\r\n','\n')).digest('base64');
-    files.set('/play/'+role,['text/html',html,hash]);
+    files.set('/play/'+id,['text/html',html,hash]);
   }
-  return files;
+  for (const role of ['hub','guest','host']) {
+    page(role, game.replaceAll('__ROOM_TRANSPORT__','friends')
+      .replaceAll('__ROOM_ROLE__',role).replaceAll('__ROOM_LINKS__','')
+      .replace('</head>','<style>#back,#solo,#night,.squadLink{display:none!important}</style></head>'));
+  }
+  // 单机只提供这两个独立页面，不开放静态目录、Windows 服务或磁盘存档接口。
+  for(const [id,file] of [['ai','极夜疾驰-AI对战.html'],['classic','经典单人.html']]){
+    page(id,read('../dist/play/兔兔对战/'+file).replace('href="星际兔兔快递.html#home"','href="hub#solo"'));
+  }
+  return {files,choices};
 }
 
 export async function start({port=18733, publicOrigin='', ...limits}={}) {
   if (publicOrigin && (!publicOrigin.startsWith('https://') || new URL(publicOrigin).origin!==publicOrigin)) {
     throw Error('PUBLIC_ORIGIN 只允许不带路径和末尾斜杠的 HTTPS 来源');
   }
-  const files=assets();
+  const {files,choices}=assets();
   const origin=()=>publicOrigin || `http://127.0.0.1:${server.address().port}`;
   const allowed=req=>req.headers.host===new URL(origin()).host;
   const server=createServer((req,res)=>{
@@ -52,7 +65,7 @@ export async function start({port=18733, publicOrigin='', ...limits}={}) {
     res.end(body);
   });
   const wss = new WebSocketServer({noServer:true, maxPayload:128*1024, perMessageDeflate:false});
-  const {sweep} = manageRooms(wss,limits);
+  const {sweep} = manageRooms(wss,{...limits,choices});
   server.on('upgrade',(req,socket,head)=>{
     if (!allowed(req) || req.headers.origin!==origin() || req.url!=='/relay' || wss.clients.size>=80) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');

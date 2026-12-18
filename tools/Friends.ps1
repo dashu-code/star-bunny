@@ -8,7 +8,8 @@ if ($version -notmatch '^\d+\.\d+\.\d+$') { throw '请检查版本号。' }
 $files = @(
     'VERSION','启动好友房预览.cmd','docs/friends/README.md','docs/friends/QA.md',
     'relay/package.json','relay/package-lock.json','relay/server.mjs','relay/rooms.mjs',
-    'relay/index.html','relay/room.css','relay/room.js','dist/play/兔兔对战/星际兔兔快递.html'
+    'relay/index.html','relay/room.css','relay/room.js','dist/play/兔兔对战/星际兔兔快递.html',
+    'dist/play/兔兔对战/极夜疾驰-AI对战.html','dist/play/兔兔对战/经典单人.html'
 )
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem

@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 
 const read = file => readFileSync(new URL('../src/'+file, import.meta.url),'utf8');
 const controls = read('network/state.js') + read('ui/ready.js');
-function lobby(me, members, launchId='start') {
+function lobby(me, members, launchId='start',nameOf) {
   const classes = new Set(), notices = [], messages = [];
   const launch = {disabled:false, classList:{
     add:name=>classes.add(name), remove:name=>classes.delete(name),
@@ -12,17 +12,26 @@ function lobby(me, members, launchId='start') {
   }};
   const button = {}, s = {ready:[], clock:1.23456};
   const env = {
-    s, online:true, connected:true, me, members, launchId, now:0, writable:true,
+    s, online:true, connected:true, me, members, launchId, nameOf, now:0, writable:true,
     $:id => id===launchId ? launch : button, note:text=>notices.push(text), tone:()=>{},
     performance:{now:()=>env.now}, setTimeout:()=>{}, clearTimeout:()=>{},
     send(msg){if (!env.writable) return false; messages.push(msg); return true}
   };
   const ui = runInNewContext(controls+`
-    bindReadyReminder(launchId,me===0,()=>connected,()=>members)`,env);
+    bindReadyReminder(launchId,me===0,()=>connected,()=>members,nameOf)`,env);
   const sync = () => runInNewContext('sendSnapshot()',env);
   ui.update();
   return {env,s,button,launch,notices,classes,messages,sync,...ui};
 }
+
+const named=lobby(0,[1,3],'start',i=>i===1?'青柠':'月&兔');
+named.s.ready[1]=true;named.button.onclick();
+assert.equal(named.notices.at(-1),'已提醒 月&兔 准备');
+assert.doesNotMatch(named.messages[0],/青柠|月&兔/);
+const {playerMessage,shortName}=runInNewContext(read('ui/nicknames.js')+';({playerMessage,shortName})',{friendRoom:{}});
+assert.equal(playerMessage('1P、4P 并列第一',i=>i?'月&兔':'2P船长'),'2P船长、月&兔 并列第一');
+assert.equal(playerMessage('2P 进球！',()=> '月&兔'),'月&兔 进球！');
+assert.equal(shortName('阿🌟飞船兔',3),'阿🌟…');
 
 const h = lobby(0,[]);
 assert.ok(h.button.hidden && !h.classes.has('team-ready'));

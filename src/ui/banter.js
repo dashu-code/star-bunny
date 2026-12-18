@@ -12,7 +12,7 @@ let quiet=false,replyTimer=0,unlockTimer=0,sentIndex=-1,lastMic=[-Infinity,-Infi
 try{quiet=localStorage.nightQuiet==='1'}catch{}
 function printLine(who,str,dim,animate=false,art=null){
  const node=$('line'+who);node.className=dim?'dim':'';
- const b=document.createElement('b');b.textContent=who?(online?'室友':'AI'):'你';
+ const b=document.createElement('b');b.textContent=friendRoom?names[who?1-me:me]:who?(online?'室友':'AI'):'你';if(friendRoom)b.title=b.textContent;
  node.replaceChildren(b,document.createTextNode(str));
  if(!dim&&art){
   const mini=document.createElement('span');mini.className='quipFace';

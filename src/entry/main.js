@@ -5,6 +5,8 @@ const friendRoom='__ROOM_TRANSPORT__'==='friends' ? window.parent.friendRoom : n
 const hubRole='__ROOM_ROLE__';
 function mainRoute(hash,role){
  if(role!=='guest'&&gameModules.local.some(g=>hash==='#game/'+g.id))return {screen:'local',choice:hash.slice(6)};
+ // 公网大厅不能通过手改片段绕过房主切换流程。
+ if(role==='hub')return hash==='#practice'?{screen:'duel',choice:null}:{screen:'hub',choice:null};
  const match=/^#(party|duel)(?:\/(0|[1-9]\d*))?$/.exec(hash);
  if(match&&(match[2]===undefined||gameModules[match[1]][match[2]]))return {screen:match[1],choice:match[2]===undefined?null:Number(match[2])};
  return {screen:role==='guest'&&!hash?'duel':'hub',choice:null};

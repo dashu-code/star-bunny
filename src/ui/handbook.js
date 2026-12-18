@@ -61,12 +61,12 @@ function guideEntries({scope,role,vector,friends}){
   }
   const key=team?n:kind==='classic'?'classic':'duel';
   if(duel){
-   more.push(['皮肤和战术','在准备页点击「更换皮肤」，可预览角色技。均衡 / 突袭 / 坚守的冲刺与护盾冷却分别是 3 / 5 秒、2.2 / 6.5 秒、3.6 / 3.6 秒。擂台冷却减半。']);
+   more.push(['角色与战术','在准备页点击「更换角色」，可查看每个角色的专属技能。均衡 / 突袭 / 坚守的冲刺与护盾冷却分别是 3 / 5 秒、2.2 / 6.5 秒、3.6 / 3.6 秒。擂台冷却减半。']);
   }
   if(kind==='classic')more.push(['补给道具','胡萝卜护盾挡伤 5 秒，磁力吸星 6 秒，时钟减速 5 秒。冲刺冷却 3.1 秒，撞到陨石或彗星时可免伤。']);
   if(kind!=='classic')more.push(['表情与互动',team?'战斗、关间或结算时按 1–6 发表情，间隔 1.8 秒。按 M 屏蔽或恢复。':'对局和局间按 1–6 发表情，分别冷却 3 秒和 1.6 秒。赛后按 1–4 带大表情喊话，冷却 2.5 秒。按 M 屏蔽或恢复。']);
   more.push(['暂停与操作','长按 P 或暂停按钮 0.5 秒，恢复时轻按即可。'+(kind==='classic'?'':'长按全屏 0.6 秒后松开。')+(team?'小队仅房主能暂停。':duel?'双人联机时双方都需准备继续。':'')]);
-  if(friends)more.push(['好友房','使用上方房号或邀请链接加入，密码请另发。断线请勿刷新，席位保留 30 秒。两篇远征进度保存在房主当前浏览器。']);
+  if(friends&&(team||duel))more.push(['好友房','使用上方房号或邀请链接加入，密码请另发。断线请勿刷新，席位保留 30 秒。两篇远征进度保存在房主当前浏览器。']);
   else if((duel&&!vector)||team)more.push(['局域网联机','同一局域网下仅房主运行「双击开房.cmd」，选好玩法再复制邀请链接，室友用浏览器打开。改规则后需重新准备。'+(team?'请保留 #party。开局后新加入者先观战，断线由 AI 暂代。':'联机对战不套用 AI 难度。')]);
   const group=area.name;
   const search=[group,name,item.tag,item.brief,goal,tip,'难度',...controls.flat(),...more.flat(),n===6&&duel?'足球':'',key==='duel'?'AI 陪练':''].join(' ').toLowerCase();
@@ -109,7 +109,11 @@ function showHandbook(options){
   if(launch){
    action.href=item.href;action.textContent=item.engine==='arcade'?'选择谜题　→':key==='local'?'开始游戏　→':'进入准备　→';
    action.setAttribute('aria-label',item.engine==='arcade'?'选择益智街机谜题':'进入'+name+(key==='local'?'':'准备'));
-   action.onclick=()=>{launch(item);book.close()};
+   if(options.blocked?.(item)){
+    action.removeAttribute('href');action.setAttribute('aria-disabled','true');
+    action.textContent='双人限 2 人';action.setAttribute('aria-label','房内超过 2 人，无法选择双人对抗');
+   }else action.removeAttribute('aria-disabled');
+   action.onclick=()=>{const follow=launch(item);book.close();return follow};
   }
   const term=input.value.trim().toLowerCase();
   if(term.length>=2&&![name,goal,tip,...controls.flat()].some(str=>str.toLowerCase().includes(term))){

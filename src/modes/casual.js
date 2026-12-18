@@ -56,10 +56,10 @@ function drawMellow(t){
  for(const [j,a] of s.p.entries()){
   const x=(s.p.length===2?[252,722]:[15,252,722,959])[j],col=side(a.i);
   rr(x,10,226,63,12,col+'12',a===p?col:col+'4d',1.5);rabbit(a.i,x+30,44,.2,1,-.08,0,true,a.skin);
-  text(`${a.i+1}P · `+(isBot(a)?'AI':mine&&p===a?'你':looks[a.skin][0]),x+58,30,17,col,'left');text(m.unit+' × '+a.got,x+58,54,15,'#b5c4da','left');text(a.score,x+208,42,25,'#fff','right');
+  text(friendRoom?partyTag(a.i,5):`${a.i+1}P · `+(isBot(a)?'AI':mine&&p===a?'你':looks[a.skin][0]),x+58,30,17,col,'left');text(m.unit+' × '+a.got,x+58,54,15,'#b5c4da','left');text(a.score,x+208,42,25,'#fff','right');
  }
  const sum=tally(),r=medal(sum,s.goal),goal=s.goal*[1,1.5,2,2][r];
- text(mine?m.hint:'观战中 · 跟随 1P',23,622,19,'#e0e9ff','left');
+ text(mine?m.hint:'观战中 · 跟随 '+partyTag(p.i),23,622,19,'#e0e9ff','left');
  text(`小队 ${sum} / ${goal}`,618,610,17,c);meter(461,631,315,8,sum/goal,c);
  for(let i=0;i<3;i++)glint(810+i*22,622,11,i<r?amber:'#475676');
  text(`个人最佳  ${bestFor(s.mode)} 分`,1172,622,18,amber,'right');roundOverlay();

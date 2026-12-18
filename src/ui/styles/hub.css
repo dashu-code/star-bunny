@@ -163,3 +163,22 @@ nav:not([hidden])+.heading{margin:clamp(21px,3.6vh,48px) 0 10px}
 @media(max-width:760px){.heading #caption{display:none}.arcLibrary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.arcLibrary button{gap:9px;font-size:15px;min-height:70px;padding:0 10px}.arcLibrary svg{width:23px;height:23px}.arcLibrary small{font-size:11px}.arcPlay{display:block}.arcCopy b{font-size:17px}.arcCopy p{font-size:14px;min-height:0;margin:8px 0}.arcStats{padding:6px 0;font-size:16px}.arcTools{margin:10px 0}#arcBoard{max-width:370px;margin:auto}.arcTop h2{font-size:22px}}
 @media(max-width:530px){.heading{gap:6px}.heading button svg{display:none}.heading button{font-size:12px;padding:0 7px}.heading h1{font-size:21px}.heading h1:before{margin-right:15px}}
 @media(max-width:365px){.heading{flex-wrap:wrap}.heading h1:before,.arcLibrary svg{display:none}.arcLibrary button{justify-content:center}.arcTools{gap:4px}}
+
+/* 公网复用海报和分区，房间操作始终放在游戏列表上方。 */
+.roomActions{display:flex;align-items:center;gap:10px;margin-left:auto}
+.webHub .heading{gap:12px}
+.webHub #shuffle:not([hidden])+.roomActions{margin-left:0}
+#openRoom{color:#152138;background:var(--mint);border-color:#95ffe8}
+#joinRoom{border-color:#57688c;background:#243251}
+.roomActions kbd{font:600 12px system-ui;border:1px solid #95a5c9;padding:1px 5px;border-radius:5px}
+.webHub .mode[aria-disabled]{opacity:.56;cursor:not-allowed;transform:none}
+.webHub .practiceLink{font-weight:700;color:var(--mint);white-space:nowrap;margin-left:6px}
+@media(max-width:890px){
+ .webHub #caption{display:none}
+}
+@media(max-width:680px){
+ .webHub .heading{flex-wrap:wrap;gap:10px}
+ .roomActions{flex-basis:100%;gap:8px}.roomActions button{flex:1}
+ .webHub #sections{display:flex;flex-wrap:wrap;gap:4px}.webHub #sections a{padding:7px 6px;font-size:12px}
+}
+@media(pointer:coarse){.roomActions kbd{display:none}}

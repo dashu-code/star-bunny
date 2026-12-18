@@ -3,6 +3,7 @@ function input(cmd=''){if(!paired||!me)return;const c=controls[1];send('I'+JSON.
 function snapshot(){if(!online||!authority||!paired)return;sendSnapshot();changed=false}
 function connect(){
   if(!online)return;const w=socket=friendRoom||new WebSocket('ws://'+location.host+location.pathname+'sync');
+  if(friendRoom)w.onroster=renderMenu;
   w.onopen=()=>{lastPacket=performance.now();retry=0;guestConnect()};
   w.onclose=()=>{if(socket!==w)return;paired=false;s.chat=null;guestAck=false;if(linkState==='房间已满'){resetRoom();return}linkState='连接中断 · 重连中';if(authority&&live())pauseGame();if(!authority)resetRoom();s.ready=[false,false];renderMenu();if(!friendRoom)setTimeout(connect,Math.min(3200,800+retry++*400))};
   w.onmessage=e=>{

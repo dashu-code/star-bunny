@@ -1,5 +1,5 @@
 let muted=false,audio=null,timer=0,keys=new Set(),finger=null,view='',lastPhase='',lastBeat=-1;
-const readyUI=bindReadyReminder('start',host,()=>netReady&&s.phase==='lobby',()=>seats.filter(i=>i&&s.roster[i]));
+const readyUI=bindReadyReminder('start',host,()=>netReady&&s.phase==='lobby',()=>seats.filter(i=>i&&s.roster[i]),partyName);
 function initAudio(){if(muted)return;try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}catch{}}
 function note(msg){$('note').textContent=msg;$('note').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('note').hidden=true,2200)}
 function button(label,fn,selected,enabled=true){const el=document.createElement('button');el.textContent=label;el.disabled=!enabled;if(selected!==undefined)el.setAttribute('aria-pressed',String(selected));el.onclick=()=>{initAudio();tone(670,.08);fn();el.blur()};return el}
@@ -16,6 +16,13 @@ const teamGradeView=gradeControl($('gradeBar'),gradeNames,n=>{
 });
 const tips=partyGames.map(g=>g.card);
 const lastChoice=[0,3,6],family=k=>Math.floor(k/3);
+function lobbyNameNode(i){const el=document.createElement('span');el.className='party-name';el.textContent=partyName(i);el.title=el.textContent;return el}
+function lobbySeatLabel(i,suffix){
+ if(!friendRoom)return document.createTextNode(partyName(i)+' · '+suffix);
+ const fragment=document.createDocumentFragment();fragment.append(lobbyNameNode(i));
+ if(suffix){const role=document.createElement('span');role.className='party-role';role.textContent=' · '+suffix;fragment.append(role)}
+ return fragment;
+}
 function fillLobby(){
  const k=s.mode,people=countPeople(),n=seats.filter(inLine).length,can=host&&netReady;
  const category=$('families').children[family(k)].textContent;
@@ -24,7 +31,9 @@ function fillLobby(){
  $('chooseMode').disabled=!can;
  if(manualBook.open&&manualBook.dataset.context!==teamContext())openTeamBook();
  $('presence').textContent=online?people+' / 4 在线':'本地练习';
- $('roleLine').textContent=netReady?`${me+1}P · 你　/　${host?'房主设置玩法':'等待房主开局'}`:'连接中';
+ const roleLine=$('roleLine'),roleTip=host?'房主设置玩法':'等待房主开局';
+ if(netReady){roleLine.replaceChildren(lobbySeatLabel(me,`你　/　${roleTip}`));if(friendRoom)roleLine.title=partyName(me);else roleLine.removeAttribute('title')}
+ else{roleLine.textContent='连接中';roleLine.removeAttribute('title')}
  $('count').textContent=`${people} 真人  +  ${n-people} AI`;
  $('roomTip').textContent=mellow()?'每人独立计分 · 合力点亮三颗星':k===1?'蓝队向右推，红队向左推':k===2?'所有人各自为战':n===1?(s.hard?'挑战 · 无备用舱':'单人 · 全程可复活 '+teamRules().spares+' 次'):'同一小队 · 靠近倒地队友即可救援';
  const aiOnly=k===1||k===2,allHuman=aiOnly&&people===n;
@@ -36,7 +45,7 @@ function fillLobby(){
  [...$('modes').children].forEach((el,i)=>{el.hidden=family(i)!==family(k);el.disabled=!can||$('families').hidden;el.setAttribute('aria-pressed',String(i===k))});
  $('explain').textContent=mellow()?'45 秒 · '+softRule().hint+'。个人冲高分，全队争星级。':['连续三关 · 全员倒下或超时则失败，每过一关恢复生命和技能。','60 秒争夺 · 圈内人数多的一方推车，抢金晶增加推力。','六轮积分 · 躲过爆炸 +3，捡晶体 +1。两人也能玩。'][k];
  const cfg=$('config');cfg.replaceChildren();
- if(k===1){cfg.append('与房主同队',...[1,2,3].map(j=>button((j+1)+'P',()=>option('mate',j),s.mate===j,can)))}
+ if(k===1){cfg.append('与房主同队',...[1,2,3].map(j=>{const label=partyName(j),b=button(label,()=>option('mate',j),s.mate===j,can);if(friendRoom){b.classList.add('name-btn');b.title=label}return b}))}
  else{
   if(mellow())cfg.append('个人最佳 '+bestFor(k)+' 分');
   cfg.append(button(s.fill?'AI 补满四人 ✓':'AI 补满四人',()=>option('fill',!s.fill),s.fill,can));
@@ -46,7 +55,10 @@ function fillLobby(){
   const h=s.roster[i],entry=document.createElement('div'),c=side(i),open=!inLine(i);
   entry.style.setProperty('--c',open?'#8897af':c);const who=i===me?'你':i?(h?'室友':open?'等待加入':'AI'):'房主';
   const sub=h?i===0?'房主':s.ready[i]?'已准备 ✓':'未准备':open?'空位':'电脑补位';
-  entry.innerHTML=`<canvas width="150" height="120"></canvas><div><b>${i+1}P · ${who}</b><span>${k===1?(blue(i)?'蓝':'红')+'队 / ':''}${sub}</span></div>`;
+  entry.innerHTML='<canvas width="150" height="120"></canvas><div><b></b><span></span></div>';
+  const body=entry.lastChild,b=body.firstChild,meta=body.lastChild;
+  if(friendRoom){body.className='seat-body';b.className='seat-id';b.title=partyName(i)}
+  b.append(lobbySeatLabel(i,friendRoom&&i!==me?'':who));meta.textContent=`${k===1?(blue(i)?'蓝':'红')+'队 / ':''}${sub}`;
   if(!open)thumb(entry.firstChild,s.skins[i]);else paint(entry.firstChild,()=>{disk(75,60,38,null,'#687c9d88',3);text('+',75,55,50,'#687c9d')});
   $('lineup').append(entry);
  }
@@ -66,29 +78,41 @@ function bestFor(mode,except=''){
 }
 function mellowFinish(board,watched){
  const rank=medal(tally(),s.goal),title=['未达星级目标','一星达成','点亮双星','三星满载'][rank];
- board.innerHTML=`<h1>${title} <span style="color:#ffe298">${'★'.repeat(rank)}${'☆'.repeat(3-rank)}</span></h1><p>${modeNames[s.mode]}　/　${s.reason}</p><section></section><p>个人得分 · 团队评星　·　按 1–6 发表情　·　${host?'回大厅可换项目':'等待房主返回大厅'}</p>`;
+ board.innerHTML=`<h1>${title} <span style="color:#ffe298">${'★'.repeat(rank)}${'☆'.repeat(3-rank)}</span></h1><p></p><section></section><p>个人得分 · 团队评星　·　按 1–6 发表情　·　${host?'回大厅可换项目':'等待房主返回大厅'}</p>`;
+ board.querySelector('p').textContent=modeNames[s.mode]+'　/　'+s.reason;
  for(const a of s.p){
   const i=a.i,self=!watched&&i===me,old=bestFor(s.mode,s.match),card=document.createElement('article');card.style.setProperty('--c',side(i));
   const stat=self?(a.score>old?'个人新纪录！':'个人最佳 '+old+' 分'):softRule().unit+' × '+a.got;
-  card.innerHTML=`<canvas width="150" height="120"></canvas><b>${i+1}P · ${!a.id?'AI':self?'你':looks[a.skin][0]}</b>${a.score} 分<span>${stat}</span>`;
+  card.innerHTML='<canvas width="150" height="120"></canvas><b></b>';
+  const b=card.children[1];if(friendRoom){b.className='result-id';b.title=partyName(i)}
+  b.append(lobbySeatLabel(i,!a.id?(friendRoom?'':'AI'):self?'你':looks[a.skin][0]));
+  b.after(document.createTextNode(`${a.score} 分`));const statEl=document.createElement('span');statEl.textContent=stat;card.append(statEl);
   thumb(card.firstChild,a.skin);board.querySelector('section').append(card);
  }
 }
 function finishView(){
  const p=pilot(me),watched=!p||isBot(p);
- const board=$('results');if(mellow())mellowFinish(board,watched);else{board.innerHTML=`<h1>${s.draw?'双方战平':watched?'本场结束':s.winners.includes(me)?s.mode?'拿下胜利！':'全队通关！':s.mode?'下场再战':'突围失败'}</h1><p>${modeNames[s.mode]}　/　${s.reason}</p><section></section><p>按 1–6 发表情　·　${host?'返回大厅可切换模式':'等待房主返回大厅'}</p>`;
+ const board=$('results');if(mellow())mellowFinish(board,watched);else{board.innerHTML=`<h1>${s.draw?'双方战平':watched?'本场结束':s.winners.includes(me)?s.mode?'拿下胜利！':'全队通关！':s.mode?'下场再战':'突围失败'}</h1><p></p><section></section><p>按 1–6 发表情　·　${host?'返回大厅可切换模式':'等待房主返回大厅'}</p>`;
+ board.querySelector('p').textContent=modeNames[s.mode]+'　/　'+playerMessage(s.reason,partyName);
  const order=s.p.slice().sort((a,b)=>s.winners.includes(b.i)-s.winners.includes(a.i)||b.score-a.score||a.heat-b.heat);
  for(const p of order){const i=p.i,c=side(i),win=s.winners.includes(i),card=document.createElement('article');card.style.setProperty('--c',c);
   const stat=s.mode===0?`交付 ${p.deliver} · 救援 ${p.rescues} · 伤害 ${p.dmg}`:s.mode===1?`推车 ${p.score} 秒 · 冲撞 ${p.hits} 次`:`过载 ${p.burn} 次 · 持核 ${p.heat.toFixed(1)} 秒`;
-  card.innerHTML=`${faceArt(s.draw?1:win?5:3)}<b>${i+1}P · ${!p.id?'AI':i===me&&!watched?'你':looks[p.skin][0]}</b>${s.draw?'平局':win?'胜利':'落败'}　${p.score} ${s.mode===1?'秒':'分'}<span>${stat}</span>`;board.querySelector('section').append(card);
+  card.innerHTML=faceArt(s.draw?1:win?5:3);
+  const b=document.createElement('b');if(friendRoom){b.className='result-id';b.title=partyName(i)}
+  b.append(lobbySeatLabel(i,!p.id?(friendRoom?'':'AI'):i===me&&!watched?'你':looks[p.skin][0]));
+  card.append(b,document.createTextNode(`${s.draw?'平局':win?'胜利':'落败'}　${p.score} ${s.mode===1?'秒':'分'}`));
+  const statEl=document.createElement('span');statEl.textContent=stat;card.append(statEl);board.querySelector('section').append(card);
  }
- }if(host){const b=button('返回大厅  →',goLobby);b.className='cta';board.append(b)}
+ }if(host){const b=button(friendRoom?'再玩一次  →':'返回大厅  →',goLobby);b.className='cta';board.append(b)}
 }
 function stamps(){
  const can=netReady&&canStamp(me);for(const b of $('faces').children)b.disabled=!can;
  for(const i of seats){const a=s.stamps[i],slot=$('emotes').children[i];const id=(!quiet||i===me)&&a&&s.clock-a.at<1.72?`${s.match}-${a.at}-${a.k}`:'';
   if(id===slot.dataset.key)continue;slot.dataset.key=id;slot.replaceChildren();if(!id)continue;
-  slot.innerHTML=`<b style="--c:${reactions[a.k].color}">${faceArt(a.k)}${i+1}P ${reactions[a.k].word}</b>`;tone(450+a.k*85,.13,.03,710)
+  const b=document.createElement('b');b.style.setProperty('--c',reactions[a.k].color);b.innerHTML=faceArt(a.k);
+  if(friendRoom){b.title=partyName(i);b.append(lobbyNameNode(i),document.createTextNode(' '+reactions[a.k].word))}
+  else b.append(document.createTextNode(`${i+1}P ${reactions[a.k].word}`));
+  slot.append(b);tone(450+a.k*85,.13,.03,710)
  }
 }
 let heard=0,beatTime=0;
@@ -98,8 +122,9 @@ function refresh(){
  if(fx&&fx.seq!==heard){heard=fx.seq;if(performance.now()-beatTime>105&&fx.msg){
    beatTime=performance.now();const hit=fx.msg==='−1'||fx.msg==='击退';tone(hit?180:635,.13,.026,hit?64:1010);
  }}
- const k=[socketStatus,netReady,me,s.phase,s.paused,s.stage,s.mode,s.rev,s.roster.join(),s.ready.join(),s.skins.join(),s.match,s.phase==="dock"?dockKey():""].join('|');
+ const k=[socketStatus,netReady,me,s.phase,s.paused,s.stage,s.mode,s.rev,s.roster.join(),s.ready.join(),s.skins.join(),s.match,s.phase==="dock"?dockKey():"",friendRoom?.rosterVersion].join('|');
  if(view!==k){view=k;const lobby=s.phase==='lobby';
+  if(host&&friendRoom)friendRoom.switchable(lobby||s.phase==='end');
   if(lastPhase!==s.phase){$('modBook').close();if(s.phase==='count'||s.phase==='lobby'||s.phase==='dock')window.scrollTo(0,0);if(s.phase!=='play'){keys.clear();finger=null}lastPhase=s.phase;if(!lobby){manualBook.close();$('book').close()}
    if(s.phase==='play')tone(850,.18,.04,1250);if(s.phase==='end')tone(660,.65,.05,mellow()||s.draw||s.winners.includes(me)?1320:220)}
   document.body.classList.toggle('playing',!lobby);

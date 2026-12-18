@@ -82,3 +82,20 @@ dialog{width:min(94vw,620px);max-height:86dvh;color:white;background:#111e34;lin
  #chooseMode{font-size:12px;padding:6px 9px}
  #lobby.single #roleLine{font-size:11px}
 }
+/* 好友房昵称：长名省略，保留身份与准备提示。 */
+#roleLine{min-width:0}
+#roleLine .party-name{display:inline-block;max-width:min(16em,42vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+#config button.name-btn{max-width:min(9em,40vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lineup .seat-body{flex:1;min-width:0}
+#lineup .seat-id{display:flex;align-items:baseline;min-width:0}
+#lineup .seat-id .party-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lineup .seat-id .party-role{flex:none;white-space:pre}
+#results article .result-id{display:flex;align-items:baseline;justify-content:center;min-width:0}
+#results article .result-id .party-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#results article .result-id .party-role{flex:none;white-space:pre}
+#emotes b{max-width:100%;min-width:0}
+#emotes b .party-name{flex:0 1 auto;min-width:0;margin-right:.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lineup .seat-id span,#results article .result-id span{margin:0;color:inherit;font:inherit}
+#results>p{overflow-wrap:anywhere}
+.vcard div:has(i){display:flex;align-items:center;gap:.25cqw;min-width:0;max-width:100%}
+.vcard div i{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

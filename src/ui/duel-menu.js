@@ -1,19 +1,29 @@
 $('mic').classList.toggle('guest',me===1);
-const readyUI=bindReadyReminder('go',authority,()=>paired&&!live(),()=>[1]);
+const readyUI=bindReadyReminder('go',authority,()=>paired&&!live(),()=>[1],i=>friendRoom?names[i]:(i+1)+'P');
 const practiceGrade=gradeControl($('gradeBar'),aiNames,n=>{
  if(online||s.mode!=='lobby')return;
  difficulty=n;writeGrade(circuits[s.load.kind].id,n);renderMenu();
 });
-function renderMenu(){micView();document.body.classList.toggle('after',openMic);syncPause();
+let resultName='';
+function renderMenu(){
+  for(let i=0;i<2;i++){
+   const el=$('runner'+i);names[i]=duelName(i);el.textContent=names[i];
+   if(namedDuel){
+    el.title=names[i];el.previousElementSibling.textContent=i===me?(practiceName||online?'你':'玩家'):online?i?'好友':'房主':'AI';
+   }
+  }
+  micView();document.body.classList.toggle('after',openMic);syncPause();
   recordMatch();changed=true;if(s.mode!=='lobby')renderGarage();
   const play=active(),end=s.mode==='result',paused=s.mode==='pause',waiting=online&&(!paired||(!authority&&!guestAck)),mine=s.ready[me];
+  if(authority&&friendRoom)friendRoom.switchable(!live(),paused);
   const practice=!online&&s.mode==='lobby';
   $('gradeBar').hidden=!practice;
   document.querySelector('footer .group').hidden=practice;
   if(practice)practiceGrade('陪练难度',difficulty,botNotes[difficulty]);
   if(live())manualBook.close();
   else if(manualBook.open&&me&&manualBook.dataset.context!=='duel/'+(play?s.rule:s.load.kind))openMatchBook();
-  $('net').textContent=online?(paired?(guestAck||authority?'室友已连接 · '+(me?'2P':'1P'):'同步中'):linkState):aiNames[difficulty]+'陪练';
+  const status=friendRoom?shortName(names[me])+' · 已连接':'室友已连接 · '+(me?'2P':'1P');
+  $('net').textContent=!online?aiNames[difficulty]+'陪练':!paired?linkState:guestAck||authority?status:'同步中';
   $('dot').style.setProperty('--light',waiting?'#ffda72':'#6af0cf');
   $('links').hidden=!(role==='host'&&links&&!play&&!paired);document.body.classList.toggle('invite',!$('links').hidden);
   document.body.classList.toggle('play',play);$('hubBack').hidden=play||!!friendRoom;$('pause').hidden=!play;$('pause').innerHTML=svg(paused?'play':'pause');
@@ -25,10 +35,21 @@ function renderMenu(){micView();document.body.classList.toggle('after',openMic);
     actions.prepend($(rematch?'alt':'go'));
   }
   $('eyebrow').textContent=paused?`第 ${s.round} 局　·　${s.ot?(isRing()?'决胜一击':'金星加时'):Math.ceil(s.t)+' 秒'}`:end?seriesName(s.need)+'　·　比赛结束':'1 V 1　·　'+seriesName(s.load.need);
-  $('title').innerHTML=paused?'比赛<b>暂停</b>':end?(names[s.winner]+'<b>获胜！</b>'):'星星<b>争夺战</b>';
+  const title=$('title');title.classList.toggle('winner',end&&namedDuel);
+  if(!end)resultName='';
+  if(end){
+   const winner=document.createElement('span'),win=document.createElement('b');
+   // 换人再战前，上场胜者不能随当前座位一起换名。
+   resultName ||= names[s.winner];
+   winner.textContent=winner.title=resultName;win.textContent='获胜！';title.replaceChildren(winner,win);
+   if(namedDuel)title.style.setProperty('--letters',Math.min(10,Array.from(resultName).length+3));
+  }else title.innerHTML=paused?'比赛<b>暂停</b>':'星星<b>争夺战</b>';
   $('subtitle').textContent=paused?'比分和技能已冻结，准备好后继续':end&&isRing()?`造成伤害 ${s.p[me].total}　·　命中 ${s.p[me].hits} 次`:end?`本场得分 ${s.p[me].total}　·　成功冲撞 ${s.p[me].hits} 次`:'抢星星，撞飞对手，守住你的分数！';
   $('vs').textContent=end?s.wins.join(' : '):paused?s.p.map(p=>isRing()?p.hp:p.score).join(' : '):'VS';
-  for(let i=0;i<2;i++)$('tag'+i).textContent=(i===me?'你':!online?aiNames[difficulty]+' AI':paired?'室友':'待加入')+(s.ready[i]?' ✓':'');
+  for(let i=0;i<2;i++){
+   const tag=namedDuel?(online&&!paired&&i!==me?'':looks[look(i)][0]):i===me?'你':!online?aiNames[difficulty]+' AI':paired?'室友':'待加入';
+   $('tag'+i).textContent=tag+(s.ready[i]?' ✓':'');
+  }
   function btn(id,icon,label,fn){$(id).hidden=!label;$(id).innerHTML=svg(icon)+label;$(id).disabled=!fn;$(id).onclick=()=>{initAudio();tone(480,.08,.03,650);$(id).blur();fn?.()}}
   let hint='每局 45 秒　·　最后 10 秒目标双倍';
   if(waiting){
@@ -47,7 +68,8 @@ function renderMenu(){micView();document.body.classList.toggle('after',openMic);
     hint=s.ready[1-me]?'对方已准备，等你开打！':mine?'两人都准备好后自动开始':'双方准备就绪后自动开始';
   }else{
     btn('go','play',paused?'继续比赛':end?'再战一场':'开始陪练',ready);
-    btn('alt',paused||end?'back':'lan',paused||end?'对战准备':'联机说明',paused||end?resetRoom:()=>explain(true));
+    if(role==='hub'&&!paused&&!end)btn('alt','help','查看玩法',()=>explain());
+    else btn('alt',paused||end?'back':'lan',paused||end?'对战准备':'联机说明',paused||end?resetRoom:()=>explain(true));
     if(paused)hint='按 P 或点击「继续比赛」';
   }
   $('hint').textContent=hint;readyUI.update();if(s.mode==='lobby')renderGarage();

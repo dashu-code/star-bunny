@@ -46,7 +46,7 @@ function drawSideGame(t){
   r.tiles.forEach((owner,j)=>{
    const {x,y}=tileCenter(j),c=owner<0?'#adc8ff':team[owner],hot=j===r.hot;
    rr(x-80,y-78,160,156,13,owner<0?'#8690b512':c+'36',hot?'#ffe376':c+(owner<0?'35':'af'),hot?4:1.7);
-   if(owner>=0){path(`M${x-70} ${y-50}v-18h18M${x+70} ${y+50}v18h-18`,null,c,3);text((owner+1)+'P',x,y+54,13,c)}
+   if(owner>=0){path(`M${x-70} ${y-50}v-18h18M${x+70} ${y+50}v18h-18`,null,c,3);text(!vectorGame&&namedDuel?shortName(names[owner]):(owner+1)+'P',x,y+54,13,c)}
    if(hot){glow(x,y,76,'#ffdc4d42');local(x,y,Math.PI/4,1,()=>rr(-19,-19,38,38,6,'#261e23','#ffe76e',2));text('+9',x,y,17,'#ffd752')}
   });
  }else if(s.rule===6){
