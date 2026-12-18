@@ -9,7 +9,7 @@ window.addEventListener('keydown',e=>{if($('info').open||$('garage').open||$('ca
   if(ringKey(e))return;
   if(moveKeys.includes(k)||['Space','ShiftLeft','ShiftRight','KeyE','KeyQ'].includes(k)){e.preventDefault();if(e.repeat)return;initAudio();if(moveKeys.includes(k)){keys.add(k);axes();input()}else skill(k==='KeyQ'?'power':k==='KeyE'?'block':'dash')}
 });
-window.addEventListener('keyup',e=>{keys.delete(e.code);if(moveKeys.includes(e.code)||isRing()&&['KeyJ','Space'].includes(e.code)){axes();input()}});
+window.addEventListener('keyup',e=>{keys.delete(e.code);if(moveKeys.includes(e.code)||isRing()&&ringSlashKeys.includes(e.code)){axes();input()}});
 
 function point(e){const r=C.getBoundingClientRect();finger={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,id:e.pointerId}}
 C.onpointerdown=e=>{if(isRing()?ringTouch(e):hitPowerBar(e))return;if(live()){point(e);C.setPointerCapture(e.pointerId)}};C.onpointermove=e=>{if(finger?.id===e.pointerId)point(e)};C.onlostpointercapture=C.onpointercancel=e=>{if(isRing())return ringRelease(e);finger=null;axes();input()};

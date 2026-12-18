@@ -150,7 +150,7 @@ function ringHUD(){
  }
  text(`R${s.round}   /   先 ${s.need} 胜`,600,17,14,'#c8cbe3');text(String(Math.ceil(s.t)).padStart(2,'0'),600,52,43,s.t<10?'#ffad65':'#fff');
  rr(499,82,202,28,7,'#10152df5','#ffffff4a');text(s.ot?'决胜一击 · 抢占中线':docks[r.arena].name+'    /    星港擂台',600,96,14,s.ot?'#ffde7b':'#d6ddff');
- const hint=s.mode==='break'?'局间可按 1–6 发送表情':s.ot?'先命中者胜 · 时间到离中线近者胜':r.clock<5?'A / D 移动　·　按住 J 或空格三连斩　·　S 下穿平台':p.meter===100?'能量已满 · 对准敌人按 R 释放终结技':'A / D 移动　·　J 长按连斩　·　K 破防　·　E 精准格挡可反击';
+ const hint=s.mode==='break'?'局间可按 1–6 发送表情':s.ot?'先命中者胜 · 时间到离中线近者胜':r.clock<5?'A / D 移动　·　按住 J 或空格三连斩　·　S 下穿平台':p.meter===100?'能量已满 · 对准敌人按 O 释放终结技':'A / D 移动　·　J 长按连斩　·　K 破防　·　L 精准格挡可反击';
  rr(316,545,568,29,5,'#0c0f24ee');text(hint,600,560,16,p.meter===100?'#ffe082':'#edeaff');
  for(let j=0;j<7;j++){
   const [cmd,k,label]=ringPad[j],x=8+j*W/7,w=W/7-14,cd=cmd==='dash'?p.cd:cmd==='block'?p.sd:cmd==='power'?p.qd:0;
@@ -159,7 +159,7 @@ function ringHUD(){
   const enabled=(!cd||back)&&!locked&&(!charge||p.meter===100),tint=enabled?c:'#9197b4';
   const status=locked?'禁用':charge?p.meter===100?'爆发！':p.meter+'%':cd&&!back?cd.toFixed(1)+'s':['跳跃','按住','重击','反击','穿身','专属','爆发'][j];
   rr(x,590,w,60,7,enabled?c+(charge?'35':'12'):'#171d32',tint+(charge&&enabled?'ff':'65'),1.4);
-  rr(x+10,602,41,35,5,enabled?tint:'#374057');text(k,x+30,620,j===4?13:20,enabled?'#081324':'#bec8e5');
+  rr(x+10,602,41,35,5,enabled?tint:'#374057');text(k,x+30,620,20,enabled?'#081324':'#bec8e5');
   text(actual,x+61,609,17,enabled?'#fff':'#b5b7c8','left');text(status,x+62,633,14,tint,'left');
   if(charge&&enabled)glint(x+w-13,600,6+3*blink,'#fff');
  }

@@ -3,7 +3,18 @@ const RING=8, HP=120, deckY=463;
 const docks=[{name:'落日空港',ledges:[[140,399,335],[801,1060,335]]},{name:'极光塔顶',ledges:[[432,768,337]]}];
 const isRing=()=>s.rule===RING;
 const ringActions=['leap','slash','heavy','nova','dash','block','power'];
-const bindRing={KeyW:'leap',ArrowUp:'leap',KeyJ:'slash',Space:'slash',KeyK:'heavy',KeyR:'nova',KeyL:'block'};
+// Touch order, keycap, label and alternate keyboard codes share one layout.
+const ringPad=[
+ ['leap','W','二段跳','ArrowUp'],
+ ['slash','J','连斩','Space'],['heavy','K','破防'],['block','L','格挡','KeyE'],
+ ['dash','U','闪避','ShiftLeft','ShiftRight'],['power','I','技能','KeyQ'],['nova','O','终结技','KeyR']
+];
+const bindRing=Object.create(null);
+for(const [action,key,,...aliases] of ringPad){
+ bindRing['Key'+key]=action;
+ for(const code of aliases)bindRing[code]=action;
+}
+const ringSlashKeys=Object.keys(bindRing).filter(code=>bindRing[code]==='slash');
 const moves={
  jab:   {wind:.065,span:.1,base:.29,dmg:7,reach:131,h:80,push:134,lock:.18,step:22},
  cut:   {wind:.075,span:.1,base:.31,dmg:9,reach:144,h:90,push:170,lock:.19,step:25},
@@ -22,10 +33,9 @@ function ringKey(e){
  }return true;
 }
 function ringAxis(c){
- c.held=keys.has('KeyJ')||keys.has('Space')||padFinger!==null;
+ c.held=padFinger!==null||ringSlashKeys.some(code=>keys.has(code));
  if(finger){c.x=clamp((finger.x-s.p[me].x)/38,-1,1);c.y=finger.y>s.p[me].y+92?1:0}
 }
-const ringPad=[['leap','W','二段跳'],['slash','J','连斩'],['heavy','K','破防'],['block','E','格挡'],['dash','Shift','闪避'],['power','Q','技能'],['nova','R','终结技']];
 function ringTouch(e){
  const box=C.getBoundingClientRect(),x=(e.clientX-box.left)*W/box.width,y=(e.clientY-box.top)*H/box.height;
  if(y<581)return false;
