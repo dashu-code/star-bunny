@@ -182,3 +182,47 @@ nav:not([hidden])+.heading{margin:clamp(21px,3.6vh,48px) 0 10px}
  .webHub #sections{display:flex;flex-wrap:wrap;gap:4px}.webHub #sections a{padding:7px 6px;font-size:12px}
 }
 @media(pointer:coarse){.roomActions kbd{display:none}}
+
+/* 测试中心仅由好友房外层装入，不挡住脱机大厅或对局。 */
+#testOpen{color:var(--mint);border-color:#3a6e73;background:#16343f;white-space:nowrap}
+#testOpen:hover,.testLinks a:hover{border-color:var(--mint);background:#214657}
+#testCenter{width:min(550px,94vw);max-height:90dvh;padding:0;color:#eff4ff;background:#111b32;border:1px solid #415677;border-radius:22px;box-shadow:0 20px 90px #020713aa;font-size:14px;line-height:1.6}
+#testCenter[open]{display:flex;flex-direction:column}
+#testCenter::backdrop{background:#04091bca;backdrop-filter:blur(6px)}
+.testHead,.testBrief div,.testTasks li,.testLinks,#testUpdate,#testCenter h3{display:flex;align-items:center;gap:10px}
+.testHead{padding:17px 22px;border-bottom:1px solid var(--rule)}
+#testTitle{font-size:22px;line-height:1.2;margin:0;white-space:nowrap}
+#testVersion{font:13px ui-monospace,monospace;color:#a8b9d8}
+#testClose{margin-left:auto;padding:0;width:34px;height:34px;font-size:22px}
+#testClose:focus:not(:focus-visible){outline:0}
+.testBody{overflow:auto;overscroll-behavior:contain;padding:18px 22px 20px}
+#testCenter p{margin:6px 0 0}
+.testBrief,#testPending{border:1px solid #326067;border-radius:14px;background:linear-gradient(115deg,#163b48,#152942);padding:13px 16px;color:#cde4ef}
+.testBrief b,.testBrief a,.testTasks b,.testWechat b,#testCenter summary{color:var(--mint)}
+.testBrief a{font-size:13px;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+#testCenter h3{font-size:16px;margin:19px 0 9px;flex-wrap:wrap;gap:3px 10px}
+#testCenter h3 small,.testPrivacy{color:#b6c3db;font-size:12px;font-weight:400}
+.testTasks{list-style:none;margin:0;padding:0;color:#d3def3}
+.testTasks li{align-items:baseline}.testTasks li+li{margin-top:9px}
+.testTasks b{flex:none;padding:3px 8px;font-size:12px;border-radius:7px;background:#203453}
+.testLinks a{flex:1;padding:10px 0;border-radius:10px;border:1px solid #425b84;text-align:center;font-weight:650;color:#e4eeff;background:#213556}
+.testWechat{display:flex;align-items:center;gap:10px;margin-top:12px}
+#testCopy{margin-left:auto;font-size:13px;height:34px;padding:0 12px}
+#testCopied{display:block;white-space:pre-line;color:var(--mint);user-select:text}
+.testWechat+p{font-size:13px;color:#ccd7eb}
+#testCenter details{margin-top:16px;padding-top:12px;border-top:1px solid #30405d;color:#bbcae5}
+#testCenter summary{cursor:pointer;width:max-content}
+#testUpdate,#testPending{color:#ffe292;background:#322b35;border:1px solid #735544;border-radius:14px}
+#testUpdate{padding:10px 14px;margin-top:12px;flex-wrap:wrap}
+#testUpdate strong{margin-right:auto}
+#testPending{margin-bottom:12px}#testPending button{margin-top:8px}
+#testReload,#testApply{color:#14233a;background:var(--mint)}
+@media(max-width:880px){.webHub #connection{display:none}}
+@media(max-width:680px){#testOpen svg,.webHub #manualBtn svg,.webHub #how svg{display:none}#testOpen,.webHub #manualBtn,.webHub #how{font-size:12px;padding:0 7px}.webHub .top{gap:5px}}
+@media(max-width:530px){
+ .testBody{padding:14px 15px}.testHead{padding:12px 15px;gap:7px}#testTitle{font-size:19px}#testVersion{font-size:11px}
+ .testLinks{gap:5px}.testLinks a{font-size:13px}.testBrief,#testPending{padding:10px 12px}
+ #testUpdate{gap:6px;padding:10px}#testUpdate strong{flex-basis:100%}#testUpdate button{flex:1;padding:0 5px;font-size:12px}
+}
+@media(max-width:410px){.webHub .brand svg{width:28px;height:28px}.webHub .brand{gap:4px;font-size:14px}.webHub .brand small{letter-spacing:.13em}#testOpen,.webHub #manualBtn,.webHub #how{padding:0 5px}.webHub #full{width:30px}}
+@media(max-width:358px){.webHub .brand span{display:none}.webHub .top{gap:3px}.testLinks a{font-size:12px}}

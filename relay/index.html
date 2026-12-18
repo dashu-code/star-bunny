@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-version="__VERSION__" data-build="__BUILD__">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -83,4 +83,37 @@
   <div id="notice" role="status" hidden></div>
   <iframe id="game" title="星际兔兔 · 对局" allowfullscreen></iframe>
 </section>
+<!-- 只在好友大厅挂载；更新时同步修改本轮公告、任务和上一轮记录。 -->
+<template id="playtest">
+  <button id="testOpen" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H5v17h14V4h-4M9 2h6v5H9zM8 14l3 3 5-6"/></svg>测试中心</button>
+  <div id="testUpdate" class="wrap" hidden>
+    <strong role="status">有新版本了</strong>
+    <button id="testDetails">查看详情</button><button id="testReload">立即刷新</button><button id="testLater">稍后提醒</button>
+  </div>
+  <dialog id="testCenter" aria-labelledby="testTitle">
+    <div class="testHead"><h2 id="testTitle">测试中心</h2><small id="testVersion"></small><button id="testClose" aria-label="关闭测试中心" autofocus>×</button></div>
+    <div class="testBody">
+      <div id="testPending" hidden><b>新版本已上线</b><p></p><button id="testApply">刷新到新版</button></div>
+      <section class="testBrief">
+        <div><b>本轮更新</b><a id="testSubscribe" href="https://github.com/dashu-code/star-bunny/issues/19" target="_blank" rel="noopener noreferrer">订阅公告 ↗</a></div>
+        <p id="testNews">大厅新增测试中心。现在可以查看试玩任务、反馈问题，留在大厅也能收到新版提醒。</p>
+      </section>
+      <h3>这次试什么？<small>选一项就好 · 约 5 分钟</small></h3>
+      <ol class="testTasks">
+        <li><b>一个人</b><span>选「单人单机」玩一局，回到大厅，看能否再次打开测试中心。</span></li>
+        <li><b>和朋友</b><span>一人建房，一人用房号加入。选「双人对抗」，确认昵称显示正确，打完再来一局。</span></li>
+      </ol>
+      <h3>告诉我们玩得怎么样<small>推荐 GitHub</small></h3>
+      <div class="testLinks">
+        <a id="testBug" target="_blank" rel="noopener noreferrer">游戏故障 ↗</a>
+        <a id="testIdea" target="_blank" rel="noopener noreferrer">功能建议 ↗</a>
+        <a id="testBalance" target="_blank" rel="noopener noreferrer">平衡与体验 ↗</a>
+      </div>
+      <p class="testPrivacy">GitHub 公开可见。请遮住网址、邀请链接、房号、密码和个人信息。</p>
+      <div class="testWechat"><b>微信也可以</b><button id="testCopy">复制反馈模板</button></div>
+      <p>文字或录屏私发给邀请你的人，不用重复提交。<span id="testCopied" role="status"></span></p>
+      <details><summary>历史更新</summary><p><b>上一轮 · 好友昵称</b>　准备页、对局和结算能看到好友昵称，角色选择入口改为「更换角色」。</p><p><b>五区大厅</b>　同一个房号可以在双人、多人和远征之间切换，候场时也能玩单机。</p></details>
+    </div>
+  </dialog>
+</template>
 </body></html>

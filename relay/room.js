@@ -100,7 +100,7 @@ function mount(){
   const role=game==='home'?'hub':room.seat?'guest':'host';
   window.friendRoom=game==='home'?null:transport(room.revision);
   window.friendHub=game==='home'?{
-    inRoom:!!room, guest:!!room?.seat, local:loopback, joinKey,
+    inRoom:!!room, guest:!!room?.seat, local:loopback, joinKey, installPlaytest,
     loaded(){if(this===window.friendHub)clearTimeout(loading)},
     get nickname(){
       const name=room?.players?.[room.seat]?.name || $('nickname').value.trim();
@@ -123,6 +123,83 @@ function mount(){
   },12000);
 }
 openLobby();
+
+// 反馈链接只包含公开的构建标记和固定文案，不读取玩家、房间或当前网址。
+function feedbackLink(kind,version){
+  const [title,question]={
+    testBug:['问题','我做了什么：\n实际发生了什么：\n设备和大概时间（可选）：'],
+    testIdea:['想法','希望改进的地方：\n我的建议：'],
+    testBalance:['平衡','玩法和人数：\n哪里太难、太强、不好理解，或者特别好玩？']
+  }[kind];
+  const url=new URL('https://github.com/dashu-code/star-bunny/issues/new');
+  url.searchParams.set('title',`[${title}] `);
+  url.searchParams.set('body',`版本：${version}\n\n${question}\n\n<!-- 公开反馈，请遮住网址、邀请链接、房号、密码和个人信息。 -->`);
+  return url.href;
+}
+
+// 版本探测仅在外层进行；内层游戏仍然没有联网权限。忽略网关错误页和无效响应。
+async function nextBuild(){
+  const r=await fetch(lobbyURL,{cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(8000)});
+  if(!r.ok)return;
+  const html=await r.text();
+  const build=html.match(/<html lang="zh-CN" [^>]*data-build="([a-f0-9]{12})"/)?.[1];
+  if(!build || build===document.documentElement.dataset.build)return;
+  return {build,news:html.match(/<p id="testNews">([^<]{1,160})<\/p>/)?.[1]||'刷新查看新内容和本轮任务。'};
+}
+
+// 挂在大厅文档里，全屏可用；切入游戏或换房后，旧文档不能触发刷新。
+function installPlaytest(doc){
+  const hub=this, get=id=>doc.getElementById(id);
+  const content=doc.importNode($('playtest').content,true);
+  get('manualBtn').before(content.querySelector('#testOpen'));
+  doc.querySelector('header').after(content);
+  const panel=get('testCenter'), banner=get('testUpdate');
+  const {version,build}=document.documentElement.dataset;
+  const stamp=`v${version} · ${build.slice(0,8)}`;
+  get('testVersion').textContent=stamp;
+  for(const id of ['testBug','testIdea','testBalance'])get(id).href=feedbackLink(id,stamp);
+  get('testCopy').onclick=async()=>{
+    const example=`星际兔兔 ${stamp}\n设备：\n我玩了：\n遇到的问题或建议：`;
+    try{
+      await navigator.clipboard.writeText(example);
+      get('testCopied').textContent='已复制，粘贴到微信后补充即可。';
+    }catch{get('testCopied').textContent='请手动复制：'+example}
+  };
+  get('testClose').onclick=()=>panel.close();
+  get('testOpen').onclick=get('testDetails').onclick=()=>{
+    get('testCopied').textContent='';
+    panel.showModal();
+    panel.querySelector('.testBody').scrollTop=0;
+    if(!hub.inRoom)check();
+  };
+  let pendingCheck=false, snoozeUntil=0, dismissed='';
+  const idle=()=>hub===window.friendHub && !room && !connection && !$('session').hidden &&
+    !document.hidden && $('game').contentDocument===doc && doc.body.classList.contains('webHub');
+  async function check(){
+    if(!idle() || pendingCheck)return;
+    pendingCheck=true;
+    try{
+      const next=await nextBuild();
+      if(!idle())return;
+      if(!next){banner.hidden=get('testPending').hidden=true;return}
+      get('testPending').querySelector('p').textContent=next.news;
+      get('testPending').hidden=false;
+      banner.hidden=next.build===dismissed && Date.now()<snoozeUntil;
+      banner.dataset.build=next.build;
+    }catch{ /* 离线、超时或旧版浏览器不影响试玩。 */ }
+    finally{pendingCheck=false}
+  }
+  if(hub.inRoom)return;
+  get('testLater').onclick=()=>{
+    dismissed=banner.dataset.build;
+    snoozeUntil=Date.now()+30*60*1000;
+    banner.hidden=true;
+  };
+  get('testReload').onclick=get('testApply').onclick=()=>{if(idle())location.reload()};
+  const timer=doc.defaultView.setInterval(check,120000);
+  doc.addEventListener('visibilitychange',check);
+  doc.defaultView.addEventListener('pagehide',()=>doc.defaultView.clearInterval(timer),{once:true});
+}
 
 function roster(players) {
   room.players=players;

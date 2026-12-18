@@ -196,7 +196,48 @@ test('好友房战绩、远征均使用独立浏览器键，不请求本机备�
   }
 });
 
-function lobbyPage(localStorage, suffix='') {
+test('测试中心：批次可复核，公告与三个预填入口不带私人信息',async t=>{
+  const {origin}=await setup(t);
+  const response=await fetch(origin+'/');
+  const html=await response.text();
+  const build=html.match(/data-build="([a-f0-9]{12})"/)?.[1];
+  assert.ok(build);
+  assert.match(html,/data-version="\d+\.\d+\.\d+"/);
+  assert.match(html,/<p id="testNews">[^<]{1,160}<\/p>/);
+  assert.match(html,/href="https:\/\/github.com\/dashu-code\/star-bunny\/issues\/19"/);
+  assert.equal(response.headers.get('referrer-policy'),'no-referrer');
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.match(response.headers.get('content-security-policy'),/connect-src 'self' ws:/);
+  assert.doesNotMatch((await fetch(origin+'/play/hub')).headers.get('content-security-policy'),/connect-src/);
+  assert.equal(await (await fetch(origin+'/?other=1')).text(),html);
+  const {feedbackLink}=lobbyPage({getItem:()=>null},'private/?info=hidden#987654');
+  for(const [kind,title] of [['testBug','问题'],['testIdea','想法'],['testBalance','平衡']]){
+    const url=new URL(feedbackLink(kind,'v2.6.0 · abcdef12'));
+    assert.equal(url.origin+url.pathname,'https://github.com/dashu-code/star-bunny/issues/new');
+    assert.equal(url.searchParams.get('title'),'['+title+'] ');
+    assert.match(url.searchParams.get('body'),/v2\.6\.0 · abcdef12/);
+    assert.doesNotMatch(decodeURIComponent(url.href),/private|example|hidden|987654/);
+    assert.match(html,new RegExp(`id="${kind}" target="_blank" rel="noopener noreferrer"`));
+  }
+});
+
+test('测试中心：只检查原入口子路径，忽略同版、无效响应和网关错误，只展示纯文本',async()=>{
+  let body='',ok=true;
+  const fetch=async(url,options)=>{
+    assert.equal(url.href,'https://friends.example/friends/test/');
+    assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert.equal(options.cache,'no-store');
+    return {ok,text:async()=>body};
+  };
+  const {nextBuild,document}=lobbyPage({getItem:()=>null},'friends/test/?private=1#join',fetch);
+  document.documentElement={dataset:{build:'001122334455'}};
+  const page=(id,text)=>`<html lang="zh-CN" data-build="${id}"><p id="testNews">${text}</p></html>`;
+  for(body of ['',page('001122334455','原版'),page('invalid','错误')])assert.equal(await nextBuild(),undefined);
+  body=page('aabbccddeeff','下一轮任务');ok=false;assert.equal(await nextBuild(),undefined);
+  ok=true;assert.deepEqual({...await nextBuild()},{build:'aabbccddeeff',news:'下一轮任务'});
+  body=page('aabbccddeeff','<b>不解析标签</b>');assert.doesNotMatch((await nextBuild()).news,/不解析标签|<b>/);
+});
+
+function lobbyPage(localStorage, suffix='',fetch) {
   const nodes=new Map(), sockets=[], timers=new Set(), on={keydown:[],hashchange:[]};
   let clipboard='', url='';
   const doc={activeElement:null,addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
@@ -217,7 +258,8 @@ function lobbyPage(localStorage, suffix='') {
     close(){ this.readyState=3; this.onclose(); }
   }
   const window={addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
-  runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8'),{
+  const checks=runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8')+'\n;({feedbackLink,nextBuild})',{
+    fetch,AbortSignal,
     window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+suffix),URL,performance,
     document:doc,history:{replaceState:(_,__,v)=>{url=v}},
     navigator:{clipboard:{writeText:text=>{clipboard=text}}},
@@ -228,7 +270,7 @@ function lobbyPage(localStorage, suffix='') {
     const event={ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,isComposing:false,preventDefault(){},...init,key,target};
     for (const cb of on.keydown) cb(event);
   };
-  return {element,window,document:doc,sockets,timers,keydown,get clipboard(){return clipboard},get url(){return url}};
+  return {...checks,element,window,document:doc,sockets,timers,keydown,get clipboard(){return clipboard},get url(){return url}};
 }
 
 test('网页：先选或先进房都使用同一入口；同一房号切换时旧页面不再收发',()=>{

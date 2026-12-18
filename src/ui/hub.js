@@ -12,6 +12,7 @@ $('connection').textContent=guest?'受邀玩家':hosting?'局域网 · 房主':l
 $('guideStatus').textContent=guest?'你已收到邀请。返回房间即可，不需要再次开房。':hosting?'开房服务已启动。进入多人玩法的准备页即可邀请室友。':'当前为本机游戏。和好友玩可以用好友大厅，或在同一网络开房。';
 if(web){
  document.body.classList.add('webHub');
+ web.installPlaytest?.(document);
  $('connection').textContent=(web.local?'本机预览':'公网联机')+(web.inRoom?web.guest?' · 队员':' · 房主':'');
  $('guideStatus').textContent=web.inRoom?'换游戏不换房号，所有人自动跟随房主。':'同一个大厅，单人直接玩，联机共用一个房号。';
  $('guideStatus').nextElementSibling.remove();
