@@ -22,6 +22,11 @@ function assets() {
   const catalog = JSON.parse(game.match(/^const gameModules = (.*);$/m)[1]);
   const choices = new Set(['party','duel'].flatMap(engine=>catalog[engine].map(g=>engine+'/'+g.slot)));
   function page(id,html) {
+    // 主页面在脚本末尾才装配目标视图。慢网下不能先展示模板中的本地双人准备页。
+    html=html.replace('</head>',`<style>
+      html:not(.mounted) body{visibility:hidden}
+      html:not(.mounted)::after{content:'星际兔兔　·　加载中…';position:fixed;inset:0;display:grid;place-items:center;background:#090f20;color:#85fbe1;font:600 16px system-ui}
+    </style></head>`).replace('</script>',"\ndocument.documentElement.classList.add('mounted');\n</script>");
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
     const hash = createHash('sha256').update(script.replaceAll('\r\n','\n')).digest('base64');
     files.set('/play/'+id,['text/html',html,hash]);

@@ -1,5 +1,6 @@
 // 只连接临时回环服务，时钟可手动推进，不访问用户的浏览器存档。
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
@@ -60,6 +61,15 @@ test('大厅和两种身份的游戏页面可加载，不提供本机存档接�
   assert.ok(lobby.includes('<title>好友联机 · 星际兔兔</title>'));
   for(const name of ['双人对抗','多人对抗','深空远征'])assert.ok(lobby.includes(name));
   assert.doesNotMatch(lobby,/星际兔兔快递|id="modes"|id="party"|id="duel"/);
+  function verifyPage(html,response){
+    const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    new Script(script);
+    assert.ok(html.indexOf('html:not(.mounted) body{visibility:hidden}')<html.indexOf('<body'));
+    assert.match(html,/html:not\(\.mounted\) body\{visibility:hidden\}/);
+    assert.ok(script.trimEnd().endsWith(`document.documentElement.classList.add('mounted');`));
+    const hash=createHash('sha256').update(script.replaceAll('\r\n','\n')).digest('base64');
+    assert.ok(response.headers.get('content-security-policy').includes(`script-src 'sha256-${hash}'`));
+  }
   for(const id of ['hub','ai','classic']){
     const response=await get('/play/'+id);
     assert.equal(response.status,200);
@@ -67,7 +77,7 @@ test('大厅和两种身份的游戏页面可加载，不提供本机存档接�
     const html=await response.text();
     if(id==='hub')assert.match(html,/id="openRoom"/);
     else assert.match(html,/href="hub#solo"/);
-    new Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+    verifyPage(html,response);
   }
   assert.equal((await get('/play/room.cs')).status,404);
   assert.doesNotMatch(lobby,/\bid="join"/, '避免浏览器跳转 #join 时把焦点从房号框移走');
@@ -77,7 +87,7 @@ test('大厅和两种身份的游戏页面可加载，不提供本机存档接�
     assert.match(response.headers.get('content-security-policy'),/script-src 'sha256-/);
     const game=await response.text();
     assert.ok(game.includes(`role='${role}'`) && !game.includes('__ROOM_'));
-    new Script(game.match(/<script>([\s\S]*?)<\/script>/)[1]);
+    verifyPage(game,response);
   }
   assert.equal((await get('/records/party')).status,404);
 });
