@@ -106,8 +106,9 @@ function courier(p,i,t){fluxTrail(p,i,t);const c=team[i],x=p.x,y=p.y;
  g.save();if(p.immune&&!p.stun)g.globalAlpha=.7+.28*Math.sin(t*36);
  rabbit(i,x,y,.299,p.face,p.stun?Math.sin(t*34)*.6:clamp(p.vx*.00052,-.32,.32),t,true);g.restore();
  if(p.stun)for(let k=0;k<3;k++)star(x+21*Math.sin(t*14+2*k),y-27+4*Math.cos(t*14+2*k),5);
- const pill=i===me?'▼ 你':(i+1)+'P',w=i===me?52:36,yy=y<154?y+44:y-54;
- rr(x-w/2,yy-10,w,20,9,i===me?c:'#191744',c,1);text(pill,x,yy,13,i===me?'#161639':c);
+ const pill=namedDuel?(i===me?'▼ ':'')+shortName(names[i]):i===me?'▼ 你':(i+1)+'P';
+ const w=namedDuel?Math.max(40,Array.from(pill).length*13+14):i===me?52:36,yy=y<154?y+44:y-54,xx=clamp(x,w/2+3,W-w/2-3);
+ rr(xx-w/2,yy-10,w,20,9,i===me?c:'#191744',c,1);text(pill,xx,yy,13,i===me?'#161639':c);
 }
 function hud(){
  rr(0,0,W,83,0,'#101332ec');rr(0,592,W,68,0,'#111536ee');
@@ -115,7 +116,7 @@ function hud(){
   const p=s.p[i],c=team[i],f=i?-1:1,X=n=>i?W-n:n,align=i?'right':'left';
   rr(i?722:13,10,465,63,17,grad(X(13),0,X(478),0,c+'32',c+'09'),c+'55',1.5);
   disk(X(49),42,25,c+'2a');rabbit(i,X(49),47,.207,f,-.07*f,0,true);
-  text(names[i]+(me===i?' · 你':''),X(86),29,18,c,align);for(let n=0;n<s.need;n++){
+  text(shortName(names[i],me===i?5:8)+(me===i&&names[i]!=='你'?' · 你':''),X(86),29,18,c,align);for(let n=0;n<s.need;n++){
    const won=s.wins[i]>n;local(X(94+19*n),55,pi/4,.78,()=>rr(-7,-7,14,14,3,won?'#ffdc5f':'#141834',won?'#fff7ba':c+'66',2))}
   text(kit(i)[0],X(195),55,15,c,align);if(p.chain>1)text(p.chain+' 连击',X(246),41,18,'#ffe17e',align);
   text(p.score,X(448),39,42,'#fff',i?'left':'right',900);
@@ -123,11 +124,11 @@ function hud(){
  }
  text(`R${s.round} · ${circuits[s.rule].name} · 先${s.need}胜`,600,21,16,'#c9ccff');text(s.ot?'加时':('0:'+String(Math.ceil(s.t)).padStart(2,'0')),600,53,s.ot?30:36,s.t<=10?'#ffcc70':'#fff');
  text(s.ot?'金星决胜':modeStatus(),600,625,18,s.t<=10?'#ffdc80':'#c2c7f0');
- if(s.mode==='fight'&&s.ttl>0){const w=s.label.length*19+42;rr(600-w/2,106,w,37,15,'#161740dc','#ffe497a3');text(s.label,600,124,19,'#ffe68e')}
+ if(s.mode==='fight'&&s.ttl>0){const msg=playerMessage(s.label,i=>names[i],namedDuel),w=msg.length*19+42;rr(600-w/2,106,w,37,15,'#161740dc','#ffe497a3');text(msg,600,124,19,'#ffe68e')}
  if(s.mode==='count'||s.mode==='break'){
    const br=s.mode==='break';rr(0,84,1200,507,0,'#11113566');
    rr(385,260,430,156,29,'#191942f0','#999cf39e',2);
-   text(br?names[s.winner]+' 拿下本局':s.ot?'抢到金星即获胜':s.t>=45?'第 '+s.round+' 局 · '+circuits[s.rule].name:'即将继续',600,298,24,br?team[s.winner]:'#dfe6ff');
+   text(br?shortName(names[s.winner],10)+' 拿下本局':s.ot?'抢到金星即获胜':s.t>=45?'第 '+s.round+' 局 · '+circuits[s.rule].name:'即将继续',600,298,24,br?team[s.winner]:'#dfe6ff');
    if(br)text('局间表情 · 按 1–6 发送',600,450,19,'#ffec9a');
    text(br?s.wins.join('  :  '):Math.ceil(s.count),600,358,61,'#ffdf74')
  }
@@ -146,6 +147,7 @@ function tick(now){const dt=clamp((now-last)/1000,0,.1);last=now;cinema+=dt;netA
  if(online&&paired&&(changed||netAcc>=.03&&live())){if(authority)snapshot();else if(live())input();netAcc=0;changed=false}
  if(live()||now-renderAt>30){draw(dt);renderAt=now}requestAnimationFrame(tick)
 }
+document.body.classList.toggle('namedDuel',namedDuel);
 initGarage();
 if(authority&&initialRoute.choice!==null)s.load.kind=initialRoute.choice;
 difficulty=practiceLevel(s.load.kind);

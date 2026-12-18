@@ -49,10 +49,6 @@ function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&acti
   const art=document.querySelector('.splash');
   art.querySelectorAll('[data-suit]').forEach(n=>n.setAttribute(n.dataset.suit,mine[1]));
  }else{
-  for(let i=0;i<2;i++){
-   const id=look(i);names[i]=look(0)===look(1)?(i+1)+'P 兔':looks[id][0]+'兔';
-   $('runner'+i).textContent=names[i];
-  }
   if(s.mode==='lobby'){
    $('title').innerHTML=m.name.slice(0,2)+'<b>'+m.name.slice(2)+(k===0?'战':'')+'</b>';
    $('subtitle').textContent=m.brief+'！';
@@ -62,7 +58,7 @@ function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&acti
   $('modeOwner').textContent=me?'玩法和赛制由房主选择':online?'房主设置':'每局 45 秒 · 先赢 '+s.load.need+' 局';
  [...$('seriesList').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i+1===s.load.need)));
  $('whoTabs').hidden=online;$('seatTag').hidden=!online;
- $('seatTag').textContent=`${me+1}P · 你　/　${2-me}P · ${paired?looks[look(1-me)][0]:'待加入'}`;
+ $('seatTag').textContent=friendRoom?shortName(names[me])+' · 你　/　'+shortName(names[1-me]):`${me+1}P · 你　/　${2-me}P · ${paired?looks[look(1-me)][0]:'待加入'}`;
  $('botTab').setAttribute('aria-pressed',String(painting===1));$('mineTab').setAttribute('aria-pressed',String(!painting));
  Array.from($('circuitList').children).forEach((el,i)=>{el.setAttribute('aria-pressed',String(k===+el.dataset.kind));el.disabled=!!me});
  Array.from($('paintList').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(look(painting)===i)));

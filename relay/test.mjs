@@ -208,6 +208,7 @@ function lobbyPage(localStorage, suffix='') {
     return nodes.get(id);
   };
   doc.getElementById=element;
+  doc.createElement=()=>({classList:{toggle(){}},append(){}});
   class Socket {
     constructor(address){ this.address=address.href; this.sent=[]; sockets.push(this); }
     open(){ this.readyState=1; this.onopen(); }
@@ -251,6 +252,28 @@ test('网页：先选或先进房都使用同一入口；同一房号切换时�
     assert.equal(ws.sent.length,count);assert.equal(sockets.length,1);assert.equal(ws.readyState,1);
     assert.equal(element('game').src,'/friends/test/play/'+(old?'hub#home':'host#party/6'));
   }
+});
+
+test('昵称跟随本局身份：第四席可进双人，断线保留，同席换人不冒领旧成绩',()=>{
+  const {element,sockets,window}=lobbyPage({getItem:()=>null,setItem(){}});
+  window.friendHub.enter(false);
+  element('nickname').value='飞鱼';element('entry').onsubmit({preventDefault(){}});
+  const ws=sockets[0];ws.open();
+  ws.receive({type:'welcome',seat:0,game:'home',revision:1,code:'123456',token:'temporary'});
+  const players=[{id:1,name:'飞鱼',online:true},null,null,{id:9,name:'兔&星🌟',online:true}];
+  ws.receive({type:'roster',players});assert.equal(window.friendHub.nickname,'飞鱼');
+  ws.receive({type:'change',revision:2,game:'duel/8'});
+  const duel=window.friendRoom;
+  assert.equal(duel.nickname(0),'飞鱼');assert.equal(duel.nickname(1),'兔&星🌟');
+  let updated=0;duel.onroster=()=>updated++;
+  players[3].online=false;ws.receive({type:'roster',players});
+  assert.equal(duel.nickname(1),'兔&星🌟');assert.equal(updated,1);
+  ws.receive({type:'change',revision:3,game:'party/2'});
+  const party=window.friendRoom,rev=party.rosterVersion;
+  assert.equal(duel.nickname(0),'');assert.equal(party.nickname(1),'');assert.equal(party.nickname(3,9),'兔&星🌟');
+  players[3]={id:12,name:'新队友',online:true};ws.receive({type:'roster',players});
+  assert.ok(party.rosterVersion>rev);assert.equal(party.nickname(3,9),'');assert.equal(party.nickname(3,12),'新队友');
+  ws.receive({type:'end',reason:'closed'});assert.equal(party.nickname(3),'');
 });
 
 test('网页：建房与邀请加入共用上次成功的昵称，改名、失败、重连及禁用存储',()=>{

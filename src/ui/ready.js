@@ -1,5 +1,5 @@
-// Shared by the two LAN lobbies. A reminder never changes a player's readiness.
-function bindReadyReminder(launchId, captain, inRoom, guestSeats) {
+// Shared by duel and party lobbies. A reminder never changes a player's readiness.
+function bindReadyReminder(launchId, captain, inRoom, guestSeats, nameOf=i=>`${i+1}P`) {
   const launch = $(launchId), remind = $('remindReady');
   let nextAllowed = 0, countdown, highlight;
   const guests = () => online && inRoom() ? guestSeats() : [];
@@ -24,7 +24,7 @@ function bindReadyReminder(launchId, captain, inRoom, guestSeats) {
     if (!sendSnapshot(true)) return note('连接繁忙，请稍后再试');
     nextAllowed = performance.now()+5000;
     update();
-    note('已提醒 '+targets.map(i => `${i+1}P`).join('、')+' 准备');
+    note('已提醒 '+targets.map(i=>nameOf(i)).join('、')+' 准备');
   };
   function receive() {
     if (captain || !guests().includes(me) || !waiting(me)) return;

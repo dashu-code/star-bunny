@@ -125,14 +125,16 @@ function ringFighter(p,i,t,preview=-1){
   }
  });
  if(p.spark){const x=p.x+12*p.face;glow(x,p.y-17,78,'#fff29e9e');local(x,p.y-17,t*3,1,()=>{glint(0,0,48,'#fff');glint(0,0,34,'#ffdb68')})}
- if(!fallen&&preview<0&&!p.spark){const y=Math.max(106,p.y-132),label=hit?'硬直':i===me?'你':online?'室友':'AI';rr(p.x-24,y-11,48,22,5,'#090f23ed',edge,1.3);text(label,p.x,y,14,edge);path(`M${p.x-5} ${y+15}h10l-5 5Z`,edge)}
+ if(!fallen&&preview<0&&!p.spark){const y=Math.max(106,p.y-132),label=hit?'硬直':!vectorGame&&namedDuel?shortName(names[i]):i===me?'你':online?'室友':'AI';
+  const w=Math.max(48,Array.from(label).length*14+14),x=clamp(p.x,w/2+2,W-w/2-2);
+  rr(x-w/2,y-11,w,22,5,'#090f23ed',edge,1.3);text(label,x,y,14,edge);path(`M${p.x-5} ${y+15}h10l-5 5Z`,edge)}
 }
 function ringHUD(){
  const r=s.field,blink=1+Math.sin(cinema*6),p=s.p[me];
  rr(0,0,W,90,0,'#090d1e');rr(0,581,W,79,0,'#080e1e');
  for(let i=0;i<2;i++){
   const q=s.p[i],c=ringInk[i],al=i?'right':'left',X=x=>i?W-x:x;
-  const name=looks[look(i)][0]+'   /   '+(me===i?'你':online?'室友':aiNames[difficulty]+' AI');
+  const name=!vectorGame&&namedDuel?shortName(names[i],i===me?6:8)+(i===me&&names[i]!=='你'?' · 你':''):looks[look(i)][0]+'   /   '+(me===i?'你':online?'室友':aiNames[difficulty]+' AI');
   text(name,X(27),22,19,c,al);text(`${q.hp} HP`,X(504),22,19,'#ffffff',i?'left':'right',900);
   g.save();if(i){g.translate(W,0);g.scale(-1,1)}
   for(let k=0;k<s.need;k++)local(210+k*23,22,Math.PI*.25,1,()=>rr(-6,-6,12,12,1,k<s.wins[i]?'#ffde69':'#39354d',k<s.wins[i]?'#fff3a9':'#746f89'));
@@ -165,7 +167,7 @@ function ringHUD(){
  }
  if(r.ko>0||s.mode==='break'||s.mode==='count'){
   const br=s.mode==='break',ko=r.ko>0,idx=br?s.winner:r.winner;
-  const banner=br||ko?(idx===me?'你':online?'室友':'AI')+' 拿下本局':s.ot?'决胜一击':r.clock>.01?'即将继续':'第 '+s.round+' 局　/　'+docks[r.arena].name;
+  const banner=br||ko?(!vectorGame&&namedDuel?shortName(names[idx],9):idx===me?'你':online?'室友':'AI')+' 拿下本局':s.ot?'决胜一击':r.clock>.01?'即将继续':'第 '+s.round+' 局　/　'+docks[r.arena].name;
   const c=ko||br?ringInk[idx]:'#fff0ae';
   rr(0,110,W,430,0,'#060b233e');
   path('M424 193L814 193L779 341H389Z','#0b0f23ed',c+'a8',2);

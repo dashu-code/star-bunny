@@ -139,13 +139,13 @@ function renderRiftDock(){
    const gun=arm&&riftArms[j],color=arm?gun.color:[mint,amber,pink][j];
    const risk=['常规','火线','重围'][j],tag=arm?gun.tag:last?'终战  /  '+riftBossName(run):`${risk}  /  ${riftTaskName(opt.kind)}　+${j+1} 邮票`;
    const [name,info]=arm?[gun.name,gun.info]:riftChips[opt.chip];
-   const votes=s.p.filter(p=>!isBot(p)&&s.votes[p.i]===j).map(p=>`<i style="color:${inks[p.i]}">${p.i+1}P</i>`).join(' ');
    const family=!arm&&riftFamily(opt.chip),count=arm?0:riftCount(run,family);
    const trait=arm?'':riftSets[family][0]+(count===1?' · 共鸣激活':count?' · 已共鸣':' · 1/2');
    const detail=arm?`射程 ${gun.range}  ·  ${(1/gun.delay).toFixed(1)} 发/秒`:trait;
    const el=dockButton(panel,'',()=>intent('vote'+turn,j),canVote(),'vcard');
    el.setAttribute('aria-pressed',String(s.votes[me]===j));el.style.setProperty('--pc',color);
-   el.innerHTML=`<span>${tag}</span><b>${name}</b>${arm?'':'<p>'+info+'</p>'}<div>${detail}　${votes}</div>`;
+   el.innerHTML=`<span>${tag}</span><b>${name}</b>${arm?'':'<p>'+info+'</p>'}<div>${detail}　</div>`;
+   showVoters(el,j);
    el.title=arm?info:riftSets[family][2];
    if(!arm&&count===1)el.classList.add('linked');
    if(arm){const art=document.createElement('canvas');art.width=300;art.height=174;el.append(art);paint(art,()=>riftGun(124,95,j,-.38,2.18))}
@@ -157,7 +157,12 @@ function renderRiftDock(){
    line.innerHTML=gun?'<b>'+gun.special+'</b>　'+gun.info:'<b>超频</b>　选择主炮查看招式。开盾瞬间接弹也可蓄能，生命跨站保留。';
   }
   else{
-   line.innerHTML='<span>'+s.p.map(p=>`${p.i+1}P　<b style="color:${p.hp<=3?pink:mint}">${p.hp}/${maxHull()}</b>`).join('　 · 　')+'</span>';
+   const health=document.createElement('span');line.append(health);
+   for(const p of s.p){
+    const name=document.createElement('span'),hp=document.createElement('b');
+    name.title=partyName(p.i);name.textContent=partyTag(p.i,4);hp.style.color=p.hp<=3?pink:mint;hp.textContent=p.hp+'/'+maxHull();
+    if(health.childNodes.length)health.append(' · ');health.append(name,' ',hp);
+   }
    dockButton(line,'全队修复 +3　/ 3◇',()=>riftBuy('repair'),valid&&run.stamps>=3&&s.p.some(p=>p.hp<maxHull()));
    dockButton(line,run.reroll?'本站已刷新':'刷新芯片　/ 2◇',()=>riftBuy('roll'),valid&&!run.reroll&&run.stamps>=2);
   }
@@ -307,7 +312,7 @@ function drawRiftArm(p,f,t){
 function riftHud(f,p,mine){
  const m=f.mail;
  const primary=riftDual(f)?'带信与队友同站绿环':f.lock?'锁盾 · 送信解除':s.boss?(f.run.mirage?'瞄准实心舰 · 躲避虚影':'击破稽查官 · 闪避红弹'):riftTasks[f.kind];
- const bonus=!m?'':m.carrier<0?'拿金色信封':m.carrier===me?'沿虚线送到绿环':(m.carrier+1)+'P 投递中';
+ const bonus=!m?'':m.carrier<0?'拿金色信封':m.carrier===me?'沿虚线送到绿环':partyTag(m.carrier)+' 投递中';
  const text1=!mine?'观战中':p.down?'倒地 · 等待队友靠近救援':primary+(bonus?'　/　'+bonus:'');
  text(text1,22,609,Math.min(19,(f.run.lap?462:526)/text1.length),f.lock?amber:'#fff','left');
  if(f.run.lap)text(Math.ceil(s.time)+'s',549,609,20,s.time<12?pink:amber,'right');

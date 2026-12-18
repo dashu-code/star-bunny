@@ -122,7 +122,7 @@ function drawVoyage(t){
  for(const o of s.fx){g.globalAlpha=clamp(o.life*3,0,1);if(f.run)riftSparks(o);if(o.r)disk(o.x,o.y,o.r*(1-o.life),null,o.color,2.5);if(o.msg)label(o.msg,clamp(o.x,85,1115),clamp(o.y-64+o.life*42,113,545),o.color)}g.restore();
  for(const [j,p] of s.p.entries()){
   const x=[16,207,818,1009][j],c=inks[p.i];rr(x,11,175,61,10,c+'11',p.i===me?c:c+'55');rabbit(p.i,x+29,45,.217,1,.03,0,true,p.skin);
-  text((p.i+1)+'P '+(isBot(p)?'AI':p.i===me?'你':looks[p.skin][0]),x+57,31,16,c,'left');text(p.down?'倒地':p.hp+'/'+maxHull(),x+163,31,15,p.hp<3?pink:'#fff','right');meter(x+57,49,105,7,p.hp/maxHull(),c);
+  text(friendRoom?partyTag(p.i,4):(p.i+1)+'P '+(isBot(p)?'AI':p.i===me?'你':looks[p.skin][0]),x+57,31,16,c,'left');text(p.down?'倒地':p.hp+'/'+maxHull(),x+163,31,15,p.hp<3?pink:'#fff','right');meter(x+57,49,105,7,p.hp/maxHull(),c);
  }
  const [status,pct]=taskProgress();text(f.run?`${f.run.lap?'深潜 '+f.run.lap:'裂隙速递'}　0${s.stage+1} / 06　·　${riftTaskName(f.kind)}`:`${w[0]}   /   第 ${s.stage+1} 站　·　${assignments[f.kind][0]}`,600,20,16,col);text(status,600,45,21,'#effaff');meter(443,64,314,6,pct,b?pink:col);
  const p=pilot(me),mine=p&&!isBot(p);

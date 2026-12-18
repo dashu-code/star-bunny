@@ -102,6 +102,10 @@ function mount(){
   window.friendHub=game==='home'?{
     inRoom:!!room, guest:!!room?.seat, local:loopback, joinKey,
     loaded(){if(this===window.friendHub)clearTimeout(loading)},
+    get nickname(){
+      const name=room?.players?.[room.seat]?.name || $('nickname').value.trim();
+      return validName(name)?name:'';
+    },
     get size(){return room?.players?.filter(Boolean).length || 1},
     enter(join,item=null){
       if(this!==window.friendHub)return;
@@ -123,11 +127,13 @@ openLobby();
 function roster(players) {
   room.players=players;
   window.friendHub?.update?.();
+  const game=window.friendRoom;
+  if(game){game.rosterVersion++;game.onroster?.()}
   $('people').replaceChildren();
   players.forEach((p,i)=>{
     if (!p) return;
     const label=document.createElement('span');
-    label.textContent=`${room.game.startsWith('duel/')&&i?2:i+1}P ${p.name}`+(i===0?' · 房主':'')+(i===room.seat?' · 你':'')+(p.online?'':' · 掉线');
+    label.textContent=p.name+(i===0?' · 房主':'')+(i===room.seat?' · 你':'')+(p.online?'':' · 掉线');
     label.classList.toggle('away',!p.online);
     if (!room.seat && i) {
       const kick=document.createElement('button');
@@ -165,6 +171,14 @@ function finish(reason) {
 function ping(){pingAt=performance.now();connection.send('?')}
 function transport(revision) {
   return {
+    // 双人引擎只区分主客，客人可能仍占原先的第三或第四席。多人必须核对本局席位代际。
+    rosterVersion:0,
+    nickname(i,id){
+      if(this!==window.friendRoom || !room?.players)return '';
+      const player=room.game.startsWith('duel/') && i===1
+        ? room.players.find((p,seat)=>seat>0 && p) : room.players[i];
+      return player && (id===undefined || player.id===id) ? player.name : '';
+    },
     get readyState(){return this===window.friendRoom && room?.authenticated ? connection.readyState : 3},
     get bufferedAmount(){return connection?.bufferedAmount ?? 0},
     send(data){if(this.readyState===1) data==='?'?ping():connection.send(data)},
@@ -191,7 +205,7 @@ function transport(revision) {
 function welcome(data, name) {
   deadline=0;
   const previous=room;
-  room={...data,authenticated:true,hostOnline:true};
+  room={...data,players:previous?.players,authenticated:true,hostOnline:true};
   $('latency').textContent='同步中…';
   lastReply=performance.now();
   clearInterval(heartbeat);

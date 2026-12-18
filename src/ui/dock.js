@@ -1,3 +1,11 @@
+function showVoters(el,j){
+ const row=el.querySelector('div');
+ for(const p of s.p){
+  if(isBot(p)||s.votes[p.i]!==j)continue;
+  const voter=document.createElement('i');voter.style.color=inks[p.i];
+  voter.textContent=partyName(p.i);voter.title=voter.textContent;row.append(voter);
+ }
+}
 function voyageLobby(can,waiting){
  const on=voyage();$('modes').classList.toggle('campaign',on);if(!on)return;
  const a=vSlot(),v=a?.v,guest=!host;
@@ -42,11 +50,11 @@ function renderDock(){
  const turn=s.turn;
  for(const [j,k] of s.options.entries()){
   const name=loot?upgrades[k][0]:k===6?w[1]:assignments[k][0];
-  const votes=s.p.filter(p=>!isBot(p)&&s.votes[p.i]===j).map(p=>`<i style="color:${inks[p.i]}">${p.i+1}P</i>`).join(' ');
   const tag=loot?upgrades[k][2]+'  /  Lv.'+(v.mods[k]+1):k===6?'章末首领':j?'精英航线 · 额外增援':'常规航线';
   const el=dockButton(panel,'',()=>intent('vote'+turn,j),canVote(),'vcard');el.style.setProperty('--pc',loot?[cyan,violet,amber][j]:j||k===6?'#ff986e':mint);
   el.setAttribute('aria-pressed',String(s.votes[me]===j));
-  el.innerHTML=`<span>${tag}</span><b>${name}</b><p>${loot?upgrades[k][1]:assignments[k][1]}</p><div>${loot?'全队装配':`完成 +${coinFor(k,j)} 合金`}　${votes}</div><strong>${loot?['✧','⚡','✦'][j]:k===6?'✹':j?'◇':'◈'}</strong>`;
+  el.innerHTML=`<span>${tag}</span><b>${name}</b><p>${loot?upgrades[k][1]:assignments[k][1]}</p><div>${loot?'全队装配':`完成 +${coinFor(k,j)} 合金`}　</div><strong>${loot?['✧','⚡','✦'][j]:k===6?'✹':j?'◇':'◈'}</strong>`;
+  showVoters(el,j);
  }
  if(map){
   if(v.hack){const solved=document.createElement('b');solved.textContent='✓ 已破译 · 敌人生命 −15%';line.append(solved)}
