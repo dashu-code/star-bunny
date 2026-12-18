@@ -82,7 +82,7 @@ function finishView(){
   const stat=s.mode===0?`交付 ${p.deliver} · 救援 ${p.rescues} · 伤害 ${p.dmg}`:s.mode===1?`推车 ${p.score} 秒 · 冲撞 ${p.hits} 次`:`过载 ${p.burn} 次 · 持核 ${p.heat.toFixed(1)} 秒`;
   card.innerHTML=`${faceArt(s.draw?1:win?5:3)}<b>${i+1}P · ${!p.id?'AI':i===me&&!watched?'你':looks[p.skin][0]}</b>${s.draw?'平局':win?'胜利':'落败'}　${p.score} ${s.mode===1?'秒':'分'}<span>${stat}</span>`;board.querySelector('section').append(card);
  }
- }if(host){const b=button('返回大厅  →',goLobby);b.className='cta';board.append(b)}
+ }if(host){const b=button(friendRoom?'再玩一次  →':'返回大厅  →',goLobby);b.className='cta';board.append(b)}
 }
 function stamps(){
  const can=netReady&&canStamp(me);for(const b of $('faces').children)b.disabled=!can;
@@ -100,6 +100,7 @@ function refresh(){
  }}
  const k=[socketStatus,netReady,me,s.phase,s.paused,s.stage,s.mode,s.rev,s.roster.join(),s.ready.join(),s.skins.join(),s.match,s.phase==="dock"?dockKey():""].join('|');
  if(view!==k){view=k;const lobby=s.phase==='lobby';
+  if(host&&friendRoom)friendRoom.switchable(lobby||s.phase==='end');
   if(lastPhase!==s.phase){$('modBook').close();if(s.phase==='count'||s.phase==='lobby'||s.phase==='dock')window.scrollTo(0,0);if(s.phase!=='play'){keys.clear();finger=null}lastPhase=s.phase;if(!lobby){manualBook.close();$('book').close()}
    if(s.phase==='play')tone(850,.18,.04,1250);if(s.phase==='end')tone(660,.65,.05,mellow()||s.draw||s.winners.includes(me)?1320:220)}
   document.body.classList.toggle('playing',!lobby);

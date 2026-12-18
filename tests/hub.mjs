@@ -9,6 +9,18 @@ const {mainRoute,gameDirectory,directorySection,circuits,modeNames}=Function(rou
   catalog()+read('modes/directory.js')+
   'return {mainRoute,gameDirectory,directorySection,circuits,modeNames}')();
 
+// 上线前后统一五张海报；房号与选择动作交给外层，而非用 hash 直接启动联机引擎。
+for(const role of ['public','friends']){
+  const areas=gameDirectory(role);
+  assert.deepEqual(areas.map(a=>a.id),['expedition','solo','versus','squad','relax']);
+  assert.deepEqual(areas[1].items.filter(g=>g.engine==='solo').map(g=>g.href),['ai','classic']);
+  assert.equal(areas[4].items.find(g=>g.id==='free-garden').href,'#game/free-garden');
+  const games=areas.flatMap(a=>a.items.filter(g=>['duel','party'].includes(g.engine)));
+  assert.equal(games.length,18);
+  for(const game of games)assert.equal(mainRoute(game.href,'hub').screen,'hub');
+  assert.equal(mainRoute('#practice','hub').screen,'duel');
+  assert.equal(mainRoute('#game/free-garden','hub').screen,'local');
+}
 for(const role of ['file','practice','host']){
   const areas=gameDirectory(role);
   assert.equal(mainRoute('',role).screen,'hub');

@@ -150,3 +150,4 @@ initGarage();
 if(authority&&initialRoute.choice!==null)s.load.kind=initialRoute.choice;
 difficulty=practiceLevel(s.load.kind);
 renderMenu();connect();draw(0);requestAnimationFrame(tick);
+if(authority&&friendRoom?.reopenRules){friendRoom.reopenRules=false;$('modeLaunch').click()}

@@ -17,7 +17,7 @@ function modePicker(open){
  $('lobby').classList.toggle('single',!open);
  $('families').hidden=!open;
  view='';
- $('chooseMode').hidden=!host;
+ $('chooseMode').hidden=!host||!!friendRoom;
  $('chooseMode').setAttribute('aria-expanded',String(open));
  $('chooseMode').textContent=open?'收起选择':'切换玩法';
 }
@@ -29,7 +29,7 @@ function openTeamBook(){
  showHandbook({friends:!!friendRoom,scope:'party',selected:'party/'+s.mode,grade:partyGrade(s),count:teamSize(),context:teamContext()});
 }
 function bind(){
- modePicker(host&&(initialRoute.choice===null||!!friendRoom));
+ modePicker(host&&!friendRoom&&initialRoute.choice===null);
  $('chooseMode').onclick=()=>modePicker($('families').hidden);
  $('abandon').onclick=()=>{if(confirm(rift()?'结束这趟速递并返回大厅？本局不存档。':'返回大厅？短局不计战绩，远征保留至本站出发前。'))goLobby()};
  bindScreenGuard($('full'));

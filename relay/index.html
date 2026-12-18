@@ -9,8 +9,8 @@
   <script defer src="room.js"></script>
 </head>
 <body>
-<main id="lobby">
-  <header><strong><span class="star">✦</span> 星际兔兔</strong><span>星际互联　/　v__VERSION__</span></header>
+<main id="lobby" hidden>
+  <header><strong><span class="star">✦</span> 星际兔兔</strong><button id="browse">← 返回游戏大厅</button></header>
   <div class="deck">
     <section class="poster">
       <svg viewBox="0 -20 500 336" aria-hidden="true">
@@ -54,18 +54,14 @@
         </g>
       </svg>
       <h1>好友<span>联机</span></h1>
-      <p>开好房，告诉队友六位房号就行。<br>双人单挑、多人冲分，或组队远征。</p>
+      <p>和朋友共用一个房号，换游戏不用重开。<br>双人对抗、多人对抗、深空远征。</p>
     </section>
     <form id="entry" autocomplete="off">
       <div class="tabs" role="group" aria-label="进入方式">
         <button type="button" id="create">创建房间</button><button type="button" id="joinTab" aria-keyshortcuts="J">加入房间 <kbd aria-hidden="true">J</kbd></button>
       </div>
       <label>你的昵称 <small>本机记住，可修改</small><input id="nickname" placeholder="例如：薄荷兔" required maxlength="16"></label>
-      <div id="modes" role="group" aria-label="房间玩法">
-        <button type="button" id="duel">双人对抗<small>1 对 1</small></button>
-        <button type="button" id="party">多人对抗<small>1–4 人</small></button>
-        <button type="button" id="expedition">深空远征<small>1–4 人</small></button>
-      </div>
+      <p id="selection"></p>
       <label id="number" hidden>六位房间号<input id="code" placeholder="输入六位房号" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required></label>
       <label>房间密码 <small>可选</small><input id="password" type="password" autocomplete="new-password" placeholder="没有密码就留空" maxlength="48"></label>
       <button type="submit" id="enter">创建房间 →</button>
@@ -79,11 +75,12 @@
   <footer id="scope"></footer>
 </main>
 <section id="session" hidden>
-  <nav>
+  <nav id="roomBar" hidden>
     <b id="identity"></b><span id="latency" role="status"></span>
     <div id="people"></div>
-    <button id="copy">复制邀请链接</button><button id="leave"></button>
+    <button id="pick" hidden>换游戏</button><button id="copy">复制邀请链接</button><button id="leave"></button>
   </nav>
+  <div id="notice" role="status" hidden></div>
   <iframe id="game" title="星际兔兔 · 对局" allowfullscreen></iframe>
 </section>
 </body></html>

@@ -11,66 +11,123 @@ try {
   if (saved && validName(saved)) $('nickname').value=saved;
 } catch {} // 禁用站点存储时仍可手动填写。
 const messages = {
+  refresh:'好友大厅已更新，请刷新页面后重试。', tooMany:'双人对抗最多 2 人，掉线保留席位也计入人数。',
+  duelFull:'房间正在双人对抗，已有 2 人。请等房主换游戏后再加入。',
   missing:'房间不存在或已结束，请核对六位房号。', password:'房间密码不正确，请向房主确认。',
   full:'房间已满，掉线的席位会保留 30 秒。', waiting:'房主正在重连，请稍后再加入。',
   busy:'当前房间或请求较多，请稍后重试。', invalid:'请检查昵称、房号和密码，再试一次。',
   kicked:'房主已将你移出房间。', closed:'房间已解散。', left:'你已退出房间。',
   replaced:'连接已被替换。', expired:'房间或原席位已失效，请重新建房或加入。',
   disconnected:'已关闭本页对局，服务器将在掉线超时后回收席位。',
-  offline:'无法连接好友房服务，请确认服务已启动。', loading:'游戏加载失败，请重启好友房服务后重试。'
+  offline:'无法连接好友房服务，请确认服务已启动。', loading:'游戏加载失败，请刷新页面重试。'
 };
-let joining=false, mode='party', connection=null, room=null, retry, deadline=0, pingAt=0;
+let heartbeat, loading, lastReply=0;
+let joining=false, pending=null, connection=null, room=null, retry, deadline=0, pingAt=0;
 const action = data => connection.send('@'+JSON.stringify(data));
 function select(join) {
   if (connection || room) return;
+  notice('');
   if (joining!==join) $('password').value='';
   joining=join;
   $('quickJoin').hidden=!join;
   history.replaceState(null,'',join?joinPath:lobbyURL.pathname);
   $('create').setAttribute('aria-pressed', String(!join));
   $('joinTab').setAttribute('aria-pressed', String(join));
-  $('modes').hidden=join;
+  $('lobby').hidden=false;
+  $('session').hidden=true;
+  $('selection').hidden=join;
+  $('selection').textContent=pending?'已选 · '+pending.name:'最多 4 人 · 进房后再选游戏';
   $('number').hidden=$('code').disabled=!join;
   $('enter').textContent=join?'加入房间 →':'创建房间 →';
   $('message').textContent='';
   if (join) { $('code').focus(); $('code').select(); }
 }
-const categories=['duel','party','expedition'];
-function choose(id) {
-  if (connection || room) return;
-  mode=id;
-  for (const key of categories) $(key).setAttribute('aria-pressed',String(id===key));
-}
 $('create').onclick=()=>select(false);
 $('joinTab').onclick=()=>select(true);
-for (const id of categories) $(id).onclick=()=>choose(id);
 $('scope').textContent=loopback ? '本机预览 · 请在同一台电脑另开标签页加入，外地好友暂时无法访问。' : '公网好友房 · 不用同一 Wi-Fi。邀请链接仅发给信任的好友，房主请保持页面在前台。';
 // 房间邀请只预填一次。收藏和快捷方式都指向空白加入页，不携带本局信息。
 function openLobby() {
   if (connection || room) return;
   const code=/^#[1-9]\d{5}$/.test(location.hash) ? location.hash.slice(1) : '';
   $('code').value=code;
-  select(location.hash==='#join' || !!code);
+  pending=null;
+  if (code || location.hash==='#join') select(true);
+  else browse();
 }
 window.addEventListener('hashchange',openLobby);
-document.addEventListener('keydown',e=>{
+function joinKey(e){
   if (connection || room || e.defaultPrevented || e.repeat || e.isComposing || e.keyCode===229 ||
       e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !/^[jJ]$/.test(e.key) ||
       e.target.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
   e.preventDefault();
   select(true);
-});
+}
+document.addEventListener('keydown',joinKey);
 $('joinLink').href=lobbyURL.origin+joinPath;
 $('joinLink').onclick=e=>{ e.preventDefault(); select(true); };
+$('browse').onclick=()=>{if(!connection) browse()};
+function browse(){
+  pending=null;
+  $('password').value=$('code').value='';
+  history.replaceState(null,'',lobbyURL.pathname);
+  $('lobby').hidden=true;
+  $('session').hidden=false;
+  if(!window.friendHub) mount();
+  $('number').hidden=$('code').disabled=true;
+  $('game').focus();
+}
+function choose(game){
+  if(!room?.authenticated || room.seat || connection?.readyState!==1) return;
+  action({type:'select',game,revision:room.revision});
+}
+$('pick').onclick=()=>{
+  if($('pick').hidden) return;
+  if(window.friendRoom?.paused && !confirm('结束暂停中的对局，带全队返回游戏大厅？'))return;
+  choose('home');
+};
+function notice(text){
+  $('notice').textContent=text;
+  $('notice').hidden=!text;
+}
+// 一个房间一个连接。切换时销毁旧文档，防止同引擎只改 hash，残留定时器或回退到上一局。
+function mount(){
+  clearTimeout(loading);
+  notice('');
+  $('pick').hidden=true;
+  $('roomBar').hidden=!room;
+  const old=$('game'), frame=old.cloneNode(false);
+  const game=room?.game || 'home';
+  const role=game==='home'?'hub':room.seat?'guest':'host';
+  window.friendRoom=game==='home'?null:transport(room.revision);
+  window.friendHub=game==='home'?{
+    inRoom:!!room, guest:!!room?.seat, local:loopback, joinKey,
+    loaded(){if(this===window.friendHub)clearTimeout(loading)},
+    get size(){return room?.players?.filter(Boolean).length || 1},
+    enter(join,item=null){
+      if(this!==window.friendHub)return;
+      if(room){if(item)choose(item.href.slice(1));return}
+      pending=item;
+      select(join);
+      if(!join)$('nickname').focus();
+    }
+  }:null;
+  frame.src=lobbyURL.pathname+'play/'+role+'#'+game;
+  old.replaceWith(frame);
+  loading=setTimeout(()=>{
+    if(window.friendRoom?.onopen || window.friendHub?.update)return;
+    if(room)finish('loading');else notice(messages.loading);
+  },12000);
+}
 openLobby();
-choose(mode);
 
 function roster(players) {
+  room.players=players;
+  window.friendHub?.update?.();
   $('people').replaceChildren();
   players.forEach((p,i)=>{
     if (!p) return;
     const label=document.createElement('span');
-    label.textContent=`${i+1}P ${p.name}`+(i===0?' · 房主':'')+(i===room.seat?' · 你':'')+(p.online?'':' · 掉线');
+    label.textContent=`${room.game.startsWith('duel/')&&i?2:i+1}P ${p.name}`+(i===0?' · 房主':'')+(i===room.seat?' · 你':'')+(p.online?'':' · 掉线');
     label.classList.toggle('away',!p.online);
     if (!room.seat && i) {
       const kick=document.createElement('button');
@@ -86,52 +143,77 @@ function roster(players) {
   room.hostOnline=players[0].online;
 }
 function finish(reason) {
-  clearTimeout(retry);
+  clearTimeout(retry); clearTimeout(loading); clearInterval(heartbeat);
   const old=connection;
-  if (room) $('code').value='';
+  const wasInRoom=!!room;
+  if (wasInRoom) $('code').value='';
   connection=room=null;
   old?.close();
-  $('enter').disabled=false;
-  $('session').hidden=true;
-  $('lobby').hidden=false;
-  $('game').removeAttribute('src');
-  window.friendRoom=null;
-  $('message').textContent=messages[reason] || messages.offline;
-  history.replaceState(null,'',joining?joinPath:lobbyURL.pathname);
+  $('enter').disabled=$('browse').disabled=false;
+  $('roomBar').hidden=true;
+  const message=messages[reason] || messages.offline;
+  if (!wasInRoom) {
+    $('message').textContent=message;
+    return;
+  }
+  window.friendRoom=window.friendHub=null;
+  browse();
+  notice(message);
+  setTimeout(()=>{if($('notice').textContent===message)notice('')},4000);
 }
 // 同源游戏沿用原有收发接口。凭据只在这一页内存中，绝不放入 URL 或浏览器存档。
-function transport() {
+function ping(){pingAt=performance.now();connection.send('?')}
+function transport(revision) {
   return {
-    get readyState(){return room?.authenticated ? connection.readyState : 3},
+    get readyState(){return this===window.friendRoom && room?.authenticated ? connection.readyState : 3},
     get bufferedAmount(){return connection?.bufferedAmount ?? 0},
-    send(data){if (data==='?') pingAt=performance.now(); connection.send(data)},
-    close(){connection?.close()},
+    send(data){if(this.readyState===1) data==='?'?ping():connection.send(data)},
+    close(){if(this===window.friendRoom)connection?.close()},
+    select(game){
+      if(this.readyState!==1 || $('pick').hidden)return;
+      this.reopenRules=true;
+      choose(game);
+    },
+    switchable(enabled,paused=false){
+      if(this!==window.friendRoom || room.seat) return;
+      this.paused=paused;
+      $('pick').hidden=!enabled;
+    },
     start(){
-      if (connection?.readyState!==1 || !room?.authenticated) return;
-      action({type:'play'});
+      if (this.readyState!==1 || !this.onopen) return;
+      clearTimeout(loading);
+      action({type:'play',revision});
       this.onopen();
-      this.send('?');
+      ping();
     }
   };
 }
 function welcome(data, name) {
   deadline=0;
+  const previous=room;
   room={...data,authenticated:true,hostOnline:true};
   $('latency').textContent='同步中…';
-  if (window.friendRoom) return window.friendRoom.start();
-  // 只记住本次成功提交的昵称。重连、入房失败不会覆盖其他标签页的选择。
-  $('nickname').value=name;
-  try { localStorage.setItem(nicknameKey,name); } catch {}
-  window.friendRoom=transport();
-  history.replaceState(null,'',lobbyURL.pathname+'#'+room.code);
-  $('password').value='';
-  $('identity').textContent=(loopback?'本机 · ':'公网 · ')+'房间 '+room.code+(room.locked?' · 有密码':'');
-  $('leave').textContent=room.seat?'退出房间':'解散房间';
-  $('lobby').hidden=true;
-  $('session').hidden=false;
-  // 远征与多人短局仍是同一房型。只预选房主的入口，客人跟随房主同步。
-  const route=room.mode==='duel'?'#duel':!room.seat&&mode==='expedition'?'#party/8':'#party';
-  $('game').src=lobbyURL.pathname+'play/'+(room.seat?'guest':'host')+route;
+  lastReply=performance.now();
+  clearInterval(heartbeat);
+  // 大厅和切换期间没有游戏循环，必须独立保活。
+  heartbeat=setInterval(()=>{
+    if(!room?.authenticated || connection?.readyState!==1 || window.friendRoom?.onopen)return;
+    if(performance.now()-lastReply>10000)connection.close();else ping();
+  },3000);
+  if (!previous) {
+    $('nickname').value=name;
+    try { localStorage.setItem(nicknameKey,name); } catch {}
+    history.replaceState(null,'',lobbyURL.pathname+'#'+room.code);
+    $('password').value='';
+    $('identity').textContent=(loopback?'本机 · ':'公网 · ')+'房间 '+room.code+(room.locked?' · 有密码':'');
+    $('leave').textContent=room.seat?'退出房间':'解散房间';
+    $('lobby').hidden=true;
+    $('session').hidden=false;
+  }
+  // 相同轮次保留原模拟；掉线时换过游戏则重新跟随房主。
+  if(previous?.revision!==data.revision) mount();
+  if(previous?.revision===data.revision && window.friendRoom?.onopen) window.friendRoom.start();
+  else ping();
 }
 function connect(request) {
   const name=request.name;
@@ -141,29 +223,39 @@ function connect(request) {
   const timeout=setTimeout(()=>ws.close(),8000);
   ws.onopen=()=>{
     if (connection!==ws) return;
-    action(request);
+    action({...request,protocol:2});
     request=null;
   };
   ws.onmessage=event=>{
     if (connection!==ws) return;
+    lastReply=performance.now();
     const text=event.data;
     if (text[0]==='@') {
       const data=JSON.parse(text.slice(1));
       if (data.type==='end') return finish(data.reason);
       if (data.type==='welcome') { clearTimeout(timeout); welcome(data,name); }
+      if (data.type==='notice') notice(messages[data.reason]);
+      if (data.type==='change' && data.revision>room.revision) {
+        const reopenRules=window.friendRoom?.reopenRules && data.game.startsWith('duel/');
+        room.game=data.game; room.revision=data.revision;
+        mount();
+        if(reopenRules)window.friendRoom.reopenRules=true;
+        if(room.players)roster(room.players);
+      }
       if (data.type==='roster') roster(data.players);
       return;
     }
     if (text==='!' && room.hostOnline) $('latency').textContent=Math.round(performance.now()-pingAt)+' ms';
-    window.friendRoom.onmessage(event);
+    window.friendRoom?.onmessage?.(event);
   };
   ws.onclose=()=>{
     clearTimeout(timeout);
     if (connection!==ws) return;
     if (!room) return finish('offline');
-    if (!window.friendRoom.onopen) return finish('loading');
-    if (room.authenticated) window.friendRoom.onclose();
-    room.authenticated=false;
+    if (room.authenticated) {
+      room.authenticated=false;
+      window.friendRoom?.onclose?.();
+    }
     deadline ||= Date.now()+30000;
     $('latency').textContent='掉线 · 正在重连…';
     retry=setTimeout(()=>{
@@ -180,9 +272,9 @@ $('entry').onsubmit=e=>{
     $('message').textContent='请填写有效昵称，不要使用尖括号或控制字符。';
     return;
   }
-  $('enter').disabled=true;
+  $('enter').disabled=$('browse').disabled=true;
   $('message').textContent='正在连接…';
-  connect(joining ? {type:'join',code:$('code').value,name,password} : {type:'create',mode:mode==='expedition'?'party':mode,name,password});
+  connect(joining ? {type:'join',code:$('code').value,name,password} : {type:'create',game:pending?.href.slice(1)||'home',name,password});
 };
 $('copy').onclick=async()=>{
   const url=lobbyURL.href+'#'+room.code;

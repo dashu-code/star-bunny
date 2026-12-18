@@ -11,6 +11,7 @@ function applySeries(n){
 }
 function applyKind(k){
  if(me||!editable()||!Number.isInteger(k)||!circuits[k]||s.load.kind===k)return;
+ if(friendRoom){friendRoom.select('duel/'+k);return}
  s.load.kind=k;if(!online&&!vectorGame)difficulty=practiceLevel(k);saveSelection('rule',k);if(online)s.ready=[false,false];setupChanged();
 }
 function applyLook(i,k){

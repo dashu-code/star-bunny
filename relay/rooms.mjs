@@ -40,19 +40,35 @@ function intent(text) {
     (a.length===3 || typeof a[3]==='boolean' || Number.isSafeInteger(a[3]));
 }
 
-export function manageRooms(wss, {grace=30000, maxRooms=16, now=Date.now}={}) {
+export function manageRooms(wss, {choices, grace=30000, maxRooms=16, now=Date.now}={}) {
   const rooms = new Map(), key = randomBytes(32);
   const digest = (code, password) => createHmac('sha256', key).update(code+password).digest();
-  const active = p => !!p?.playing;
-  function publish(room) {
-    const roster = room.players.map(p => p && ({id:p.id, name:p.name, online:active(p)}));
-    const status = room.mode==='party'
+  const online = p => p?.ws?.readyState===WebSocket.OPEN;
+  const active = p => online(p) && p.playing;
+  const scene = room => ({game:room.game,revision:room.revision});
+  function publish(room, notify=true) {
+    const roster = room.players.map(p => p && ({id:p.id, name:p.name, online:online(p)}));
+    const status = room.game.startsWith('party/')
       ? 'M'+room.players.map(p => active(p) ? p.id : 0).join(',')
-      : room.players.every(active) ? 'paired' : 'alone';
-    for (const p of room.players) if (active(p)) {
-      reply(p.ws, {type:'roster', players:roster});
-      // 不重复发送 paired：双人模式会在配对变化时重置准备。
-      if (p.status!==status) { p.status=status; send(p.ws,status); }
+      : room.players.filter(active).length===2 ? 'paired' : 'alone';
+    for (const p of room.players) if (online(p)) {
+      if (notify) reply(p.ws, {type:'roster', players:roster});
+      if (!active(p) || p.status===status) continue;
+      // 初次装载时不要让先到的房主误以为是单人局，抢先开始。
+      if (!p.status && p===room.players[0] && room.players.some(q=>online(q)&&!active(q))) continue;
+      p.status=status; send(p.ws,status);
+    }
+  }
+  function change(room, game) {
+    if ((game!=='home' && !choices.has(game)) || game===room.game) return;
+    // 掉线保留也算占位。双人引擎只认主客，不移动原先的 3P/4P 席位。
+    if (game.startsWith('duel/') && room.players.filter(Boolean).length>2) {
+      return reply(room.players[0].ws,{type:'notice',reason:'tooMany'});
+    }
+    room.game=game; room.revision++;
+    for (const p of room.players) if (p) {
+      p.playing=false; p.status=null;
+      reply(p.ws,{type:'change',...scene(room)});
     }
   }
   function dissolve(room, reason) {
@@ -92,6 +108,7 @@ export function manageRooms(wss, {grace=30000, maxRooms=16, now=Date.now}={}) {
     function enter(req) {
       sweep();
       if (!req) return end(ws,'invalid');
+      if (req.protocol!==2) return end(ws,'refresh');
       if (req.type==='resume') {
         room=rooms.get(req.code);
         if (!room) return end(ws,'expired');
@@ -109,30 +126,32 @@ export function manageRooms(wss, {grace=30000, maxRooms=16, now=Date.now}={}) {
         credits=Math.min(40, credits+(time-refill)/500); refill=time;
         if (credits<1) return end(ws,'busy');
         credits--;
-        const {mode, password='', code} = req;
+        const {game='home', password='', code} = req;
         const name=typeof req.name==='string' ? req.name.trim() : '';
         if (!name || name.length>16 || /[\p{Cc}\p{Cf}<>]/u.test(name) ||
             typeof password!=='string' || password.length>48) return end(ws,'invalid');
-        if (req.type==='create' && ['party','duel'].includes(mode)) {
+        if (req.type==='create' && (game==='home' || choices.has(game))) {
           if (rooms.size>=maxRooms) return end(ws,'busy');
           let number;
           do { number=String(randomInt(100000,1000000)); } while (rooms.has(number));
-          room={mode,code:number,lock:password ? digest(number,password) : null,
-                next:1, players:Array(mode==='party'?4:2).fill(null)};
+          room={game,revision:1,code:number,lock:password ? digest(number,password) : null,
+                next:1, players:Array(4).fill(null)};
           rooms.set(number,room);
           seat=0;
         } else if (req.type==='join') {
           room=rooms.get(code);
           if (!room) return end(ws,'missing');
           if (room.lock && !timingSafeEqual(room.lock,digest(code,password))) return end(ws,'password');
-          if (!active(room.players[0])) return end(ws,'waiting');
+          if (!online(room.players[0])) return end(ws,'waiting');
+          if (room.game.startsWith('duel/') && room.players.filter(Boolean).length>=2) return end(ws,'duelFull');
           seat=room.players.indexOf(null);
           if (seat<0) return end(ws,'full');
         } else return end(ws,'invalid');
         player=room.players[seat]={id:room.next++,name,token:randomBytes(24).toString('hex')};
       }
       Object.assign(player,{ws,expires:Infinity,status:null,playing:false});
-      reply(ws,{type:'welcome',mode:room.mode,code:room.code,locked:!!room.lock,seat,token:player.token});
+      reply(ws,{type:'welcome',...scene(room),code:room.code,locked:!!room.lock,seat,token:player.token});
+      publish(room);
     }
     ws.on('message',(data,binary)=>{
       if (ws.readyState!==WebSocket.OPEN) return;
@@ -145,23 +164,24 @@ export function manageRooms(wss, {grace=30000, maxRooms=16, now=Date.now}={}) {
       if (text[0]==='@') {
         const req=data.length<=256 && parse(text);
         if (req?.type==='leave') return seat===0 ? dissolve(room,'closed') : remove(room,seat,'left');
-        if (req?.type==='play' && !player.playing) {
+        if (req?.type==='select' && seat===0 && req.revision===room.revision) return change(room,req.game);
+        if (req?.type==='play' && req.revision===room.revision && room.game!=='home' && !player.playing) {
           player.playing=true;
-          if (room.mode==='party') send(ws,'J'+seat);
-          publish(room);
+          if (room.game.startsWith('party/')) send(ws,'J'+seat);
+          publish(room,false);
         } else if (req?.type==='kick' && seat===0) {
           const target=room.players.findIndex(p=>p && p.id===req.id);
           if (target>0) remove(room,target,'kicked');
         }
         return;
       }
+      if (text==='?') { ws.deadline=time+15000; return send(ws,'!'); }
       if (!player.playing) return;
       ws.deadline=time+15000;
-      if (text==='?') return send(ws,'!');
       if (seat===0 && text[0]==='S' && snapshot(text)) {
         for (const p of room.players) if (p!==player && active(p)) send(p.ws,text);
       } else if (seat>0 && text[0]==='I' && active(room.players[0]) && intent(text)) {
-        send(room.players[0].ws, room.mode==='party' ? 'I'+seat+text.slice(1) : text);
+        send(room.players[0].ws, room.game.startsWith('party/') ? 'I'+seat+text.slice(1) : text);
       }
     });
   });

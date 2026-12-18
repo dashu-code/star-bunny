@@ -7,6 +7,7 @@ const practiceGrade=gradeControl($('gradeBar'),aiNames,n=>{
 function renderMenu(){micView();document.body.classList.toggle('after',openMic);syncPause();
   recordMatch();changed=true;if(s.mode!=='lobby')renderGarage();
   const play=active(),end=s.mode==='result',paused=s.mode==='pause',waiting=online&&(!paired||(!authority&&!guestAck)),mine=s.ready[me];
+  if(authority&&friendRoom)friendRoom.switchable(!live(),paused);
   const practice=!online&&s.mode==='lobby';
   $('gradeBar').hidden=!practice;
   document.querySelector('footer .group').hidden=practice;
@@ -47,7 +48,8 @@ function renderMenu(){micView();document.body.classList.toggle('after',openMic);
     hint=s.ready[1-me]?'对方已准备，等你开打！':mine?'两人都准备好后自动开始':'双方准备就绪后自动开始';
   }else{
     btn('go','play',paused?'继续比赛':end?'再战一场':'开始陪练',ready);
-    btn('alt',paused||end?'back':'lan',paused||end?'对战准备':'联机说明',paused||end?resetRoom:()=>explain(true));
+    if(role==='hub'&&!paused&&!end)btn('alt','help','查看玩法',()=>explain());
+    else btn('alt',paused||end?'back':'lan',paused||end?'对战准备':'联机说明',paused||end?resetRoom:()=>explain(true));
     if(paused)hint='按 P 或点击「继续比赛」';
   }
   $('hint').textContent=hint;readyUI.update();if(s.mode==='lobby')renderGarage();
