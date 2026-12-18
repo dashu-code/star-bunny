@@ -22,7 +22,7 @@ function guideEntries({scope,role,vector,friends}){
   if(scope==='classic'&&kind!=='classic'||scope==='party'&&!team||scope==='versus'&&!duel)continue;
   let name=item.name,goal=item.brief,tip='',controls=[],more=[];
   const move=['WASD / 方向键','移动 · 也可拖动'],dash=['空格','冲刺'],guard=['E','护盾'],skill=['Q','角色专属技'];
-  if(item.engine==='local'){
+  if(item.engine==='local'||item.engine==='arcade'){
    const {name,brief:goal,hint:tip,controls}=item,group=area.name;
    const search=[name,group,item.tag,goal,tip,...controls.flat()].join(' ').toLowerCase();
    results.push({item,code,group,name,goal,tip,controls,more:[],key:'local',search});
@@ -32,7 +32,7 @@ function guideEntries({scope,role,vector,friends}){
    [goal,tip]=partyGames[n].lesson;
    if(n>=3&&n<=5){
     controls=[n===5?['A / D 或 ← →','左右移动 · 可拖动']:move];
-    more.push(['轻松赛','45 秒一场，不碰撞、不计胜负，角色只影响外观。难度只改变团队摘星目标，个人计分不变。']);
+    more.push(['合作冲分','45 秒一场，个人比最高分，全队合计评星。角色只影响外观。难度只改变团队摘星目标，个人计分不变。']);
    }else controls=[move,dash,guard,skill];
    if(n>=6){
     more.push(['组队出发','靠近倒地队友 1.2 秒可救援。点击路线或芯片投票，由房主确认。难度对全队生效。']);
@@ -100,15 +100,15 @@ function showHandbook(options){
   book.style.setProperty('--accent',item.color);
   page.innerHTML=`<div class="hbMeta">${group}　/　${item.tag}</div><h2>${name}</h2>
    <div class="hbGoal">${goal}</div><h3>基本操作</h3><div class="hbKeys">${controls.map(([k,a])=>`<div><kbd>${k}</kbd>${a}</div>`).join('')}</div>
-   <div class="hbTip"><b>实战提示</b>${tip}</div>
+   <div class="hbTip"><b>${item.section==='relax'?'玩法提示':'实战提示'}</b>${tip}</div>
    <h3>${key==='local'?'本机单人':pvp?'真人对战':key==='duel'?'AI 难度':casual?'星级目标 · '+playerCount+' 人':'难度对照'}</h3>
    ${key==='local'?'<div>仅在本机运行，不使用联机房间。</div>':pvp?'<div>双方属性公平，不套用陪练难度。房主选玩法和赛制，双方准备后开始。</div>':names.map((label,i)=>`<div class="hbLevel ${matched&&i===grade?'chosen':''}"><b>${label}</b><span>${gradeNote(key,i,playerCount)}</span>${matched&&i===grade?'<em>当前</em>':''}</div>`).join('')}
    ${more.map(([title,body])=>`<details><summary>${title}</summary><div>${body}</div></details>`).join('')}
    ${skills&&code!=='duel/8'?`<details><summary>八种角色专属技能</summary>${skills()}</details>`:''}
    `;
   if(launch){
-   action.href=item.href;action.textContent=key==='local'?'开始游戏　→':'进入准备　→';
-   action.setAttribute('aria-label','进入'+name+(key==='local'?'':'准备'));
+   action.href=item.href;action.textContent=item.engine==='arcade'?'选择谜题　→':key==='local'?'开始游戏　→':'进入准备　→';
+   action.setAttribute('aria-label',item.engine==='arcade'?'选择益智街机谜题':'进入'+name+(key==='local'?'':'准备'));
    action.onclick=()=>{launch(item);book.close()};
   }
   const term=input.value.trim().toLowerCase();

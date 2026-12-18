@@ -1,9 +1,7 @@
 // 纯本地的练习入口，不连接房间、不读写远征槽。每日挑战使用 UTC 日期，便于异地比成绩。
 if(!guest){
-  const launcher=document.createElement('button'),box=document.createElement('dialog');
-  launcher.id='openArcade';launcher.setAttribute('aria-haspopup','dialog');
-  launcher.innerHTML=glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17.5h7M17.5 14v7')+`益智街机 · ${radioGames.length}`;
-  $('shuffle').after(launcher);box.id='arcade';box.setAttribute('aria-labelledby','arcTitle');document.body.append(box);
+  const box=document.createElement('dialog');
+  box.id='arcade';box.setAttribute('aria-labelledby','arcTitle');document.body.append(box);
   const tiers=['轻松','标准','挑战'];
   let n=4,timer,series;
   const clock=ms=>(ms/1000).toFixed(1)+' 秒';
@@ -64,10 +62,10 @@ if(!guest){
       const elapsed=Math.max(1,Math.round(performance.now()-start));
       done=true;clearInterval(timer);tick();$('arcHint').hidden=true;
       const next=$('arcNext');next.hidden=false;next.className='arcGo';next.textContent='再来一局';
-      let result='签收成功！';
+      let result='解谜成功！';
       if(series){
         series.total+=elapsed;series.helped||=helped;series.index++;
-        result=(series.index===series.order.length?'三连完成！':'签收成功！')+' 总用时 '+clock(series.total)+(series.helped?' · 有提示':' · 无提示');
+        result=(series.index===series.order.length?'三连完成！':'解谜成功！')+' 总用时 '+clock(series.total)+(series.helped?' · 有提示':' · 无提示');
         if(series.index<series.order.length){
           next.textContent='下一关 →';next.onclick=()=>round(series.order[series.index],series.day*31+series.index);
         }else{next.textContent='完成';next.onclick=menu}
@@ -93,7 +91,17 @@ if(!guest){
     }
     paintBoard();
   }
-  launcher.onclick=()=>{menu();box.showModal()};
-  box.onclose=()=>{clearInterval(timer);box.replaceChildren()};
-  addEventListener('hashchange',()=>box.close());
+  function syncArcade(){
+    if(location.hash!=='#arcade'){box.close();return}
+    menu();box.showModal();
+  }
+  box.onclose=()=>{
+    clearInterval(timer);box.replaceChildren();
+    if(location.hash==='#arcade'){
+      history.replaceState(null,'','#solo');
+      $('openArcade').focus({preventScroll:true});
+    }
+  };
+  addEventListener('hashchange',syncArcade);
+  syncArcade();
 }

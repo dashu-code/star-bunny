@@ -143,7 +143,7 @@ public static class BunnyRoom {
     try{server.Start();}catch(SocketException){server=new TcpListener(bind,0);server.Start();}
     port=((IPEndPoint)server.LocalEndpoint).Port;home="http://127.0.0.1:"+port+code+"host/"+startPage;
     if(!soloOnly){
-    Console.WriteLine("\n    星际兔兔   /   经典双人 + 小队派对（最多四人）\n\n    房主浏览器："+home+"\n");
+    Console.WriteLine("\n    星际兔兔   /   双人对抗 / 多人对抗 / 深空远征（最多四人）\n\n    房主浏览器："+home+"\n");
     foreach(var ip in ips)Console.WriteLine("    发给室友：  http://"+ip+":"+port+code);
     if(ips.Count==0)Console.WriteLine("    没找到局域网地址。请连接同一个 Wi-Fi 或手机热点后重新开房。");
     Console.WriteLine("\n    对战时保持本窗口开启。关闭窗口即结束房间。\n");

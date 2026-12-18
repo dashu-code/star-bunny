@@ -1,5 +1,5 @@
 'use strict';
-document.title='双人竞技 · 星际兔兔';
+document.title='双人对抗 · 星际兔兔';
 const $=id=>document.getElementById(id), C=$('field'); let g=C.getContext('2d');const W=1200,H=660,TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dxy=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),team=['#69f0ff','#ff92be'],names=['薄荷兔','蜜桃兔'];
 const role='__ROOM_ROLE__',links='__ROOM_LINKS__',online=['host','guest'].includes(role),me=+(role==='guest'),authority=!me;
 const practiceLevel=k=>online?1:readGrade(circuits[k].id,'starBunny.level.duel');
@@ -12,7 +12,7 @@ function tone(f,d=.11,v=.032,to=f){if(muted||!audio)return;const t=audio.current
 $('sound').onclick=()=>{muted=!muted;try{localStorage.bunnyMute=muted?'1':'0'}catch{}sndBtn();initAudio();tone(670)};
 bindScreenGuard($('full'));
 let noteTimer;function note(txt){clearTimeout(noteTimer);$('notice').textContent=txt;$('notice').hidden=false;noteTimer=setTimeout(()=>$('notice').hidden=true,1850)}
-function explain(lan=false){if(live())return note('请先长按 P 暂停，再查看玩法');if(!lan)return openMatchBook();$('topic').textContent='两台电脑怎么联机？';$('detail').innerHTML=`<p><span class="step">01</span>两台电脑连接同一个 Wi-Fi 或手机热点。房主在 Windows 上打开游戏文件夹，双击 <b>双击开房.cmd</b>。</p><p><span class="step">02</span>保留开房窗口，在新页面选择「双人竞技」和玩法，把准备页的<b>邀请链接</b>发给室友。室友用浏览器打开链接即可。</p><p><span class="step">03</span>两人都点<b>准备对战</b>，倒计时结束开打。若校园网禁止设备互访，换用同一部手机的热点。</p>`;$('info').showModal()}
+function explain(lan=false){if(live())return note('请先长按 P 暂停，再查看玩法');if(!lan)return openMatchBook();$('topic').textContent='两台电脑怎么联机？';$('detail').innerHTML=`<p><span class="step">01</span>两台电脑连接同一个 Wi-Fi 或手机热点。房主在 Windows 上打开游戏文件夹，双击 <b>双击开房.cmd</b>。</p><p><span class="step">02</span>保留开房窗口，在新页面选择「双人对抗」和玩法，把准备页的<b>邀请链接</b>发给室友。室友用浏览器打开链接即可。</p><p><span class="step">03</span>两人都点<b>准备对战</b>，倒计时结束开打。若校园网禁止设备互访，换用同一部手机的热点。</p>`;$('info').showModal()}
 $('help').onclick=()=>explain();bindHelpKey(()=>explain());$('close').onclick=$('ok').onclick=()=>$('info').close();
 if(role==='host'&&links)for(const addr of links.split('|'))$('addresses').add(new Option(addr,addr));
 async function invite(){const str=$('addresses').value;if(!str){note('未找到局域网地址，联网后请重新开房');return}try{await navigator.clipboard.writeText(str)}catch{const a=document.createElement('input');a.value=str;document.body.append(a);a.select();const success=document.execCommand('copy');a.remove();if(!success){prompt('复制邀请链接',str);return}}note('邀请链接已复制，发给室友即可')}

@@ -5,19 +5,27 @@ import { readFileSync } from 'node:fs';
 const read=file=>readFileSync(new URL('../src/'+file,import.meta.url),'utf8');
 const extra=readGames().local;
 const routeCode=read('entry/main.js').split('const initialRoute=')[0];
-const {mainRoute,gameDirectory,circuits,modeNames}=Function(routeCode+
+const {mainRoute,gameDirectory,directorySection,circuits,modeNames}=Function(routeCode+
   catalog()+read('modes/directory.js')+
-  'return {mainRoute,gameDirectory,circuits,modeNames}')();
+  'return {mainRoute,gameDirectory,directorySection,circuits,modeNames}')();
 
 for(const role of ['file','practice','host']){
   const areas=gameDirectory(role);
   assert.equal(mainRoute('',role).screen,'hub');
-  assert.deepEqual(areas.map(a=>a.id),['expedition','versus','squad','casual','solo']);
+  assert.deepEqual(areas.map(a=>a.id),['expedition','solo','versus','squad','relax']);
+  assert.deepEqual(areas.map(a=>a.name),['深空远征','单人单机','双人对抗','多人对抗','休闲']);
+  const solo=areas.find(a=>a.id==='solo'),relax=areas.find(a=>a.id==='relax');
+  assert.ok(relax.items.some(g=>g.id==='free-garden'));
+  assert.ok(relax.items.every(g=>g.engine==='local'&&g.section==='relax'));
+  assert.ok(solo.items.some(g=>g.engine==='arcade'&&g.href==='#arcade'));
+  assert.equal(directorySection('#arcade'),'solo');
+  assert.equal(directorySection('#casual'),'squad');
+  for(const area of areas)assert.equal(directorySection('#'+area.id),area.id);
   for(const area of areas)assert.equal(mainRoute('#'+area.id,role).screen,'hub');
   const entries=areas.flatMap(a=>a.items);
-  assert.equal(new Set(entries.map(m=>m.href)).size,20+extra.length);
-  assert.equal(new Set(entries.map(m=>m.name)).size,20+extra.length);
-  for(const [area,ids] of [['expedition',[8,6,7]],['squad',[0,1,2]],['casual',[3,4,5]],['versus',[0,1,2,3,5,6,7,8,4]]]){
+  assert.equal(new Set(entries.map(m=>m.href)).size,21+extra.length);
+  assert.equal(new Set(entries.map(m=>m.name)).size,21+extra.length);
+  for(const [area,ids] of [['expedition',[8,6,7]],['squad',[0,1,2,3,4,5]],['versus',[0,1,2,3,5,6,7,8,4]]]){
     const items=areas.find(a=>a.id===area).items;
     const screen=area==='versus'?'duel':'party';
     assert.equal(items.length,ids.length);
@@ -26,9 +34,13 @@ for(const role of ['file','practice','host']){
       assert.equal(items[i].name,screen==='party'?modeNames[id]:id===0?'星星争夺':circuits[id].name);
     }
   }
-  for(const g of extra)assert.deepEqual(mainRoute('#game/'+g.id,role),{screen:'local',choice:g.id});
+  for(const g of extra){
+    assert.ok(areas.find(a=>a.id===g.section).items.some(item=>item.id===g.id));
+    assert.deepEqual(mainRoute('#game/'+g.id,role),{screen:'local',choice:g.id});
+    assert.equal(mainRoute('#game/'+g.id,'guest').screen,'hub');
+  }
   const expected={file:['极夜疾驰-AI对战.html','经典单人.html'],practice:['solo','经典单人.html#practice'],host:['solo#room','经典单人.html']};
-  assert.deepEqual(areas.at(-1).items.filter(m=>m.engine==='solo').map(m=>m.href),expected[role]);
+  assert.deepEqual(solo.items.filter(m=>m.engine==='solo').map(m=>m.href),expected[role]);
 }
 console.log('OK  five sections, all distinct choices, mode IDs and three solo entry contexts');
 assert.deepEqual(gameDirectory('guest').map(a=>a.href),['#duel','#party']);

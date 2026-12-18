@@ -109,7 +109,7 @@ function poster(canvas,section,game){
   streaks('#ffdbff',-.8,32);
   courier(108,114,.44,1,-.24,-1);courier(251,111,.46,5,.25);courier(179,108,.63,4,-.1);
   star(309,61,10,'gold');glint(137,54,9,'white');
- }else if(section==='casual'){
+ }else if(section==='relax'){
   sky('#0b3748','#167e83','#14807b');glow(187,80,116,'#a9fdae80');
   for(let i=0;i<3;i++)path(`M-15 ${134+i*17}Q78 ${49+i*12} 169 ${129+i*6}T380 ${63+i*18}V263H-15Z`,['#78f0bd33','#1da18f77','#085a6390'][i]);
   for(const [x,y,r,color] of [[81,139,16,'#ffd59b'],[268,113,20,'#ffc4e5'],[304,137,13,'#c2f9d3'],[117,98,10,'#d8fff7']]){

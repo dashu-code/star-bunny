@@ -59,18 +59,19 @@
 <dialog id="guide" aria-labelledby="guideTitle">
  <form method="dialog"><button aria-label="关闭指南" autofocus>×</button></form><h2 id="guideTitle">和室友一起玩</h2>
  <p id="guideStatus"></p>
- <ol><li><b>连接同一个网络</b>使用可信的局域网。如果校园网不允许设备互访，改用同一部手机的热点，再开房。</li>
+ <p>异地联机：在好友大厅选择双人对抗、多人对抗或深空远征。队友按 J 输入房号加入。</p>
+ <ol><li><b>局域网联机：连接同一个网络</b>使用可信的局域网。如果校园网不允许设备互访，改用同一部手机的热点，再开房。</li>
  <li><b>房主选择玩法</b>仅房主需要在 Windows 上完整解压，运行「双击开房.cmd」。先选分区和玩法，再从准备页复制邀请链接。</li>
- <li><b>室友打开链接，选角色并准备</b>双人竞技限 2 人，远征、派对和轻松赛最多 4 人。请保留链接末尾的 #party，不要发送房主的 127.0.0.1 地址。</li></ol>
+ <li><b>室友打开链接，选角色并准备</b>双人对抗限 2 人，多人对抗和深空远征最多 4 人。请保留链接末尾的 #party，不要发送房主的 127.0.0.1 地址。</li></ol>
  <small>开局后请保持房主窗口和游戏页面开启。切回游戏大厅会离开当前房间。</small>
 </dialog>
 </template>
 <template id="partyPage"><style>@@party.css@@</style><div id="shell">
- <header><div class="logo"><svg viewBox="0 0 48 48" fill="none"><path d="M3 21 22 3l4 13L41 8l-5 17-13 17-5-12L5 34l9-11Z" stroke="#72ffce" stroke-width="3"/><path d="M13 20 24 9l3 12 9-5-13 19-3-11-8 4 7-9Z" fill="#72ffce"/></svg><b>星际兔兔<span id="familyTitle"> / 小队派对</span></b></div>
- <nav><button id="back">← 游戏大厅</button><button id="logBtn">派对战绩</button><button id="help" aria-haspopup="dialog" title="玩法手册 (H)">手册</button><button id="sound">音效</button><button id="full">全屏</button><button id="pause" hidden>长按暂停 P</button><button id="abandon" hidden>回大厅</button></nav></header>
+ <header><div class="logo"><svg viewBox="0 0 48 48" fill="none"><path d="M3 21 22 3l4 13L41 8l-5 17-13 17-5-12L5 34l9-11Z" stroke="#72ffce" stroke-width="3"/><path d="M13 20 24 9l3 12 9-5-13 19-3-11-8 4 7-9Z" fill="#72ffce"/></svg><b>星际兔兔<span id="familyTitle"> / 多人对抗</span></b></div>
+ <nav><button id="back">← 游戏大厅</button><button id="logBtn">小队战绩</button><button id="help" aria-haspopup="dialog" title="玩法手册 (H)">手册</button><button id="sound">音效</button><button id="full">全屏</button><button id="pause" hidden>长按暂停 P</button><button id="abandon" hidden>回大厅</button></nav></header>
  <div id="status" role="status" hidden></div>
  <section id="lobby">
-  <div class="bar"><button id="chooseMode" aria-expanded="false" aria-controls="families modes">切换玩法</button><div id="families" role="group" aria-label="玩法分类"><button>小队派对</button><button>轻松赛</button><button>深空远征</button></div><small id="presence"></small><span id="roleLine"></span></div>
+  <div class="bar"><button id="chooseMode" aria-expanded="false" aria-controls="families modes">切换玩法</button><div id="families" role="group" aria-label="玩法分类"><button>多人对抗</button><button>合作冲分</button><button>深空远征</button></div><small id="presence"></small><span id="roleLine"></span></div>
   <div id="modes"></div>
   <div id="gradeBar" class="teamGrade"></div>
   <div id="setup" class="bar"><span id="explain"></span><div id="config"></div></div>
@@ -81,9 +82,9 @@
   </article>
   <div id="launch" class="bar"><div id="lane"><b id="laneTitle"></b><div id="linkZone"><select id="addresses" aria-label="选择小队邀请链接"></select><button id="copy">复制邀请链接</button></div></div><div id="launchButtons"><button id="remindReady" type="button" hidden>催促准备</button><button id="start" class="cta" aria-live="polite"></button></div></div>
  </section>
- <div id="arena" hidden><canvas width="1200" height="660" id="field" aria-label="小队派对竞技场"></canvas><div id="results" hidden></div><section id="dock" hidden></section><div id="emotes"></div></div>
+ <div id="arena" hidden><canvas width="1200" height="660" id="field" aria-label="小队竞技场"></canvas><div id="results" hidden></div><section id="dock" hidden></section><div id="emotes"></div></div>
  <div id="controls" hidden><span id="keysHint">WASD / 方向键移动</span><div id="actions"><button id="dash">冲刺 Space</button><button id="shield">护盾 E</button><button id="ability">专属 Q</button></div><div id="faces"></div><button id="hush">屏蔽 M</button></div>
  <div id="note" hidden role="status"></div>
- <dialog id="modBook"><div class="bar"><h2>远征芯片 · 全队共用</h2><button>关闭</button></div><div id="modList"></div></dialog><dialog id="book"><div class="bar"><h2>派对战绩</h2><button>关闭</button></div><p id="saveInfo"></p><div class="bar" id="recovery"><code id="code"></code><button id="restore">输入旧码</button></div><div id="summary"></div><div id="history"></div></dialog>
+ <dialog id="modBook"><div class="bar"><h2>远征芯片 · 全队共用</h2><button>关闭</button></div><div id="modList"></div></dialog><dialog id="book"><div class="bar"><h2>小队战绩</h2><button>关闭</button></div><p id="saveInfo"></p><div class="bar" id="recovery"><code id="code"></code><button id="restore">输入旧码</button></div><div id="summary"></div><div id="history"></div></dialog>
 </div></template>
 <script>@@script@@</script></body></html>

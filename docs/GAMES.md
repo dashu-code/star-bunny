@@ -14,14 +14,14 @@ node tools/games.mjs new puzzle beacon "信标接力" # 示例 B：街机 + 远�
 node tools/games.mjs check                        # 构建试玩版并做模块、内容与兼容测试
 ```
 
-两条 `new` **按需选一条**。它生成能玩的示例，不会按标题自动设计玩法。编辑新目录后再次 `check`，双击 `dist/play/兔兔对战/星际兔兔快递.html`。A 在「单人挑战」，B 在「益智街机」；B 还能用在远征。重名或重复执行会停止，不覆盖原文件。只想改现有游戏，**不要执行 new**。
+两条 `new` **按需选一条**。它生成能玩的示例，不会按标题自动设计玩法。编辑新目录后再次 `check`，双击 `dist/play/兔兔对战/星际兔兔快递.html`。A 默认在「单人单机」，B 在「单人单机 → 益智街机」；B 还能用在远征。重名或重复执行会停止，不覆盖原文件。只想改现有游戏，**不要执行 new**。
 
 | 改什么 | 找哪里 | 谁需要一起确认 |
 | --- | --- | --- |
 | 独立单机（新） | `src/games/<id>/game.json`、`game.mjs` | 开发端自测，维护端验收 |
 | 益智街机 / 协作谜题 | `src/minigames/NN-<id>/game.mjs` | 先在协作台约好下一个编号，避免两人同时占号 |
 | 双人及陪练共用规则 | `src/games/<id>/rules.js`；例如 `ball`、`arena` | 同时验双人和 AI，不另抄一份 |
-| 小队、轻松赛、远征 | `src/games/<id>/`；例如 `ark`、`garden`、`rift` | 改同步状态、房主判定前先对齐 |
+| 小队、合作冲分、远征 | `src/games/<id>/`；例如 `ark`、`garden`、`rift` | 改同步状态、房主判定前先对齐 |
 | 调章节 | `src/games/ember/levels/`、`src/games/hold/levels/` | 只改目标章，见[内容教程](CONTENT.md) |
 | 原独立页面 | `src/games/ai/`、`src/games/classic/` | 保留原页面名和返回大厅路径 |
 
@@ -29,7 +29,14 @@ node tools/games.mjs check                        # 构建试玩版并做模块�
 
 ## A. 独立单机：两个文件
 
-以 [信号捕手](../examples/local/) 为模板。`game.json` 只写数据，不写 HTML。`version: 1`、`engine: "local"`、`section: "solo"` 是固定值，**没有 slot**。
+以 [信号捕手](../examples/local/) 为模板。`game.json` 只写数据，不写 HTML。固定 `version: 1`、`engine: "local"`，**没有 slot**。按玩法选 `section`：
+
+- `solo`（默认，单人单机）：有输赢、通关、目标、星级、得分或用时比较。哪怕只比自己的上局或最佳成绩，也归这里。
+- `relax`（休闲）：没有达标、失败、倒计时、评分、排名和纪录，玩家随时开始、自由结束。参考[自由种花](../src/games/free-garden/)。用 `new local` 后改 `section` 并替换整个计时示例，不能只改标签；验收时检查全程没有成绩或评价。
+
+联机按主玩法和房型分类，不按本局实际在线人数分类。双人对抗对应 `duel`，多人对抗合并 `party` 的 `squad` 和 `casual` 两组；`casual` 是 3–5 号合作冲分的历史键，不是休闲。深空远征单列，仍走 `party`。旧 `#casual` 链接定位到多人对抗的合作冲分。
+
+### 单机元数据
 
 - `id` 必须等于目录名。小写字母开头，只用小写字母、数字、单连字符。发布后不改 ID；改中文名不会丢新纪录。`order` 为非负展示序号，同序单机按 ID 排列。
 - `name` 显示名、`tag` 短标签、`brief` 一句目标、`hint` 一句技巧、`controls` 为非空的 `[按键, 作用]` 二元组列表。`color` 填六位十六进制色值（带 `#`），`icon` 填 SVG 路径，`skin` 为 0–7。大厅和手册从这里生成。
@@ -61,7 +68,7 @@ export default function mount({root, game, store}) {
 `game.json` 的 `slot` 是旧协议/存档号，`order` 只管展示。`tools/modules.mjs` 校验固定 ID、引擎、分区、编号与字段。`rules.js` 声明 `const <id>Rules`，再按文件名装入该目录其余 `.js`，与所属引擎共享作用域；新辅助函数用本游戏前缀防重名。不要在规则文件顶层启动循环。常用接口：
 
 - `duel`：`setup(field)`、`tick(dt,field)`；星星用 `pick`，随机全能用 `schedule`。元数据中的 `goal`、`tip`、`hint` 分别供对局和手册使用。
-- `party`：短局 `stage(n)`、`tick(dt)`；轻松赛再提供 `target / collect / draw`；远征 `start / tick`，长篇另有 `prepare`。`card` 是准备页两段简介，`lesson` 是手册目标与技巧。
+- `party`：短局 `stage(n)`、`tick(dt)`；合作冲分再提供 `target / collect / draw`；远征 `start / tick`，长篇另有 `prepare`。`card` 是准备页两段简介，`lesson` 是手册目标与技巧。
 - **新增联机模式不是 new local**。先明确 ID、协议号、人数、权威判定、存档和旧版本策略，再由维护端审核引擎、校验表和测试。不能把已有联网模块直接删掉。双人和小队槽位各 0–8，长篇仍用 27 个数字、15 / 36 站；裂隙不占永久槽。
 
 ## 提交前
