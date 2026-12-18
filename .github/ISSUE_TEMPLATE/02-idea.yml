@@ -1,0 +1,46 @@
+name: "想法建议"
+description: "有想让游戏更好玩的点子？一句话也能说"
+title: "[想法] "
+labels:
+  - enhancement
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **先看一眼：这里是 GitHub 公开页面，提交后大家都能看到。**
+
+        请勿填写游戏网址、邀请链接、房号、密码、手机号或微信号等个人信息，截图记得先打码。
+        遇到安全问题，或者不方便公开说的事，可以直接微信私下联系邀请你进游戏的人。
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你的想法是什么？
+      description: 想到了什么、为什么觉得有意思、希望怎么玩，随便聊聊。
+      placeholder: |
+        例子：希望再来一局时，能看到还有谁没准备好。
+        不用写得很完整，半句话也行；有示意图可以发帖后在评论里补，记得先打码。
+    validations:
+      required: true
+
+  - type: input
+    id: related_to
+    attributes:
+      label: 相关玩法或页面（可选）
+      description: 这个想法大概用在哪一块。
+      placeholder: 例子：远征、好友大厅、联机房间、结算页
+
+  - type: input
+    id: version
+    attributes:
+      label: 游戏版本（可选）
+      description: 大厅的「测试中心」可以查看，记不清可留空。
+      placeholder: 例子：v2.6.0
+
+  - type: input
+    id: device
+    attributes:
+      label: 设备（可选）
+      description: 平时主要用什么玩，方便我们想象使用场景。
+      placeholder: 例子：安卓手机、iPhone、电脑浏览器

@@ -1,0 +1,46 @@
+name: "平衡与体验"
+description: "太难、太强、看不懂或玩得不过瘾？说说你的体验"
+title: "[平衡] "
+labels:
+  - enhancement
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **先看一眼：这里是 GitHub 公开页面，提交后大家都能看到。**
+
+        请勿填写游戏网址、邀请链接、房号、密码、手机号或微信号等个人信息，截图记得先打码。
+        遇到安全问题，或者不方便公开说的事，可以直接微信私下联系邀请你进游戏的人。
+
+  - type: textarea
+    id: balance
+    attributes:
+      label: 玩起来感觉怎么样？
+      description: 哪里太强、太难、不好理解，或特别好玩？
+      placeholder: |
+        例子：第一次玩星港擂台，很难分清哪个角色是我，打了两局才看明白。
+        没想好怎么改也没关系，先说说感受；有截图或数据可以发帖后在评论里补，记得先打码。
+    validations:
+      required: true
+
+  - type: input
+    id: subject
+    attributes:
+      label: 涉及哪个兔兔、关卡或道具？（可选）
+      description: 记得名字就写，记不清描述一下也行。
+      placeholder: 例子：薄荷 / 星港擂台 / 远征第 3 站
+
+  - type: input
+    id: progress
+    attributes:
+      label: 大概玩到哪了？（可选）
+      description: 玩了多久、到了第几关，方便我们判断阶段。
+      placeholder: 例子：玩了 2 天，刚到第 5 关
+
+  - type: input
+    id: version
+    attributes:
+      label: 游戏版本（可选）
+      description: 大厅的「测试中心」可以查看，记不清可留空。
+      placeholder: 例子：v2.6.0
