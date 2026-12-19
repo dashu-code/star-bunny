@@ -234,7 +234,8 @@ function finish(reason) {
   old?.close();
   $('enter').disabled=$('browse').disabled=false;
   $('roomBar').hidden=true;
-  const message=messages[reason] || messages.offline;
+  const message=wasInRoom && reason==='invalid'
+    ? '对局数据异常，连接已结束。请重新建房或加入。' : messages[reason] || messages.offline;
   if (!wasInRoom) {
     $('message').textContent=message;
     return;
@@ -242,7 +243,7 @@ function finish(reason) {
   window.friendRoom=window.friendHub=null;
   browse();
   notice(message);
-  setTimeout(()=>{if($('notice').textContent===message)notice('')},4000);
+  setTimeout(()=>{if($('notice').textContent===message)notice('')},reason==='expired'||reason==='invalid'?12000:4000);
 }
 // 同源游戏沿用原有收发接口。凭据只在这一页内存中，绝不放入 URL 或浏览器存档。
 function ping(){pingAt=performance.now();connection.send('?')}
@@ -339,7 +340,7 @@ function connect(request) {
     if (text==='!' && room.hostOnline) $('latency').textContent=Math.round(performance.now()-pingAt)+' ms';
     window.friendRoom?.onmessage?.(event);
   };
-  ws.onclose=()=>{
+  ws.onclose=event=>{
     clearTimeout(timeout);
     if (connection!==ws) return;
     if (!room) return finish('offline');
@@ -348,7 +349,9 @@ function connect(request) {
       window.friendRoom?.onclose?.();
     }
     deadline ||= Date.now()+30000;
-    $('latency').textContent='掉线 · 正在重连…';
+    // 服务端限流只通过关闭码/固定原因告知，不向玩家展示原始 reason。
+    const congested=event?.code===1013;
+    $('latency').textContent=congested ? '网络拥堵 · 正在重连…' : '掉线 · 正在重连…';
     retry=setTimeout(()=>{
       if (Date.now()>=deadline) return finish('expired');
       connect({type:'resume',code:room.code,token:room.token});

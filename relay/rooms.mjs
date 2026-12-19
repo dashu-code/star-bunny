@@ -13,6 +13,18 @@ function end(ws, reason) {
   reply(ws, {type:'end', reason});
   ws.close(1000);
 }
+// 每席位持续 120 条/秒，可暂存两秒额度。约 4 秒积压的 30 Hz 快照不会被当成退房。
+// 额度留在席位上，换游戏或重连都不重置。按毫秒累计，避免小数舍入吃掉边界帧。
+const rate=120, capacity=2*rate*1000;
+function takeFrame(player, time) {
+  if (time>player.refillAt) {
+    player.credit=Math.min(capacity,player.credit+(time-player.refillAt)*rate);
+    player.refillAt=time;
+  }
+  if (player.credit<1000) return false;
+  player.credit-=1000;
+  return true;
+}
 function parse(text) {
   try { return JSON.parse(text.slice(1)); } catch { return null; }
 }
@@ -95,7 +107,7 @@ export function manageRooms(wss, {choices, grace=30000, maxRooms=16, now=Date.no
   wss.on('close',()=>clearInterval(timer));
   let credits = 40, refill = now();
   wss.on('connection', ws => {
-    let room, player, seat, count=0, start=now();
+    let room, player, seat, controls=0, start=now();
     ws.deadline=start+12000;
     ws.on('error',()=>ws.terminate());
     ws.on('close',()=>{
@@ -147,7 +159,8 @@ export function manageRooms(wss, {choices, grace=30000, maxRooms=16, now=Date.no
           seat=room.players.indexOf(null);
           if (seat<0) return end(ws,'full');
         } else return end(ws,'invalid');
-        player=room.players[seat]={id:room.next++,name,token:randomBytes(24).toString('hex')};
+        player=room.players[seat]={id:room.next++,name,token:randomBytes(24).toString('hex'),
+          credit:capacity,refillAt:time};
       }
       Object.assign(player,{ws,expires:Infinity,status:null,playing:false});
       reply(ws,{type:'welcome',...scene(room),code:room.code,locked:!!room.lock,seat,token:player.token});
@@ -156,11 +169,17 @@ export function manageRooms(wss, {choices, grace=30000, maxRooms=16, now=Date.no
     ws.on('message',(data,binary)=>{
       if (ws.readyState!==WebSocket.OPEN) return;
       const time=now();
-      if (time-start>=1000) { start=time; count=0; }
-      if (binary || ++count>120) return end(ws,'invalid');
+      if (binary) return end(ws,'invalid');
       const text=data.toString();
       if (!player) return enter(data.length<=1024 && text[0]==='@' && parse(text));
       if (player.ws!==ws || room.players[seat]!==player) return;
+      // 只给对局内对应方向的快照/操作额外突发空间，控制消息仍有单秒上限。
+      const realtime=player.playing && text[0]===(seat===0?'S':'I');
+      if (time-start>=1000) { start=time; controls=0; }
+      if ((!realtime && ++controls>rate) || !takeFrame(player,time)) {
+        // @end 会让网页销毁房间凭据和房主模拟；仅关闭连接，走原位重连。
+        return ws.close(1013,'rate-limit');
+      }
       if (text[0]==='@') {
         const req=data.length<=256 && parse(text);
         if (req?.type==='leave') return seat===0 ? dissolve(room,'closed') : remove(room,seat,'left');
