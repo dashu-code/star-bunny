@@ -46,6 +46,11 @@ async function setup(t, options={}) {
       if (welcome.game.startsWith('party/')) await expect('J'+welcome.seat);
     }
     return {...welcome,command,expect,send:text=>ws.send(text),drop:()=>ws.terminate(),
+      limited:async()=>{
+        const [code,reason]=await once(ws,'close',{signal:AbortSignal.timeout(3500)});
+        assert.equal(code,1013); assert.equal(reason.toString(),'rate-limit');
+        assert.deepEqual(queue,[],'限流不能向网页发送 end 或其他未预期消息');
+      },
       roster:async()=>{if(!initial)return roster();const list=initial;initial=null;return list},
       resume:error=>login({type:'resume',code:welcome.code,token:welcome.token},error),
       join:(name,password,error)=>login({type:'join',code:welcome.code,name,password},error)};
@@ -148,6 +153,65 @@ test('双人：跨房隔离、仅转发快照与意图、心跳、离开与解�
   await a.join('队友','','missing');
 });
 
+test('短时拥堵：房主积压 129 帧、队员积压 129 条操作都能继续，控制与心跳正常',async t=>{
+  const {create,advance}=await setup(t);
+  const h=await create('duel/8'); await h.roster(); await h.expect('alone');
+  const g=await h.join('队员');
+  for (const p of [h,g]) { await p.roster(); await p.expect('paired'); }
+  advance(4000);
+  for (const [from,to,frame] of [[h,g,'S{"ready":[],"mode":"fight"}'],[g,h,'I[0,1,"dash"]']]) {
+    for (let i=0;i<129;i++) from.send(frame);
+    from.send('?'); await from.expect('!');
+    for (let i=0;i<129;i++) await to.expect(frame);
+  }
+  h.command({type:'select',game:'party/0',revision:1});
+  for (const p of [h,g]) await p.expect({type:'change',game:'party/0',revision:2});
+});
+
+test('持续超限：容量 240，每 250 毫秒只补 30，重连不重置，原房主可继续',async t=>{
+  const {create,advance}=await setup(t,{grace:30000});
+  const h=await create('duel/8'); await h.roster(); await h.expect('alone');
+  const fill=async(p,n)=>{
+    for (let i=1;i<n;i++) p.send('S{"ready":[]}');
+    p.send('?'); await p.expect('!');
+  };
+  advance(4000); await fill(h,240);
+  advance(250); await fill(h,30);
+  const limit=h.limited(); h.send('S{"ready":[]}'); await limit;
+  advance(1000);
+  const back=await h.resume(); await back.roster(); await back.expect('alone');
+  assert.equal(back.code,h.code); assert.equal(back.seat,0); assert.equal(back.game,h.game);
+  await fill(back,119); // 1 秒补 120，play 已用 1，不能通过换连接拿到 240。
+  const again=back.limited(); back.send('S{"ready":[]}'); await again;
+});
+
+test('多人队员拥堵：仅断开该连接，保留代际，原位重连后操作正常转发',async t=>{
+  const {create,advance}=await setup(t,{grace:30000});
+  const h=await create('party/0'); await h.roster(); await h.expect('M1,0,0,0');
+  const g=await h.join('队员');
+  for (const p of [h,g]) { await p.roster(); await p.expect('M1,2,0,0'); }
+  advance(4000);
+  const limit=g.limited();
+  for (let i=0;i<241;i++) g.send('I[0,1,""]');
+  await limit;
+  for (let i=0;i<240;i++) await h.expect('I1[0,1,""]');
+  assert.equal((await h.roster())[1].online,false); await h.expect('M1,0,0,0');
+  advance(1000);
+  const back=await g.resume(); assert.equal(back.seat,1);
+  for (const p of [h,back]) { assert.equal((await p.roster())[1].id,2); await p.expect('M1,2,0,0'); }
+  back.send('I[0,0,"dash"]'); await h.expect('I1[0,0,"dash"]');
+});
+
+test('大厅控制消息没有突发加额，二进制仍然拒绝',async t=>{
+  const {create}=await setup(t);
+  const h=await create('home'); await h.roster();
+  for (let i=0;i<120;i++) h.send('?');
+  for (let i=0;i<120;i++) await h.expect('!');
+  const limit=h.limited(); h.send('?'); await limit;
+  const other=await create('home'); other.send(Buffer.from('?'));
+  await other.expect({type:'end',reason:'invalid'});
+});
+
 test('断线保留、双方原位重连、超时换代及房主超时回收',async t=>{
   const {create,advance}=await setup(t,{maxRooms:1});
   const h=await create('party/0');
@@ -237,7 +301,7 @@ test('测试中心：只检查原入口子路径，忽略同版、无效响应�
   body=page('aabbccddeeff','<b>不解析标签</b>');assert.doesNotMatch((await nextBuild()).news,/不解析标签|<b>/);
 });
 
-function lobbyPage(localStorage, suffix='',fetch) {
+function lobbyPage(localStorage, suffix='', fetch, clock) {
   const nodes=new Map(), sockets=[], timers=new Set(), on={keydown:[],hashchange:[]};
   let clipboard='', url='';
   const doc={activeElement:null,addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
@@ -255,7 +319,7 @@ function lobbyPage(localStorage, suffix='',fetch) {
     open(){ this.readyState=1; this.onopen(); }
     send(text){ this.sent.push(text[0]==='@'?JSON.parse(text.slice(1)):text); }
     receive(data){ this.onmessage({data:'@'+JSON.stringify(data)}); }
-    close(){ this.readyState=3; this.onclose(); }
+    close(event){ this.readyState=3; this.onclose(event); }
   }
   const window={addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
   const checks=runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8')+'\n;({feedbackLink,nextBuild})',{
@@ -263,6 +327,7 @@ function lobbyPage(localStorage, suffix='',fetch) {
     window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+suffix),URL,performance,
     document:doc,history:{replaceState:(_,__,v)=>{url=v}},
     navigator:{clipboard:{writeText:text=>{clipboard=text}}},
+    ...(clock ? {Date:{now:()=>clock.now}} : {}),
     setInterval(){},clearInterval(){},setTimeout:(fn,ms)=>{const entry={fn,ms};timers.add(entry);return entry},clearTimeout:id=>timers.delete(id)
   });
   const keydown=(key,init={})=>{
@@ -271,6 +336,16 @@ function lobbyPage(localStorage, suffix='',fetch) {
     for (const cb of on.keydown) cb(event);
   };
   return {...checks,element,window,document:doc,sockets,timers,keydown,get clipboard(){return clipboard},get url(){return url}};
+}
+
+function enterWebRoom(page, welcome={type:'welcome',seat:0,game:'party/0',revision:1,code:'123456',token:'temporary'}) {
+  const {element,sockets}=page;
+  element('nickname').value='队长';
+  element('entry').onsubmit({preventDefault(){}});
+  const ws=sockets.at(-1);
+  ws.open();
+  ws.receive(welcome);
+  return ws;
 }
 
 test('网页：先选或先进房都使用同一入口；同一房号切换时旧页面不再收发',()=>{
@@ -381,6 +456,107 @@ test('网页：HTTPS 使用 WSS、链接仅含房号、掉线后不重载对局�
   second.receive({type:'end',reason:'closed'});
   assert.equal(window.friendRoom,null); assert.equal(element('roomBar').hidden,true);
   assert.equal(element('game').src,'/play/hub#home');assert.equal(element('notice').textContent,'房间已解散。');
+});
+
+test('网页：进房后限流断开显示拥堵提示，原位恢复并保留 30 秒席位且不改写原因',()=>{
+  const clock={now:1_000_000};
+  const page=lobbyPage({getItem:()=>null,setItem(){}},'',undefined,clock);
+  const {element,sockets,timers,window}=page;
+  const welcome={type:'welcome',seat:0,game:'party/0',revision:1,code:'123456',token:'temporary'};
+  const first=enterWebRoom(page,welcome);
+  const game=window.friendRoom;
+  let opened=0, closed=0;
+  game.onopen=()=>opened++;
+  game.onclose=()=>closed++;
+  game.start();
+  const frame=element('game'), src=frame.src;
+  first.close({code:1013,reason:'rate-limit：远端不需要展示的原始原因'});
+  assert.equal(element('latency').textContent,'网络拥堵 · 正在重连…');
+  assert.doesNotMatch(element('latency').textContent,/远端|rate-limit/);
+  assert.equal(closed,1);
+  const retry=[...timers].filter(t=>t.ms===1000);
+  assert.equal(retry.length,1);
+  timers.delete(retry[0]);
+  clock.now+=1000;
+  retry[0].fn();
+  assert.equal(sockets.length,2);
+  const second=sockets[1]; second.open();
+  assert.deepEqual(second.sent,[{protocol:2,type:'resume',code:'123456',token:'temporary'}]);
+  assert.equal(window.friendRoom,game);
+  assert.equal(game.readyState,3);
+  second.receive(welcome);
+  assert.equal(element('latency').textContent,'同步中…');
+  assert.equal(window.friendRoom,game);
+  assert.equal(element('game'),frame);
+  assert.equal(element('game').src,src);
+  assert.equal(opened,2);
+  assert.deepEqual(second.sent.slice(1),[{type:'play',revision:1},'?']);
+  second.onmessage({data:'!'});
+  assert.match(element('latency').textContent,/^\d+ ms$/);
+  // 下一次限流断开仍沿用 30 秒保留；到期后不建立新连接，走原有过期提示。
+  second.close({code:1013,reason:'rate-limit'});
+  assert.equal(element('latency').textContent,'网络拥堵 · 正在重连…');
+  const retry2=[...timers].filter(t=>t.ms===1000);
+  assert.equal(retry2.length,1);
+  timers.delete(retry2[0]);
+  clock.now+=30001;
+  retry2[0].fn();
+  assert.equal(sockets.length,2);
+  assert.equal(window.friendRoom,null);
+  assert.equal(element('notice').textContent,'房间或原席位已失效，请重新建房或加入。');
+});
+
+test('网页：无事件参数的普通断线仍按原提示重连，明确终止原因绝不重连',()=>{
+  const page=lobbyPage({getItem:()=>null,setItem(){}});
+  const {element,timers,window}=page;
+  const welcome={type:'welcome',seat:0,game:'party/0',revision:1,code:'123456',token:'temporary'};
+  const first=enterWebRoom(page,welcome);
+  const game=window.friendRoom;
+  let closed=0;
+  game.onclose=()=>closed++;
+  first.close();
+  assert.equal(element('latency').textContent,'掉线 · 正在重连…');
+  assert.equal(closed,1);
+  assert.equal([...timers].filter(t=>t.ms===1000).length,1);
+  assert.equal(page.sockets.length,1);
+
+  for (const [reason,text] of [
+    ['left','你已退出房间。'],
+    ['closed','房间已解散。'],
+    ['kicked','房主已将你移出房间。'],
+    ['replaced','连接已被替换。'],
+    ['expired','房间或原席位已失效，请重新建房或加入。']
+  ]) {
+    const p=lobbyPage({getItem:()=>null,setItem(){}});
+    const ws=enterWebRoom(p);
+    const count=p.sockets.length;
+    ws.receive({type:'end',reason});
+    assert.equal(p.element('notice').textContent,text);
+    assert.equal(p.window.friendRoom,null);
+    assert.equal(p.element('roomBar').hidden,true);
+    assert.equal([...p.timers].filter(t=>t.ms===1000).length,0);
+    ws.close();
+    assert.equal(p.sockets.length,count);
+    assert.equal([...p.timers].filter(t=>t.ms===1000).length,0);
+  }
+});
+
+test('网页：登录失败保留校验提示，进房后收到 invalid 不提示检查昵称密码',()=>{
+  const login=lobbyPage({getItem:()=>null,setItem(){}},'#123456');
+  login.element('nickname').value='队员';
+  login.element('entry').onsubmit({preventDefault(){}});
+  const rejected=login.sockets[0]; rejected.open();
+  rejected.receive({type:'end',reason:'invalid'});
+  assert.equal(login.element('message').textContent,'请检查昵称、房号和密码，再试一次。');
+  assert.equal([...login.timers].filter(t=>t.ms===1000).length,0);
+
+  const page=lobbyPage({getItem:()=>null,setItem(){}});
+  const ws=enterWebRoom(page);
+  ws.receive({type:'end',reason:'invalid'});
+  assert.equal(page.element('notice').textContent,'对局数据异常，连接已结束。请重新建房或加入。');
+  assert.doesNotMatch(page.element('notice').textContent,/昵称|密码/);
+  assert.equal(page.window.friendRoom,null);
+  assert.equal([...page.timers].filter(t=>t.ms===1000).length,0);
 });
 
 test('独立子路径：邀请保留入口，不夹带查询参数、密码或重连凭据',async()=>{
