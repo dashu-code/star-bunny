@@ -144,3 +144,19 @@ for(let arm=0;arm<6;arm++)for(let level=0;level<3;level++){
  assert.equal(s.fight.run.atlas.paid.C1,2);assert.equal(s.stage,3);
 }
 console.log('OK 接力超时、过期投票、暂停、六武器三档清场、二层增援');
+// A1：同图先试未解锁的近路，再从分拣厅做接力、打完两波并横穿上桥。
+for(const grade of [0,1,2]){
+ const g=launch(1,grade),s=g.s,p=s.p[0],f=s.fight,a=f.run.atlas;
+ g.walk('x',1001);g.walk('y',184);g.command(0,[-1,0,'dash']);g.advance(40);
+ assert.ok(p.x>=982);assert.equal(f.wave,0);assert.ok(!a.coil);
+ g.walk('y',334);g.walk('x',266);g.walk('y',180);g.walk('x',474);g.walk('x',738);
+ assert.equal(f.wave,1);assert.equal(f.foes.filter(e=>e.lab).length,grade===2?2:1);
+ assert.equal(f.foes.find(e=>e.lab&&e.k===1).twin,grade>0);
+ g.advance(560);assert.equal(f.wave,2);assert.equal(a.paid.A1,5);assert.equal(s.stage,0);
+ assert.ok(a.coil);g.walk('x',448);g.walk('x',862);assert.equal(f.run.stamps,3); // 试锁时已送达邮件，接力只领一次
+ g.walk('x',1000);
+ g.walk('y',334);g.walk('x',1100);g.next();assert.ok(s.fight.run.atlas.coil);
+ g.command(0,[1,0,'q']);g.advance();const cd=p.qd;
+ g.command(0,[1,0,'dash']);g.advance();assert.ok(cd-p.qd>=2);
+}
+console.log('OK A1 三档锁闸阻挡、两波分级、折返开近路、线圈跨图实际减冷却');

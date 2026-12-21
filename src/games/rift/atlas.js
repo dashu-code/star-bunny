@@ -18,7 +18,9 @@ const riftAtlas=Object.fromEntries(Object.entries(riftCharts).map(([id,[region,n
  if(flip)pads.reverse();
  const gateY=exits.length>1?334:flip?206:487;
  const gates=exits.map((to,j)=>({x:1100,y:j?505:gateY,to}));
- return [id,{id,region,name,layer,rooms,pads,gates}];
+ const map={id,region,name,layer,rooms,pads,gates};
+ if(id==='A1')map.layout=riftLayout(map);
+ return [id,map];
 }));
 const riftHere=run=>riftAtlas[run.atlas.id];
 const riftGateName=to=>to==='END'?'终点 · 签收':(to==='C1'?'升层 ':'')+to+' '+riftAtlas[to].name;
@@ -51,7 +53,7 @@ function riftExploreSetup(f){
  f.intensity=1;f.spawn=f.alert=99999;f.goal=1;
  f.cells=[{x:281,y:334,t:0},{x:789,y:334,t:0}];
  f.mail={from:{x:119,y:334},to:{x:1065,y:map.gates[0].y<334?485:187},carrier:-1};
- f.beams=[];f.sweep=1.25;f.relay=0;f.ambush=false;
+ f.wave=f.rest=0;f.beams=[];f.sweep=1.25;f.relay=0;f.ambush=false;
  f.run.atlas.seen[map.id]??=0;f.run.atlas.paid[map.id]??=0;
  for(const [i,p] of s.p.entries()){p.x=90+46*(i%2);p.y=334-10*Math.floor(i/2)}
  riftBuildRoom(f);
@@ -70,8 +72,11 @@ function riftExploreBounds(p,map){
 function riftExploreTick(dt){
  const f=s.fight,run=f.run,a=run.atlas,map=riftHere(run);
  // 原有战斗在这里处理位移、枪械、倒地、失败和掉线 AI。成功只记支线，不换图。
+ if(map.layout)f.origin=s.p.map(p=>({x:p.x,y:p.y}));
  voyageTick(dt);
+ delete f.origin;
  if(s.phase!=='play'||s.fight!==f)return;
+ if(map.layout)riftGuardRoom(f,map);
  const crew=s.p.filter(riftOnDeck);
  if(!crew.length)return;
  const [relay,nest]=map.rooms,key=map.id;
@@ -98,9 +103,10 @@ function riftExploreTick(dt){
    Object.assign(escort,{x:nest.x+118,y:nest.y,twin:true});
   }
  }
- if(f.ambush&&f.part>=f.goal&&!f.foes.length&&!(a.paid[key]&2)){
+ if(f.ambush&&f.part>=f.goal&&!f.foes.some(e=>!e.lab)&&!(a.paid[key]&2)){
   a.paid[key]|=2;run.stamps+=3;effect(nest,'悬赏 +3 邮票',amber,102);
  }
+ if(map.layout)riftSortingWaves(f,map,crew,dt);
  // 只在同一个固定步、同一扇门集合；分站/撤回不锁定席位，AI 绝不能代签。
  const gate=map.gates.find(o=>crew.every(p=>riftAtGate(p,o)));
  if(!gate)return;

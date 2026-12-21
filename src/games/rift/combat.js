@@ -12,6 +12,11 @@ function riftCharge(p){
 }
 // 超频状态会结束，但绝招可保留到下一次冲刺。不需要新增按键或网络指令。
 function riftDash(p){
+ if(s.fight.run.atlas?.coil){
+  // 速递线圈：冲刺缩短专属技能冷却；彗尾芯片再送一次绝招蓄能。
+  p.qd=Math.max(0,p.qd-2);
+  if(riftCount(s.fight.run,'comet'))riftCharge(p);
+ }
  p.wake=riftHas('wake');
  if(s.fight.links.comet){
   const a=riftField(p,'trail',2,p.i);
@@ -41,6 +46,14 @@ function riftDash(p){
  if(riftHas('surge'))riftCharge(p);
 }
 function riftFire(p,target,list){
+ const map=s.fight.run.atlas&&riftHere(s.fight.run);
+ if(map?.layout){
+  list=list.filter(e=>inRiftRect(p,e.lab?map.layout.lab:map.layout.core));
+  if(!list.includes(target)){
+   target=nearest(p,list.filter(e=>e.k!==4||dxy(e,p)<=176));
+   if(!target||dxy(p,target)>riftArms[p.arm].range)return;
+  }
+ }
  const gun=riftArms[p.arm],over=p.over>0;
  const [x,y]=towards(p,target),c=over?mint:gun.color;
  const echo=riftHas('echo')&&(p.rounds+1)%3===0;
@@ -122,7 +135,11 @@ function riftFire(p,target,list){
  if(echo)effect(target,'回声',amber,38);
 }
 function riftPilotTick(p,dt,guard){
- if(s.fight.run.atlas)riftExploreBounds(p,riftHere(s.fight.run));
+ if(s.fight.run.atlas){
+  const map=riftHere(s.fight.run);
+  if(map.layout)riftWalk(p,map,s.fight.origin[s.p.indexOf(p)]);
+  else riftExploreBounds(p,map);
+ }
  p.over=Math.max(0,p.over-dt);
  if(p.down)return;
  if(p.wake&&!p.burst){p.wake=false;quake(p,133,16);effect(p,'尾焰',amber,133)}
