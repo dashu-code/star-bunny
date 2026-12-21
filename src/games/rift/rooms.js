@@ -41,7 +41,6 @@ function riftWalk(p,map){
 function riftGuardRoom(f,map){
  // 敌舰不能穿出房间。弹道撞墙消失，留给玩家实际可用的掩体。
  for(const e of f.foes){
-  if(e.siege)continue;
   const r=e.lab?map.layout.lab:map.layout.core;
   if(e.warden&&map.id==='D2')e.x=868;
   e.x=clamp(e.x,r.x+16,r.u-16);e.y=clamp(e.y,r.y+12,r.v-12);
@@ -53,23 +52,4 @@ function riftLabSpawn(f,k,x,y){
  spawnFoe(k);const e=f.foes.at(-1);
  Object.assign(e,{x,y,lab:true,t:.78});
  return e;
-}
-function riftSortingWaves(f,map,crew,dt){
- const a=f.run.atlas,room=map.layout.lab,y=(room.y+room.v)/2,grade=partyGrade(s);
- if(a.paid[map.id]&4||f.foes.some(e=>e.lab))return;
- if(!crew.some(p=>inRiftRect(p,room)))return;
- a.seen[map.id]|=4;
- if(f.wave===2){
-  riftFinishStudy(f,map);return;
- }
- if((f.rest-=dt)>0)return;
- f.wave++;f.rest=.65;
- const second=f.wave===2;
- const gun=riftLabSpawn(f,1,second?661:864,y+19);
- gun.twin=grade>0;
- if(second||grade===2){
-  const blade=riftLabSpawn(f,0,second?862:696,y-24);
-  blade.dart=grade===2;
- }
- effect({x:771,y},'截邮队 '+f.wave+' / 2',amber,68);
 }

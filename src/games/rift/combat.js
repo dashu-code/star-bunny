@@ -49,7 +49,7 @@ function riftDash(p){
 function riftFire(p,target,list){
  const map=s.fight.run.atlas&&riftHere(s.fight.run);
  if(map){
-  list=list.filter(e=>e.siege?Math.abs(p.y-334)<60:inRiftRect(p,e.lab?map.layout.lab:map.layout.core));
+  list=list.filter(e=>s.fight.harbor?riftHarborSight(p,e):inRiftRect(p,e.lab?map.layout.lab:map.layout.core));
   if(!list.includes(target)){
    target=nearest(p,list.filter(e=>e.k!==4||dxy(e,p)<=176));
    if(!target||dxy(p,target)>riftArms[p.arm].range)return;
@@ -140,8 +140,8 @@ function riftFire(p,target,list){
 function riftPilotTick(p,dt,guard){
  if(s.fight.run.atlas){
   const map=riftHere(s.fight.run);
-  riftTerrain(p,map,dt);
-  riftWalk(p,map);
+  if(s.fight.harbor)riftHarborWalk(p);
+  else {riftTerrain(p,map,dt);riftWalk(p,map)}
  }
  p.over=Math.max(0,p.over-dt);
  if(p.down)return;
@@ -168,6 +168,7 @@ function riftPilotTick(p,dt,guard){
  }
 }
 function riftIntercept(b,alive){
+ if(s.fight.harbor&&!riftHarborFree(b,5))return true;
  for(const p of alive)if(!p.down&&(p.burst||p.guard>.79)&&dxy(b,p)<47){
   riftCharge(p);effect(b,'',mint,31);return true;
  }
@@ -288,6 +289,7 @@ function riftRoomTick(f,dt,alive){
  if(f.fields.length)riftFields(f,dt);
  riftMailTick(f);
  if(f.gates||f.quiz)riftContractTick(f,dt,alive);
+ if(f.harbor)return riftHarborAttacks(f,dt,alive);
  if(s.boss)riftBossTick(f,s.boss,dt,alive);
  else if(f.run.atlas&&(f.sweep-=dt)<=0){
   f.sweep=5.8;const target=alive.find(riftOnDeck);

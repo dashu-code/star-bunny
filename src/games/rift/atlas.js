@@ -1,7 +1,8 @@
 // 探索试航：静态空间由双端共用，快照仅携带节点、探索记录与当前挑战状态。
-// 分流节点的第一扇门在主航道，第二扇在下方；两路在该层最后一张图汇合。
+// A1 只有发射月台能换图；后续分流在该层最后一张图汇合。
+const riftPortGates=[{x:922,y:239,to:'A2'},{x:922,y:445,to:'B1'}];
 const riftCharts={
- A1:['月面分拣港','晨邮栈桥',0,  0,['A2','B1']],
+ A1:['月面分拣港','晨邮栈桥'],
  A2:['月面分拣港','转运带',  1, 70,['B2']],
  B1:['碎冰环','浮冰坞',      0,-65,['B2']],
  B2:['碎冰环','极点升降井',  1,-25,['C1']],
@@ -11,6 +12,7 @@ const riftCharts={
  D2:['引力井','回声终端',    0, 30,['END']]
 };
 const riftAtlas=Object.fromEntries(Object.entries(riftCharts).map(([id,[region,name,flip,offset,exits]],i)=>{
+ if(id==='A1')return [id,{id,region,name,layer:1,gates:riftPortGates}];
  const layer=i<4?1:2,relayY=flip?501:167,nestY=668-relayY;
  const relayX=370+Math.round(offset/3),nestX=735-offset;
  const rooms=[{x:relayX,y:relayY},{x:nestX,y:nestY}];
@@ -22,19 +24,21 @@ const riftAtlas=Object.fromEntries(Object.entries(riftCharts).map(([id,[region,n
  map.layout=riftLayout(map);
  return [id,map];
 }));
-const riftTrip=a=>a.route==='ember'?'余烬护送':a.route==='hold'?'堡垒防线':'探索试航';
+const riftTrip=()=> '探索试航';
 const riftHere=run=>riftAtlas[run.atlas.id];
 const riftGateName=to=>to==='END'?'终点 · 签收':(to==='C1'?'升层 ':'')+to+' '+riftAtlas[to].name;
 const riftOnDeck=p=>!p.down&&!isBot(p);
 const riftAtGate=(p,gate)=>dxy(p,gate)<=66;
-function riftExploreStart(route='rift'){
- if(!['ember','hold'].includes(route))route='rift';
+function riftExploreStart(){
  if(!host||!netReady||!rift()||s.phase!=='dock'||s.deck!=='armory'||s.fight.run.lap||!Number.isInteger(s.votes[0])||s.options[s.votes[0]]===undefined)return;
- s.fight.run.atlas={route,id:'A1',path:['A1'],seen:{},paid:{},rescue:[]};
+ s.fight.run.atlas={id:'A1',path:['A1'],seen:{},paid:{},rescue:[]};
  commitVoyage();
 }
 function riftExploreLaunch(run){
- // 继续使用真正的远征初始化、角色、专属技能与武器；本图悬赏使用原有巢核规则。
+ // A1 只使用逐房规则，后续地图沿用可选悬赏。
+ if(run.atlas.id==='A1'){
+  beginVoyage(0,0,run);riftHarborEnter(s.fight,'dock');phase('play');return;
+ }
  beginVoyage(4,0,run);
  const map=riftHere(run),nest=s.fight.foes[0],site=map.rooms[1];
  nest.x=site.x;nest.y=site.y+(site.y>334?19:-19);nest.max=nest.hp=Math.ceil(42*s.fight.scale);
@@ -52,14 +56,14 @@ function riftExploreSetup(f){
  f.ch=({A:0,B:1,C:3,D:5})[map.id[0]];
  f.scale=teamRules().enemy*(1+.95*(s.p.length-1));
  f.intensity=1;f.spawn=f.alert=99999;f.goal=1;
+ f.wave=f.rest=0;f.beams=[];f.sweep=1.25;f.relay=0;f.ambush=false;
+ if(map.id==='A1'){f.cells=[];riftBuildRoom(f);riftPrepareStudy(f);return}
  f.cells=[{x:281,y:334,t:0},{x:789,y:334,t:0}];
  f.mail={from:{x:119,y:334},to:{x:1065,y:map.gates[0].y<334?485:187},carrier:-1};
  f.job={n:0,time:0,charge:0,seed:randPort(s.v.seed,671+s.stage)%2};
- f.wave=f.rest=0;f.beams=[];f.sweep=1.25;f.relay=0;f.ambush=false;
  f.run.atlas.seen[map.id]??=0;f.run.atlas.paid[map.id]??=0;
  for(const [i,p] of s.p.entries()){p.x=90+46*(i%2);p.y=334-10*Math.floor(i/2)}
- riftBuildRoom(f);
- riftPrepareStudy(f,map);
+ riftBuildRoom(f);riftPrepareStudy(f);
 }
 function riftExploreTick(dt){
  const f=s.fight,run=f.run,a=run.atlas,map=riftHere(run);
@@ -67,11 +71,10 @@ function riftExploreTick(dt){
  for(const p of s.p)riftRemember(p);
  voyageTick(dt);
  if(s.phase!=='play'||s.fight!==f)return;
+ if(f.harbor)return riftHarborTick(f,dt);
  riftGuardRoom(f,map);
  const crew=s.p.filter(riftOnDeck);
  if(!crew.length)return;
- if(f.freighter)emberConvoy(f,crew,dt);
- if(f.battery){holdBattery(f,crew,dt);if(s.phase!=='play')return}
  const [,nest]=map.rooms,key=map.id;
  if(crew.some(p=>inRiftRect(p,map.layout.bay)))a.seen[key]|=1;
  if(crew.some(p=>inRiftRect(p,map.layout.core)))a.seen[key]|=2;
@@ -96,13 +99,16 @@ function riftExploreTick(dt){
    Object.assign(escort,{x:nest.x+118,y:nest.y,twin:true});
   }
  }
- if(f.ambush&&f.part>=f.goal&&!f.foes.some(e=>!e.lab&&!e.siege)&&!(a.paid[key]&2)){
+ if(f.ambush&&f.part>=f.goal&&!f.foes.some(e=>!e.lab)&&!(a.paid[key]&2)){
   a.paid[key]|=2;run.stamps+=3;effect(nest,'悬赏 +3 邮票',amber,102);
  }
  riftVisit(f,map,crew,dt);
  // 只在同一个固定步、同一扇门集合；分站/撤回不锁定席位，AI 绝不能代签。
  const gate=map.gates.find(o=>crew.every(p=>riftAtGate(p,o)));
- if(!gate)return;
+ if(gate)riftCross(run,gate);
+}
+function riftCross(run,gate){
+ const a=run.atlas,f=s.fight;
  run.seconds+=s.elapsed;run.kills+=f.kills;
  if(gate.to==='END'){showRiftDock(run,'receipt');return}
  for(const p of s.p)if(p.down)a.rescue[p.i]={down:p.down,revive:p.revive};

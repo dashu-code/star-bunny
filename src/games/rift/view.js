@@ -113,10 +113,10 @@ function renderRiftDock(){
  const title=end?s.failed?'信号中断':'最后一封，送达！':arm?'选择你的主炮':trial?riftGateName(trial.id)+' · 补给':last?'终点 · '+riftBossName(run):'选择下一张运单';
  let sub='每张运单绑定一枚全队芯片，出发即生效。危险航线多赚邮票。';
  if(end){
-  sub=trial?'探索航迹　'+trial.path.join(' → ')+(trial.freight?'　护送 '+trial.freight.delivered+'/6':trial.defense?'　拦截 '+trial.defense.stops:''):'星门再次开启，失联船队终于收到了来自家乡的回信。';
-  if(s.failed)sub=s.failed==='中枢失守'?'攻城舰击穿中枢 · 站进两侧炮位可以提高射速。':s.failed==='派送超时'?'派送超时。顺路投递能争取额外 6 秒。':'小队全员倒下。试试保留邮票，在决战前修复装甲。';
+  sub=trial?'探索航迹　'+trial.path.join(' → '):'星门再次开启，失联船队终于收到了来自家乡的回信。';
+  if(s.failed)sub=s.failed==='派送超时'?'派送超时。顺路投递能争取额外 6 秒。':'小队全员倒下。试试保留邮票，在决战前修复装甲。';
  }else if(arm){
-  sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'选枪后选航线 · 试航探房、余烬护船、堡垒守炮。'+gradeNames[partyGrade(s)]+'预警 '+teamRules().warning.toFixed(2)+' 秒。';
+  sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'探索试航 · 东门速攻，北门夺宝。'+['单发','扇射','扇射 + 追击落雷'][partyGrade(s)]+' / '+gradeNames[partyGrade(s)]+'预警 '+teamRules().warning.toFixed(2)+' 秒。';
  }else if(trial){
   sub='已穿过传送门 · 路线 '+trial.path.join(' → ')+'　选择一枚芯片，整队生效。';
  }else if(last){
@@ -135,7 +135,7 @@ function renderRiftDock(){
   help.textContent=!host?'等待房主选择下一趟速递':s.failed?'换一条航线，试试另一种武器组合。':'限时深潜：保留末两枚芯片，满血换枪；邮票清零，无备用舱。';
   if(trial&&!s.failed){
    const count=Object.values(trial.paid).filter(flags=>flags&4).length;
-   help.textContent=(trial.sealed?'✦ 终印　':'')+'工房 '+count+'/6 · '+(host?'深潜仅保留最后两枚芯片，转入经典六站':'等待房主选择航线');
+   help.textContent=(trial.sealed?'✦ 终印　':'')+'工房 '+count+'/5 · '+(host?'深潜仅保留最后两枚芯片，转入经典六站':'等待房主选择航线');
   }
   if(host){
    dockButton(foot,'新航程',newRift,valid,s.failed?'cta':'');
@@ -190,8 +190,8 @@ function renderRiftDock(){
    dockButton(foot,run.forge?riftForges[run.forge][0]:'共鸣 / 改装 4◇',()=>riftWorkshop(run),true,'vradio');
   }
   if(host&&arm&&!run.lap){
-   help.textContent='选择探索航线 · 本局不存档';
-   for(const route of ['rift','ember','hold'])dockButton(foot,riftTrip({route}),()=>riftExploreStart(route),valid&&chosen!==undefined,route==='rift'?'cta':'vradio');
+   help.textContent='走进发光门探房 · 仅本局有效';
+   dockButton(foot,'探索试航',riftExploreStart,valid&&chosen!==undefined,'cta');
   }
   if(host)dockButton(foot,arm?(run.lap?'装备出发  →':'经典六站'):trial?'继续试航  →':last?'进入决战  →':'确认运单  →',commitVoyage,valid&&chosen!==undefined,'cta');
  }
@@ -270,7 +270,8 @@ function drawRiftContract(f,t){
  }
 }
 function drawRiftFloor(f,t){
- if(f.run.atlas)drawRiftAtlas(f,t);
+ if(f.harbor)drawRiftHarbor(f,t);
+ else if(f.run.atlas)drawRiftAtlas(f,t);
  drawRiftFields(f,t);
  drawRiftContract(f,t);
  for(const e of f.foes){
@@ -326,11 +327,12 @@ function drawRiftArm(p,f,t){
  riftGun(p.x+x*(31-kick),p.y+6+y*(31-kick),p.arm,a,.43);
 }
 function riftHud(f,p,mine){
- if(f.run.atlas)drawRiftRoute(f.run);
+ if(f.harbor)drawRiftHarborHud(f);
+ else if(f.run.atlas)drawRiftRoute(f.run);
  const m=f.mail;
  const primary=riftDual(f)?'带信与队友同站绿环':f.lock?'锁盾 · 送信解除':s.boss?(f.run.mirage?'瞄准实心舰 · 躲避虚影':'击破稽查官 · 闪避红弹'):riftTasks[f.kind];
  const bonus=!m?'':m.carrier<0?'拿金色信封':m.carrier===me?'沿虚线送到绿环':partyTag(m.carrier)+' 投递中';
- const text1=f.run.atlas?riftAtlasHint(f,p,mine):!mine?'观战中':p.down?'倒地 · 等待队友靠近救援':primary+(bonus?'　/　'+bonus:'');
+ const text1=!mine?'观战中':p.down?'倒地 · 等待队友靠近救援':f.harbor?riftHarborHint(f,p):f.run.atlas?riftAtlasHint(f,p,mine):primary+(bonus?'　/　'+bonus:'');
  text(text1,22,609,Math.min(19,(f.run.lap?462:526)/text1.length),f.lock?amber:'#fff','left');
  if(f.run.lap)text(Math.ceil(s.time)+'s',549,609,20,s.time<12?pink:amber,'right');
  if(!mine)return;

@@ -1,6 +1,5 @@
 // 每项挑战独立于实体出口。只保存小型状态，不向客机发送地图或靠客户端随机。
 const riftStudies={
- A1:['截邮场','击退两波 · 右侧近路开启','coil'],
  A2:['逆流转运','沿传送带向右冲刺撞穿黄圈','jet'],
  B1:['碎冰狩猎','伏击精英 · 先躲成排落弹','scope'],
  B2:['双炉重启','先右后左保温各 1 秒 · 出圈停表','heat'],
@@ -16,16 +15,14 @@ const riftPerks={
  prism:['折射盾','开盾蓄能；壁垒系附加震波'],tide:['潮核','进图超频并预置绝招'],
  seal:['终印','+6 邮票，战斗印章'],cache:['邮资','+4 邮票'],med:['急救','全队修复 4 点']
 };
-const riftStudy=(a,id=a.id)=>a.route==='ember'?emberStudies[id]:a.route==='hold'?holdStudies[id]:riftStudies[id];
+const riftStudy=(a,id=a.id)=>riftStudies[id];
 const riftKit=a=>Object.keys(a.perks).map(k=>riftPerks[k][0]).join(' · ');
 function riftMend(n){for(const p of s.p)if(!p.down)p.hp=Math.min(maxHull(),p.hp+n)}
-function riftPrepareStudy(f,map){
+function riftPrepareStudy(f){
  const a=f.run.atlas;
  a.perks??={};
  if(a.perks.heat)riftMend(2);
  if(a.perks.tide)for(const p of s.p)riftCharge(p);
- if(a.route==='ember')emberPrepare(f,map);
- if(a.route==='hold')holdPrepare(f,map);
 }
 function riftGrant(f,key){
  const a=f.run.atlas;
@@ -63,7 +60,6 @@ function riftVault(f,map,crew,dt){
 function riftTerrain(p,map,dt){
  const f=s.fight,a=f.run.atlas;
  if(p.down||p.burst||a.paid[map.id]&4||!inRiftRect(p,map.layout.lab))return;
- if(a.route!=='rift')return;
  if(map.id==='A2')p.x-=dt*166;
  if(map.id==='D1')p.x+=(765-p.x)*4*dt;
 }
@@ -73,9 +69,6 @@ function riftVisit(f,map,crew,dt){
  if(a.paid[id]&4)return;
  const inside=crew.filter(p=>inRiftRect(p,map.layout.lab));
  if(inside.length)a.seen[id]|=4;
- if(a.route==='ember')return emberStudy(f,map,inside,crew,dt);
- if(a.route==='hold')return holdStudy(f,map,inside,crew,dt);
- if(id==='A1')return riftSortingWaves(f,map,crew,dt);
  if(!inside.length){if(id!=='B2')j.charge=0;j.side=null;return}
  const y=map.rooms[0].y<334?184:484;
  const at=x=>inside.find(p=>dxy(p,{x,y})<42);

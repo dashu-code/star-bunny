@@ -16,8 +16,6 @@ function drawRiftAtlas(f,t){
  const tint=[cyan,violet,amber,mint]['ABCD'.indexOf(a.id[0])];
  rr(0,84,1200,500,0,'#030d1b8a');
  drawRiftRooms(f,map,tint,t);
- if(f.freighter)drawEmberConvoy(f,t);
- if(f.battery)drawHoldBattery(f,t);
  const [one,two]=map.pads;
  line(one.x,one.y,two.x,two.y,paid&1?mint:cyan+'66',3);
  for(const [i,pad] of map.pads.entries()){
@@ -80,18 +78,13 @@ function drawRiftRooms(f,map,tint,t){
  title(lab,paid&4?riftPerks[f.job.award][0]+' · 已领':name+' · '+riftPerks[reward][0],4,amber);
  if(paid&2)drawRiftVault(f,map,state(8));
  if(!(paid&4))drawRiftStudy(f,map,t);
- if(a.route==='rift'&&map.id==='A1'&&!f.wave)for(const x of [704,786,862])local(x,182,0,.65,()=>{
-  path('M0 -28L22 -7L16 18L0 28L-16 18L-22 -7Z','#342a31',amber,2);
-  path('M-10 0L0 10L10 0M-10 -11L0 -1L10 -11',null,amber,3);
- });
- if(a.route==='rift')text('快线   /   右行直达',496,368,14,'#b1c8e8');
+ text('快线   /   右行直达',496,368,14,'#b1c8e8');
 }
 function riftRoomHint(f,map,p){
  const a=f.run.atlas,paid=a.paid[a.id],j=f.job;
  if(p.x>880&&p.x<1030&&map.gates.length===2)return map.gates.map(g=>g.to+' '+riftStudy(a,g.to)[0]+'→'+riftPerks[riftStudy(a,g.to)[2]][0]).join('  /  ');
  if(inRiftRect(p,map.layout.lab)){
   if(paid&4)return '已解锁右闸 · '+riftPerks[j.award][1];
-  if(a.route==='rift'&&a.id==='A1')return '截邮场 '+f.wave+'/2 · 击退两波开闸，可向左撤离';
   const [name,hint]=riftStudy(a);
   return name+' · '+hint;
  }
@@ -100,14 +93,6 @@ function riftRoomHint(f,map,p){
   if(paid&8)return '暗室已领 · '+riftPerks[key][1];
   if(riftStore(a.id)&&a.perks[key])return '已持有此装备 · 不会扣费';
   return (riftStore(a.id)?'房主站台 1.2 秒扣 3◇':'站台领取')+' · '+riftPerks[key][1];
- }
- if(a.route==='hold'){
-  if(j.n&&!(paid&4)&&['A1','B2','C2'].includes(a.id))return a.id==='C2'?'回到中枢开盾':a.id==='B2'?'交叉供电 · 前往'+(j.n===1?'左':'右')+'炮':'站到任一炮位完成校准';
-  return '守住中枢 · 站炮位加速，拦截 '+a.defense.stops+' 艘，右侧集合离开';
- }
- if(a.route==='ember'){
-  if(j.n&&!(paid&4)&&['A1','B2'].includes(a.id))return '已取货 · 返回运输船'+(a.id==='B2'?'  '+j.time.toFixed(1)+'s':'');
-  return f.freighter.done?'货船已靠港 · 向右踩门':'贴船护航 · 红圈开盾保货，或放弃货物直接右行';
  }
 }
 function drawRiftVault(f,map,state){
@@ -123,10 +108,7 @@ function riftSpot(x,y,word,c=amber){
 }
 function drawRiftStudy(f,map,t){
  const a=f.run.atlas,j=f.job,id=map.id,y=map.rooms[0].y<334?184:484;
- if(a.route==='ember')return drawEmberStudy(f,map,t,y);
- if(a.route==='hold')return drawHoldStudy(f,map,t,y);
  switch(id){
-  case 'A1':if(f.wave)text('波次 '+f.wave+'/2',758,152,14,amber);break;
   case 'A2':case 'D1':
    for(let i=0;i<4;i++)text(id==='D1'&&i<2?'›':'‹',674+50*i-((t*48)%39),y,38,'#c6a3fe');
    if(id==='D1')riftSpot(756,y,j.n?'✓':'取样',cyan);

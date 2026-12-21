@@ -62,7 +62,6 @@ function riftFields(f,dt){
  if(f.fields.some(a=>a.t<=0))f.fields=f.fields.filter(a=>a.t>0);
 }
 function riftOnKill(f,e){
- if(e.siege&&++f.run.atlas.defense.stops%3===0){f.run.stamps++;effect(e,'拦截 +1◇',mint,65)}
  if(f.links.winter){
   for(const q of f.foes)if(q.hp>0&&q.k!==4&&dxy(e,q)<153)q.ice=1.6;
   effect(e,'',cyan,153);
