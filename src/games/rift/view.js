@@ -113,8 +113,8 @@ function renderRiftDock(){
  const title=end?s.failed?'信号中断':'最后一封，送达！':arm?'选择你的主炮':trial?riftGateName(trial.id)+' · 补给':last?'终点 · '+riftBossName(run):'选择下一张运单';
  let sub='每张运单绑定一枚全队芯片，出发即生效。危险航线多赚邮票。';
  if(end){
-  sub=trial?'探索航迹　'+trial.path.join(' → ')+(trial.freight?'　护送 '+trial.freight.delivered+'/6':''):'星门再次开启，失联船队终于收到了来自家乡的回信。';
-  if(s.failed)sub=s.failed==='派送超时'?'派送超时。顺路投递能争取额外 6 秒。':'小队全员倒下。试试保留邮票，在决战前修复装甲。';
+  sub=trial?'探索航迹　'+trial.path.join(' → ')+(trial.freight?'　护送 '+trial.freight.delivered+'/6':trial.defense?'　拦截 '+trial.defense.stops:''):'星门再次开启，失联船队终于收到了来自家乡的回信。';
+  if(s.failed)sub=s.failed==='中枢失守'?'攻城舰击穿中枢 · 站进两侧炮位可以提高射速。':s.failed==='派送超时'?'派送超时。顺路投递能争取额外 6 秒。':'小队全员倒下。试试保留邮票，在决战前修复装甲。';
  }else if(arm){
   sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'自选主炮，靠近自动射击。试航：走到同一座门，支线可绕过。'+gradeNames[partyGrade(s)]+'预警 '+teamRules().warning.toFixed(2)+' 秒。';
  }else if(trial){
@@ -185,7 +185,7 @@ function renderRiftDock(){
   }
   if(host&&arm&&!run.lap){
    help.textContent='选择探索航线 · 本局不存档';
-   for(const route of ['rift','ember'])dockButton(foot,riftTrip({route}),()=>riftExploreStart(route),valid&&chosen!==undefined,route==='rift'?'cta':'vradio');
+   for(const route of ['rift','ember','hold'])dockButton(foot,riftTrip({route}),()=>riftExploreStart(route),valid&&chosen!==undefined,route==='rift'?'cta':'vradio');
   }
   if(host)dockButton(foot,arm?(run.lap?'装备出发  →':'经典六站'):trial?'继续试航  →':last?'进入决战  →':'确认运单  →',commitVoyage,valid&&chosen!==undefined,'cta');
  }

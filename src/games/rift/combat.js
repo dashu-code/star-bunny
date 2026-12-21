@@ -49,7 +49,7 @@ function riftDash(p){
 function riftFire(p,target,list){
  const map=s.fight.run.atlas&&riftHere(s.fight.run);
  if(map){
-  list=list.filter(e=>inRiftRect(p,e.lab?map.layout.lab:map.layout.core));
+  list=list.filter(e=>e.siege?Math.abs(p.y-334)<60:inRiftRect(p,e.lab?map.layout.lab:map.layout.core));
   if(!list.includes(target)){
    target=nearest(p,list.filter(e=>e.k!==4||dxy(e,p)<=176));
    if(!target||dxy(p,target)>riftArms[p.arm].range)return;

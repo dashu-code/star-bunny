@@ -17,6 +17,7 @@ function drawRiftAtlas(f,t){
  rr(0,84,1200,500,0,'#030d1b8a');
  drawRiftRooms(f,map,tint,t);
  if(f.freighter)drawEmberConvoy(f,t);
+ if(f.battery)drawHoldBattery(f,t);
  const [one,two]=map.pads;
  line(one.x,one.y,two.x,two.y,paid&1?mint:cyan+'66',3);
  for(const [i,pad] of map.pads.entries()){
@@ -97,6 +98,10 @@ function riftRoomHint(f,map,p){
   if(paid&8)return '暗室已领 · '+riftPerks[key][1];
   if(riftStore(a.id)&&a.perks[key])return '已持有此装备 · 不会扣费';
   return (riftStore(a.id)?'房主站台 1.2 秒扣 3◇':'站台领取')+' · '+riftPerks[key][1];
+ }
+ if(a.route==='hold'){
+  if(j.n&&!(paid&4)&&['A1','B2','C2'].includes(a.id))return a.id==='C2'?'回到中枢开盾':a.id==='B2'?'交叉供电 · 前往'+(j.n===1?'左':'右')+'炮':'站到任一炮位完成校准';
+  return '守住中枢 · 站炮位加速，拦截 '+a.defense.stops+' 艘，右侧集合离开';
  }
  if(a.route==='ember'){
   if(j.n&&!(paid&4)&&['A1','B2'].includes(a.id))return '已取货 · 返回运输船'+(a.id==='B2'?'  '+j.time.toFixed(1)+'s':'');

@@ -73,6 +73,7 @@ function riftExploreTick(dt){
  const crew=s.p.filter(riftOnDeck);
  if(!crew.length)return;
  if(f.freighter)emberConvoy(f,crew,dt);
+ if(f.battery){holdBattery(f,crew,dt);if(s.phase!=='play')return}
  const [relay,nest]=map.rooms,key=map.id;
  if(crew.some(p=>riftInside(p,relay)))a.seen[key]|=1;
  if(crew.some(p=>riftInside(p,nest)))a.seen[key]|=2;
@@ -97,7 +98,7 @@ function riftExploreTick(dt){
    Object.assign(escort,{x:nest.x+118,y:nest.y,twin:true});
   }
  }
- if(f.ambush&&f.part>=f.goal&&!f.foes.some(e=>!e.lab)&&!(a.paid[key]&2)){
+ if(f.ambush&&f.part>=f.goal&&!f.foes.some(e=>!e.lab&&!e.siege)&&!(a.paid[key]&2)){
   a.paid[key]|=2;run.stamps+=3;effect(nest,'悬赏 +3 邮票',amber,102);
  }
  riftVisit(f,map,crew,dt);

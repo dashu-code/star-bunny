@@ -45,7 +45,7 @@ function launch(n=1,level=1,arm=0,seed=37,route='rift'){
  return g;
 }
 let transitions=0,peak=0;
-for(const route of ['rift','ember'])for(const level of [0,1,2])for(const n of [1,2,3,4])for(let choice=0;choice<4;choice++){
+for(const route of ['rift','ember','hold'])for(const level of [0,1,2])for(const n of [1,2,3,4])for(let choice=0;choice<4;choice++){
  const g=launch(n,level,choice,choice+24,route),s=g.s,run=s.fight.run;
  const path=['A1',choice&1?'B1':'A2','B2','C1',choice&2?'D1':'C2','D2'];
  for(const [i,id] of path.entries()){
@@ -230,3 +230,27 @@ for(const id of ['A1','A2','B1','B2','C1','C2','D1','D2']){
  assert.equal(a.id,id);assert.equal(s.phase,'play');assert.ok(a.paid[id]&4,id+' 余烬 '+JSON.stringify(j));
 }
 console.log('OK 余烬全图：取货回船、靠港不传送、护盾、推进、断后、冷链、补给和拖带');
+for(const id of ['A1','A2','B1','B2','C1','C2','D1','D2']){
+ const g=launch(1,0,0,317,'hold');walkTo(g,id);openLab(g);
+ const s=g.s,f=s.fight,j=f.job,a=f.run.atlas;
+ if(['A1','B2','C2'].includes(id)){
+  g.walk('x',812);assert.equal(j.n,1);g.walk('x',475);g.walk('y',334);
+  if(id==='C2'){g.walk('x',600);g.command(0,[0,0,'guard']);g.advance(2)}
+  else {g.walk('x',376);assert.ok(f.battery.hot[0]);g.walk('x',820);assert.ok(f.battery.hot[1])}
+ }else if(id==='B1'||id==='D2'){
+  g.walk('x',747);g.advance(1220);
+ }else if(id==='A2'){
+  g.walk('x',686);g.command(0,[1,0,'dash']);
+  for(let i=0;i<20&&!f.battery.mines.length;i++)g.advance();
+  assert.deepEqual(f.battery.mines.map(o=>o.x),[256,944]);
+ }else if(id==='D1'){
+  for(const x of j.seed?[670,865,765]:[865,670,765])g.walk('x',x);
+ }else {g.walk('x',850);g.advance(100);assert.equal(a.defense.boost,1)}
+ assert.equal(a.id,id);assert.equal(s.phase,'play',id+s.failed);assert.ok(a.paid[id]&4,id+' 堡垒 '+JSON.stringify(j));
+}
+{
+ const g=launch(1,2,3,301,'hold'),s=g.s;
+ g.walk('x',266);g.walk('y',167);g.advance(5300);
+ assert.equal(s.failed,'中枢失守');assert.equal(s.deck,'receipt');assert.equal(s.stage,0);
+}
+console.log('OK 堡垒全图：炮位增幅、布雷、交叉供电、开盾清场、顺序锁、围城和失守');

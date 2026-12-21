@@ -33,6 +33,7 @@ function riftWalk(p,map,from){
 function riftGuardRoom(f,map){
  // 敌舰不能穿出房间。弹道撞墙消失，留给玩家实际可用的掩体。
  for(const e of f.foes){
+  if(e.siege)continue;
   const r=e.lab?map.layout.lab:map.layout.core;
   if(e.warden&&map.id==='D2')e.x=868;
   e.x=clamp(e.x,r.x+16,r.u-16);e.y=clamp(e.y,r.y+12,r.v-12);
