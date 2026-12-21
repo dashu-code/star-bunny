@@ -109,13 +109,16 @@ function riftWorkshop(run){
 function renderRiftDock(){
  const d=$('dock'),run=s.fight.run,arm=s.deck==='armory',end=s.deck==='receipt',last=s.stage===riftLast;
  const valid=host&&netReady,turn=s.turn,chosen=s.votes[0];
- const title=end?s.failed?'信号中断':'最后一封，送达！':arm?'选择你的主炮':last?'终点 · '+riftBossName(run):'选择下一张运单';
+ const trial=run.atlas;
+ const title=end?s.failed?'信号中断':'最后一封，送达！':arm?'选择你的主炮':trial?riftGateName(trial.id)+' · 补给':last?'终点 · '+riftBossName(run):'选择下一张运单';
  let sub='每张运单绑定一枚全队芯片，出发即生效。危险航线多赚邮票。';
  if(end){
-  sub='星门再次开启，失联船队终于收到了来自家乡的回信。';
+  sub=trial?'探索航迹　'+trial.path.join(' → '):'星门再次开启，失联船队终于收到了来自家乡的回信。';
   if(s.failed)sub=s.failed==='派送超时'?'派送超时。顺路投递能争取额外 6 秒。':'小队全员倒下。试试保留邮票，在决战前修复装甲。';
  }else if(arm){
-  sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'每人独立选枪，靠近自动射击。冲刺穿弹或电容蓄能，下次冲刺放绝招。';
+  sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'自选主炮，靠近自动射击。试航：走到同一座门，支线可绕过。'+gradeNames[partyGrade(s)]+'预警 '+teamRules().warning.toFixed(2)+' 秒。';
+ }else if(trial){
+  sub='已穿过传送门 · 路线 '+trial.path.join(' → ')+'　选择一枚芯片，整队生效。';
  }else if(last){
   sub=run.lap&&s.p.length>1?'第二次锁盾时，请带上邮包，与一名队友同站绿环。':'装上最后一枚芯片，锁盾时将金色邮包送达绿环。';
  }
@@ -130,6 +133,7 @@ function renderRiftDock(){
   const time=Math.floor(run.seconds),stats=[['通过站点',(run.lap*6+s.stage+Number(!s.failed))+' / '+((run.lap+1)*6)],['击破敌舰',run.kills],['送达邮包',run.parcels],['战斗用时',Math.floor(time/60)+' : '+String(time%60).padStart(2,'0')]];
   panel.innerHTML=stats.map(([name,value])=>`<div class="riftStat">${name}<b>${value}</b></div>`).join('');
   help.textContent=!host?'等待房主选择下一趟速递':s.failed?'换一条航线，试试另一种武器组合。':'限时深潜：保留末两枚芯片，满血换枪；邮票清零，无备用舱。';
+  if(trial&&!s.failed&&host)help.textContent='继续深潜将转入经典限时六站，继承最后两枚芯片。';
   if(host){
    dockButton(foot,'新航程',newRift,valid,s.failed?'cta':'');
    if(!s.failed)dockButton(foot,'继续深潜  →',descendRift,valid,'cta');
@@ -144,7 +148,7 @@ function renderRiftDock(){
    const detail=arm?`射程 ${gun.range}  ·  ${(1/gun.delay).toFixed(1)} 发/秒`:trait;
    const el=dockButton(panel,'',()=>intent('vote'+turn,j),canVote(),'vcard');
    el.setAttribute('aria-pressed',String(s.votes[me]===j));el.style.setProperty('--pc',color);
-   el.innerHTML=`<span>${tag}</span><b>${name}</b>${arm?'':'<p>'+info+'</p>'}<div>${detail}　</div>`;
+   el.innerHTML=`<span>${trial&&!arm?'补给 / '+riftSets[family][0]:tag}</span><b>${name}</b>${arm?'':'<p>'+info+'</p>'}<div>${detail}　</div>`;
    showVoters(el,j);
    el.title=arm?info:riftSets[family][2];
    if(!arm&&count===1)el.classList.add('linked');
@@ -163,12 +167,13 @@ function renderRiftDock(){
     name.title=partyName(p.i);name.textContent=partyTag(p.i,4);hp.style.color=p.hp<=3?pink:mint;hp.textContent=p.hp+'/'+maxHull();
     if(health.childNodes.length)health.append(' · ');health.append(name,' ',hp);
    }
-   dockButton(line,'全队修复 +3　/ 3◇',()=>riftBuy('repair'),valid&&run.stamps>=3&&s.p.some(p=>p.hp<maxHull()));
+   dockButton(line,'全队修复 +3　/ 3◇',()=>riftBuy('repair'),valid&&run.stamps>=3&&s.p.some(p=>!p.down&&p.hp<maxHull()));
    dockButton(line,run.reroll?'本站已刷新':'刷新芯片　/ 2◇',()=>riftBuy('roll'),valid&&!run.reroll&&run.stamps>=2);
   }
   if(!arm){
    const choice=s.options[s.votes[me]??chosen];
-   if(choice){
+   if(trial)help.textContent='全队集合到同一座门 · 侧舱挑战可跳过';
+   if(choice&&!trial){
     const family=riftFamily(choice.chip);
     if(riftCount(run,family)===1)help.textContent='✦ '+riftSets[family][2];
     else if(choice.kind===riftGates||choice.kind===riftCipher)help.textContent=riftTasks[choice.kind];
@@ -178,7 +183,8 @@ function renderRiftDock(){
    }
    dockButton(foot,run.forge?riftForges[run.forge][0]:'共鸣 / 改装 4◇',()=>riftWorkshop(run),true,'vradio');
   }
-  if(host)dockButton(foot,arm?'装备出发  →':last?'进入决战  →':'确认运单  →',commitVoyage,valid&&chosen!==undefined,'cta');
+  if(host&&arm&&!run.lap)dockButton(foot,'探索试航  →',riftExploreStart,valid&&chosen!==undefined,'cta');
+  if(host)dockButton(foot,arm?(run.lap?'装备出发  →':'经典六站'):trial?'继续试航  →':last?'进入决战  →':'确认运单  →',commitVoyage,valid&&chosen!==undefined,'cta');
  }
  if(end)line.textContent='装配　/　'+riftArms[(pilot(me)||s.p[0]).arm].name+'　'+run.chips.map(k=>riftChips[k][0]).join(' · ');
 }
@@ -255,6 +261,7 @@ function drawRiftContract(f,t){
  }
 }
 function drawRiftFloor(f,t){
+ if(f.run.atlas)drawRiftAtlas(f,t);
  drawRiftFields(f,t);
  drawRiftContract(f,t);
  for(const e of f.foes){
@@ -271,7 +278,7 @@ function drawRiftFloor(f,t){
  for(const b of f.beams){
   const x=b.vertical?b.at:600,y=b.vertical?334:b.at;
   local(x,y,b.vertical?pi/2:0,1,()=>{
-   const heat=1-clamp(b.t/1.16,0,1);
+   const heat=1-clamp(b.t/(f.run.atlas?teamRules().warning:1.16),0,1);
    rr(-620,-35,1240,70,1,b.t>0?'#ff304031':'#ff5d78a9','#ff747b',2);
    rr(-620,-34*heat,1240,68*heat,1,0,b.t>0?'#ff888e':'#fff3c9',b.t>0?2:9);
    for(let j=-5;j<=5;j++)text(b.t>0?'!':'✦',106*j,0,20,'#ffccab');
@@ -310,10 +317,11 @@ function drawRiftArm(p,f,t){
  riftGun(p.x+x*(31-kick),p.y+6+y*(31-kick),p.arm,a,.43);
 }
 function riftHud(f,p,mine){
+ if(f.run.atlas)drawRiftRoute(f.run);
  const m=f.mail;
  const primary=riftDual(f)?'带信与队友同站绿环':f.lock?'锁盾 · 送信解除':s.boss?(f.run.mirage?'瞄准实心舰 · 躲避虚影':'击破稽查官 · 闪避红弹'):riftTasks[f.kind];
  const bonus=!m?'':m.carrier<0?'拿金色信封':m.carrier===me?'沿虚线送到绿环':partyTag(m.carrier)+' 投递中';
- const text1=!mine?'观战中':p.down?'倒地 · 等待队友靠近救援':primary+(bonus?'　/　'+bonus:'');
+ const text1=f.run.atlas?riftAtlasHint(f,p,mine):!mine?'观战中':p.down?'倒地 · 等待队友靠近救援':primary+(bonus?'　/　'+bonus:'');
  text(text1,22,609,Math.min(19,(f.run.lap?462:526)/text1.length),f.lock?amber:'#fff','left');
  if(f.run.lap)text(Math.ceil(s.time)+'s',549,609,20,s.time<12?pink:amber,'right');
  if(!mine)return;

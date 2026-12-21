@@ -1,6 +1,6 @@
 // 仅裂隙出现，不把新任务编号写入长篇关卡表或存档。
 const riftGates=7,riftCipher=8;
-const riftTaskName=k=>k===riftGates?'跃迁穿环':k===riftCipher?'星图校验':assignments[k][0];
+const riftTaskName=k=>s.fight?.run?.atlas?'选做 · 悬赏巢核':k===riftGates?'跃迁穿环':k===riftCipher?'星图校验':assignments[k][0];
 let riftAnswer; // 仅房主判题，快照只发算式和选项。
 function riftQuestion(f){
  const key=4000+s.stage*100+f.part*12;

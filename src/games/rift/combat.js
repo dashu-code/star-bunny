@@ -122,6 +122,7 @@ function riftFire(p,target,list){
  if(echo)effect(target,'回声',amber,38);
 }
 function riftPilotTick(p,dt,guard){
+ if(s.fight.run.atlas)riftExploreBounds(p,riftHere(s.fight.run));
  p.over=Math.max(0,p.over-dt);
  if(p.down)return;
  if(p.wake&&!p.burst){p.wake=false;quake(p,133,16);effect(p,'尾焰',amber,133)}
@@ -213,7 +214,8 @@ function riftMailTick(f){
  }
 }
 function riftBeam(vertical,at){
- s.fight.beams.push({vertical,at,t:1.16});
+ const lead=s.fight.run.atlas?teamRules().warning:1.16;
+ s.fight.beams.push({vertical,at,t:lead});
 }
 const inRiftBeam=(p,b)=>Math.abs((b.vertical?p.x:p.y)-b.at)<35;
 // 折光领航员与镜像绕场分进。只有实心舰能被击中，虚影也会发射弹幕。
@@ -264,7 +266,10 @@ function riftRoomTick(f,dt,alive){
  riftMailTick(f);
  if(f.gates||f.quiz)riftContractTick(f,dt,alive);
  if(s.boss)riftBossTick(f,s.boss,dt,alive);
- else if((f.risk||f.run.lap)&&(f.sweep-=dt)<=0){
+ else if(f.run.atlas&&(f.sweep-=dt)<=0){
+  f.sweep=5.8;const target=alive.find(riftOnDeck);
+  if(target)riftBeam(false,target.y);
+ }else if((f.risk||f.run.lap)&&(f.sweep-=dt)<=0){
   f.sweep=f.risk===2?4.4:6.5;
   const p=alive[f.serial%alive.length],vertical=f.serial%2===0;
   riftBeam(vertical,vertical?p.x:p.y);
