@@ -254,3 +254,35 @@ for(const id of ['A1','A2','B1','B2','C1','C2','D1','D2']){
  assert.equal(s.failed,'中枢失守');assert.equal(s.deck,'receipt');assert.equal(s.stage,0);
 }
 console.log('OK 堡垒全图：炮位增幅、布雷、交叉供电、开盾清场、顺序锁、围城和失守');
+// 路线收益差异：同样冲刺输入下测涡轮；在同一张图、同一枪、同一距离下测长镜。
+{
+ const g=launch(1,0),s=g.s;walkTo(g,'A2');openLab(g);g.walk('x',718);
+ g.command(0,[1,0,'dash']);g.advance();g.command(0,[0,0,'']);g.advance(21);
+ assert.ok(s.fight.run.atlas.perks.jet);g.walk('x',1004);g.walk('y',206);g.walk('x',1100);g.next();
+ g.command(0,[1,0,'dash']);g.advance();assert.ok(s.p[0].cd<=1.73);assert.ok(s.fight.fields.some(o=>o.kind==='orbit'));
+}
+function shotFromBranch(id){
+ const g=launch(1,0,0,47);walkTo(g,id);
+ if(id==='B1'){
+  openLab(g);g.walk('x',742);g.advance(650);assert.ok(g.s.fight.run.atlas.perks.scope);
+ }
+ g.walk('x',1004);g.walk('y',g.gate().gates[0].y);g.walk('x',1100);g.next();
+ walkTo(g,'C2');const f=g.s.fight;
+ assert.equal(f.run.atlas.id,'C2');g.walk('x',784);
+ const e=f.foes.find(o=>o.k===4);
+ g.command(0,[0,1,'']);for(let i=0;i<50&&e.hp===e.max;i++)g.advance();
+ assert.ok(e.hp<e.max);return e.max-e.hp;
+}
+const regular=shotFromBranch('A2'),scoped=shotFromBranch('B1');
+assert.ok(Math.abs(regular*1.32-scoped)<1e-6);
+console.log('OK 分路对照：涡轮冲刺释放清弹场；C2 同枪远射首击',regular,'→',scoped);
+for(const route of ['rift','ember','hold']){
+ const g=launch(4,1,0,23,route),guest=make(false,Math,assert);
+ g.advance(128);g.received('M1,0,3,4');g.advance(10);g.received('M1,2,3,4');
+ const packet=g.snapshot();guest.received(packet);
+ const f=g.s.fight,copy=guest.s.fight;
+ assert.equal(copy.run.atlas.route,route);assert.equal(copy.job.seed,f.job.seed);
+ assert.equal(copy.freighter?.hull,f.freighter?.hull);assert.equal(copy.battery?.group,f.battery?.group);
+ assert.deepEqual(copy.run.atlas,f.run.atlas);assert.ok(Buffer.byteLength(packet)<32768);
+}
+console.log('OK 三线四人断线接管与快照恢复：当局种子、货船耐久、围城波次与探索进度');

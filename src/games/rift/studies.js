@@ -2,7 +2,7 @@
 const riftStudies={
  A1:['截邮场','击退两波 · 右侧近路开启','coil'],
  A2:['逆流转运','沿传送带向右冲刺撞穿黄圈','jet'],
- B1:['碎冰狩猎','伏击精英 · 先躲十字落弹','scope'],
+ B1:['碎冰狩猎','伏击精英 · 先躲成排落弹','scope'],
  B2:['双炉重启','先右后左保温各 1 秒 · 出圈停表','heat'],
  C1:['极光盲投','任选一台收件机停留 0.8 秒','choice'],
  C2:['折光镜阵','站镜心，白光收束时开盾反射','prism'],
@@ -29,6 +29,7 @@ function riftPrepareStudy(f,map){
 }
 function riftGrant(f,key){
  const a=f.run.atlas;
+ if(key==='seal')a.sealed=true;
  if(key==='cache'||key==='seal')f.run.stamps+=key==='seal'?6:4;
  else if(key==='med')riftMend(4);
  else if(a.perks[key])f.run.stamps+=2;
@@ -75,7 +76,7 @@ function riftVisit(f,map,crew,dt){
  if(a.route==='ember')return emberStudy(f,map,inside,crew,dt);
  if(a.route==='hold')return holdStudy(f,map,inside,crew,dt);
  if(id==='A1')return riftSortingWaves(f,map,crew,dt);
- if(!inside.length){j.charge=0;j.side=null;return}
+ if(!inside.length){if(id!=='B2')j.charge=0;j.side=null;return}
  const y=map.rooms[0].y<334?184:484;
  const at=x=>inside.find(p=>dxy(p,{x,y})<42);
  j.time+=dt;

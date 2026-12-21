@@ -13,7 +13,7 @@ function holdPrepare(f,map){
  const a=f.run.atlas;
  a.defense??={boost:0,stops:0};
  f.base=f.maxBase=5+a.defense.boost;
- f.battery={next:.75,group:0,armed:false,cd:[0,0],hot:[false,false],mines:[]};
+ f.battery={next:.75,group:0,cd:[0,0],hot:[false,false],mines:[]};
  f.cells=[{x:376,y:334,t:0},{x:820,y:334,t:0}];
 }
 function holdRam(f,left){

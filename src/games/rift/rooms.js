@@ -20,8 +20,16 @@ function riftLayout(map){
 function riftWalkable(p,map,paid){
  return map.layout.floor.some(r=>(!r.lock||paid&r.lock)&&inRiftRect(p,r));
 }
+// 移动前的临时坐标只在本机使用，不给每帧快照添加临时属性。
+const riftOrigins=new WeakMap();
+function riftRemember(p){
+ let pos=riftOrigins.get(p);
+ if(!pos){pos={};riftOrigins.set(p,pos)}
+ pos.x=p.x;pos.y=p.y;
+}
 // 分轴滑墙；把瞬移也拆成短段，不允许从薄墙外跳进锁着的工房。
-function riftWalk(p,map,from){
+function riftWalk(p,map){
+ const from=riftOrigins.get(p);
  const paid=s.fight.run.atlas.paid[map.id];
  const steps=Math.max(1,Math.ceil(dxy(p,from)/8)),dx=(p.x-from.x)/steps,dy=(p.y-from.y)/steps;
  p.x=from.x;p.y=from.y;

@@ -13,7 +13,7 @@ const riftCharts={
 const riftAtlas=Object.fromEntries(Object.entries(riftCharts).map(([id,[region,name,flip,offset,exits]],i)=>{
  const layer=i<4?1:2,relayY=flip?501:167,nestY=668-relayY;
  const relayX=370+Math.round(offset/3),nestX=735-offset;
- const rooms=[{x:relayX,y:relayY,w:174},{x:nestX,y:nestY,w:153}];
+ const rooms=[{x:relayX,y:relayY},{x:nestX,y:nestY}];
  const pads=[-104,104].map(dx=>({x:relayX+dx,y:relayY}));
  if(flip)pads.reverse();
  const gateY=exits.length>1?334:flip?206:487;
@@ -26,7 +26,6 @@ const riftTrip=a=>a.route==='ember'?'余烬护送':a.route==='hold'?'堡垒防�
 const riftHere=run=>riftAtlas[run.atlas.id];
 const riftGateName=to=>to==='END'?'终点 · 签收':(to==='C1'?'升层 ':'')+to+' '+riftAtlas[to].name;
 const riftOnDeck=p=>!p.down&&!isBot(p);
-const riftInside=(p,room)=>Math.abs(p.x-room.x)<=room.w&&Math.abs(p.y-room.y)<=100;
 const riftAtGate=(p,gate)=>dxy(p,gate)<=66;
 function riftExploreStart(route='rift'){
  if(!['ember','hold'].includes(route))route='rift';
@@ -65,18 +64,17 @@ function riftExploreSetup(f){
 function riftExploreTick(dt){
  const f=s.fight,run=f.run,a=run.atlas,map=riftHere(run);
  // 原有战斗在这里处理位移、枪械、倒地、失败和掉线 AI。成功只记支线，不换图。
- f.origin=s.p.map(p=>({x:p.x,y:p.y}));
+ for(const p of s.p)riftRemember(p);
  voyageTick(dt);
- delete f.origin;
  if(s.phase!=='play'||s.fight!==f)return;
  riftGuardRoom(f,map);
  const crew=s.p.filter(riftOnDeck);
  if(!crew.length)return;
  if(f.freighter)emberConvoy(f,crew,dt);
  if(f.battery){holdBattery(f,crew,dt);if(s.phase!=='play')return}
- const [relay,nest]=map.rooms,key=map.id;
- if(crew.some(p=>riftInside(p,relay)))a.seen[key]|=1;
- if(crew.some(p=>riftInside(p,nest)))a.seen[key]|=2;
+ const [,nest]=map.rooms,key=map.id;
+ if(crew.some(p=>inRiftRect(p,map.layout.bay)))a.seen[key]|=1;
+ if(crew.some(p=>inRiftRect(p,map.layout.core)))a.seen[key]|=2;
  if(!(a.paid[key]&1)){
   f.relay=Math.max(0,f.relay-dt);
   // 只认踏入瞬间。留在起点不刷新时限，超时必须先离开再回来。

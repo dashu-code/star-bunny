@@ -116,7 +116,7 @@ function renderRiftDock(){
   sub=trial?'探索航迹　'+trial.path.join(' → ')+(trial.freight?'　护送 '+trial.freight.delivered+'/6':trial.defense?'　拦截 '+trial.defense.stops:''):'星门再次开启，失联船队终于收到了来自家乡的回信。';
   if(s.failed)sub=s.failed==='中枢失守'?'攻城舰击穿中枢 · 站进两侧炮位可以提高射速。':s.failed==='派送超时'?'派送超时。顺路投递能争取额外 6 秒。':'小队全员倒下。试试保留邮票，在决战前修复装甲。';
  }else if(arm){
-  sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'自选主炮，靠近自动射击。试航：走到同一座门，支线可绕过。'+gradeNames[partyGrade(s)]+'预警 '+teamRules().warning.toFixed(2)+' 秒。';
+  sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'选枪后选航线 · 试航探房、余烬护船、堡垒守炮。'+gradeNames[partyGrade(s)]+'预警 '+teamRules().warning.toFixed(2)+' 秒。';
  }else if(trial){
   sub='已穿过传送门 · 路线 '+trial.path.join(' → ')+'　选择一枚芯片，整队生效。';
  }else if(last){
@@ -133,7 +133,10 @@ function renderRiftDock(){
   const time=Math.floor(run.seconds),stats=[['通过站点',(run.lap*6+s.stage+Number(!s.failed))+' / '+((run.lap+1)*6)],['击破敌舰',run.kills],['送达邮包',run.parcels],['战斗用时',Math.floor(time/60)+' : '+String(time%60).padStart(2,'0')]];
   panel.innerHTML=stats.map(([name,value])=>`<div class="riftStat">${name}<b>${value}</b></div>`).join('');
   help.textContent=!host?'等待房主选择下一趟速递':s.failed?'换一条航线，试试另一种武器组合。':'限时深潜：保留末两枚芯片，满血换枪；邮票清零，无备用舱。';
-  if(trial&&!s.failed&&host)help.textContent='继续深潜将转入经典限时六站，继承最后两枚芯片。';
+  if(trial&&!s.failed){
+   const count=Object.values(trial.paid).filter(flags=>flags&4).length;
+   help.textContent=(trial.sealed?'✦ 终印　':'')+'工房 '+count+'/6 · '+(host?'深潜仅保留最后两枚芯片，转入经典六站':'等待房主选择航线');
+  }
   if(host){
    dockButton(foot,'新航程',newRift,valid,s.failed?'cta':'');
    if(!s.failed)dockButton(foot,'继续深潜  →',descendRift,valid,'cta');
@@ -172,7 +175,10 @@ function renderRiftDock(){
   }
   if(!arm){
    const choice=s.options[s.votes[me]??chosen];
-   if(trial)help.textContent=riftKit(trial)||'全队集合到同一座门 · 侧舱挑战可跳过';
+   if(trial){
+    help.textContent=riftKit(trial)||'全队到同门 · 侧舱可跳过';
+    help.title=Object.keys(trial.perks).map(k=>riftPerks[k].join('：')).join(' / ');
+   }
    if(choice&&!trial){
     const family=riftFamily(choice.chip);
     if(riftCount(run,family)===1)help.textContent='✦ '+riftSets[family][2];

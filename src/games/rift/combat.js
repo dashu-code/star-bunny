@@ -141,7 +141,7 @@ function riftPilotTick(p,dt,guard){
  if(s.fight.run.atlas){
   const map=riftHere(s.fight.run);
   riftTerrain(p,map,dt);
-  riftWalk(p,map,s.fight.origin[s.p.indexOf(p)]);
+  riftWalk(p,map);
  }
  p.over=Math.max(0,p.over-dt);
  if(p.down)return;

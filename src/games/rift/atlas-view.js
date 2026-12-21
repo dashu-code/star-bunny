@@ -5,14 +5,14 @@ function riftAtlasHint(f,p,mine){
  if(p.down)return '倒地 · 等待救援，或随队穿门';
  const gate=map.gates.find(o=>riftAtGate(p,o));
  if(gate)return '门厅 · 等队友到同一座门　→ '+riftGateName(gate.to);
+ if(inRiftRect(p,map.layout.bay))return paid&1?'接力完成 · 向右进工房，或走竖梯返回':f.relay?'接力舱 · '+f.relay.toFixed(1)+' 秒内赶到 ②':f.onFirst?'接力超时 · 离开 ① 后再踏入':'接力舱 · 依次踩亮 ①、②，修复全队';
+ if(inRiftRect(p,map.layout.core))return paid&2?'悬赏已清 · 向左进入暗室，踩门才推进':'悬赏舱 · 贴近巢核自动开火，清场 +3 邮票';
  const roomHint=riftRoomHint(f,map,p);
  if(roomHint)return roomHint;
- if(riftInside(p,map.rooms[0]))return paid&1?'接力完成 · 向右进工房，或走竖梯返回':f.relay?'接力舱 · '+f.relay.toFixed(1)+' 秒内赶到 ②':f.onFirst?'接力超时 · 离开 ① 后再踏入':'接力舱 · 依次踩亮 ①、②，修复全队';
- if(riftInside(p,map.rooms[1]))return paid&2?'悬赏已清 · 向左进入暗室，踩门才推进':'悬赏舱 · 贴近巢核自动开火，清场 +3 邮票';
  return (p.x<200?'入口':p.x>=982?'门厅':'主廊')+' · 右行到门，支线可跳过　/　'+gradeNames[partyGrade(s)]+' · 预警 '+teamRules().warning.toFixed(2)+' 秒';
 }
 function drawRiftAtlas(f,t){
- const a=f.run.atlas,map=riftHere(f.run),seen=a.seen[a.id],paid=a.paid[a.id];
+ const a=f.run.atlas,map=riftHere(f.run),paid=a.paid[a.id];
  const tint=[cyan,violet,amber,mint]['ABCD'.indexOf(a.id[0])];
  rr(0,84,1200,500,0,'#030d1b8a');
  drawRiftRooms(f,map,tint,t);
@@ -31,7 +31,7 @@ function drawRiftAtlas(f,t){
   const c=gate.to==='END'?amber:j?violet:mint;
   const count=crew.filter(p=>riftAtGate(p,gate)).length;
   glow(gate.x,gate.y,87,c+'6b');ring(gate,66,c,t);ring(gate,52,c,-t);
-  text('→',gate.x,gate.y,33,c);
+  if(!count)text('→',gate.x,gate.y,33,c);
   const tag=gate.to==='END'?'终点 · 签收':(gate.to==='C1'?'升层 ':'')+gate.to+' '+riftStudy(a,gate.to)[0];
   label(tag,1080,gate.y<250?gate.y+78:gate.y-78,c,'#08162c',15);
   if(map.gates.length===2)text('选做 / '+riftPerks[riftStudy(a,gate.to)[2]][0],1080,gate.y+45,13,c);
@@ -88,8 +88,10 @@ function drawRiftRooms(f,map,tint,t){
 }
 function riftRoomHint(f,map,p){
  const a=f.run.atlas,paid=a.paid[a.id],j=f.job;
+ if(p.x>880&&p.x<1030&&map.gates.length===2)return map.gates.map(g=>g.to+' '+riftStudy(a,g.to)[0]+'→'+riftPerks[riftStudy(a,g.to)[2]][0]).join('  /  ');
  if(inRiftRect(p,map.layout.lab)){
   if(paid&4)return '已解锁右闸 · '+riftPerks[j.award][1];
+  if(a.route==='rift'&&a.id==='A1')return '截邮场 '+f.wave+'/2 · 击退两波开闸，可向左撤离';
   const [name,hint]=riftStudy(a);
   return name+' · '+hint;
  }
@@ -107,7 +109,6 @@ function riftRoomHint(f,map,p){
   if(j.n&&!(paid&4)&&['A1','B2'].includes(a.id))return '已取货 · 返回运输船'+(a.id==='B2'?'  '+j.time.toFixed(1)+'s':'');
   return f.freighter.done?'货船已靠港 · 向右踩门':'贴船护航 · 红圈开盾保货，或放弃货物直接右行';
  }
- if(p.x>800&&p.x<1030&&map.gates.length===2)return map.gates.map(g=>g.to+' '+riftStudy(a,g.to)[0]+'→'+riftPerks[riftStudy(a,g.to)[2]][0]).join('  /  ');
 }
 function drawRiftVault(f,map,state){
  const a=f.run.atlas,j=f.job,key=riftGoods(map,j.seed),shop=riftStore(map.id),done=a.paid[a.id]&8;
@@ -127,7 +128,7 @@ function drawRiftStudy(f,map,t){
  switch(id){
   case 'A1':if(f.wave)text('波次 '+f.wave+'/2',758,152,14,amber);break;
   case 'A2':case 'D1':
-   for(let i=0;i<4;i++)text('‹',649+50*i-((t*48)%49),y,38,'#c6a3fe');
+   for(let i=0;i<4;i++)text(id==='D1'&&i<2?'›':'‹',674+50*i-((t*48)%39),y,38,'#c6a3fe');
    if(id==='D1')riftSpot(756,y,j.n?'✓':'取样',cyan);
    riftSpot(855,y,'冲刺');break;
   case 'C1':

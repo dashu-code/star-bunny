@@ -40,8 +40,7 @@ function emberStudy(f,map,inside,crew,dt){
  const y=map.rooms[0].y<334?184:484,at=x=>inside.find(p=>dxy(p,{x,y})<44);
  const done=key=>{
   riftFinishStudy(f,map,key);
-  if(id==='B1'||id==='C1'&&key==='med')o.hull=3;
-  if(id==='D2'){o.hull=3;o.x=949}
+  if(id==='C1'&&key==='med')o.hull=3;
  };
  if(id==='A1'||id==='B2'){
   if(!j.n&&at(833)){j.n=1;j.time=id==='B2'?7:0;effect(at(833),'转交运输船',cyan,60)}
