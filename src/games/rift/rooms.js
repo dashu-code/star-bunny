@@ -9,7 +9,13 @@ function riftLayout(map){
  const floor=[riftRect(38,279,1009,389),riftRect(982,137,1162,548),bay,core,lab,
   above(220,221,316,300),above(439,221,506,300),below(675,220,790,300),
   above(530,163,622,213,1),above(906,163,988,213,4)];
- return {floor,bay,core,lab};
+ // 藏室从悬赏室反向进入。部分图有中央梯或折返通道，改变进出工房的顺序。
+ const vault=below(110,137,445,242,2);
+ floor.push(vault,below(438,168,570,212,2));
+ if(['A2','C1','D2'].includes(map.id))floor.push(above(633,215,692,289));
+ if(['B1','C2'].includes(map.id))floor.push(below(144,222,208,289,8));
+ if(['B2','D1'].includes(map.id))floor.push(below(895,163,991,215,2));
+ return {floor,bay,core,lab,vault};
 }
 function riftWalkable(p,map,paid){
  return map.layout.floor.some(r=>(!r.lock||paid&r.lock)&&inRiftRect(p,r));
@@ -28,6 +34,7 @@ function riftGuardRoom(f,map){
  // 敌舰不能穿出房间。弹道撞墙消失，留给玩家实际可用的掩体。
  for(const e of f.foes){
   const r=e.lab?map.layout.lab:map.layout.core;
+  if(e.warden&&map.id==='D2')e.x=868;
   e.x=clamp(e.x,r.x+16,r.u-16);e.y=clamp(e.y,r.y+12,r.v-12);
  }
  const paid=f.run.atlas.paid[map.id];
@@ -44,8 +51,7 @@ function riftSortingWaves(f,map,crew,dt){
  if(!crew.some(p=>inRiftRect(p,room)))return;
  a.seen[map.id]|=4;
  if(f.wave===2){
-  a.paid[map.id]|=4;a.coil=true;
-  effect({x:764,y},'近路开启 · 冲刺蓄能',mint,96);return;
+  riftFinishStudy(f,map);return;
  }
  if((f.rest-=dt)>0)return;
  f.wave++;f.rest=.65;

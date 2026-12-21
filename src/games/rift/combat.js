@@ -12,7 +12,7 @@ function riftCharge(p){
 }
 // 超频状态会结束，但绝招可保留到下一次冲刺。不需要新增按键或网络指令。
 function riftDash(p){
- if(s.fight.run.atlas?.coil){
+ if(s.fight.run.atlas?.perks.coil){
   // 速递线圈：冲刺缩短专属技能冷却；彗尾芯片再送一次绝招蓄能。
   p.qd=Math.max(0,p.qd-2);
   if(riftCount(s.fight.run,'comet'))riftCharge(p);
@@ -43,11 +43,12 @@ function riftDash(p){
    ray(p,{x:p.x+dx*1320,y:p.y+dy*1320},violet,18);effect(p,'裂光',violet,74);
   }
  }
+ if(s.fight.run.atlas?.perks?.jet){p.cd*=.72;riftField(p,'orbit',.7,p.i)}
  if(riftHas('surge'))riftCharge(p);
 }
 function riftFire(p,target,list){
  const map=s.fight.run.atlas&&riftHere(s.fight.run);
- if(map?.layout){
+ if(map){
   list=list.filter(e=>inRiftRect(p,e.lab?map.layout.lab:map.layout.core));
   if(!list.includes(target)){
    target=nearest(p,list.filter(e=>e.k!==4||dxy(e,p)<=176));
@@ -60,7 +61,9 @@ function riftFire(p,target,list){
  const f=s.fight,distance=dxy(p,target);
  const focus=f.run.forge!=='hunter'?1:distance>240?1.4:distance<120?.8:1;
  const mail=riftHas('cargo')&&f.mail?.carrier===p.i;
- const power=gun.damage*(over?1.32:1)*(echo?1.7:1)*focus*(mail?1.5:1);
+ const perks=f.run.atlas?.perks;
+ const focusShot=perks?.scope&&distance>=145?1.32:1;
+ const power=gun.damage*focusShot*(over?1.32:1)*(echo?1.7:1)*focus*(mail?1.5:1);
  p.rounds++;p.shot=gun.delay/(over?1.5:1)/(riftHas('cycle')?1.25:1);
  p.aim=Math.atan2(y,x);
  if(over&&riftHas('leech')&&++p.charged%6===0&&p.hp<maxHull()){
@@ -137,12 +140,15 @@ function riftFire(p,target,list){
 function riftPilotTick(p,dt,guard){
  if(s.fight.run.atlas){
   const map=riftHere(s.fight.run);
-  if(map.layout)riftWalk(p,map,s.fight.origin[s.p.indexOf(p)]);
-  else riftExploreBounds(p,map);
+  riftTerrain(p,map,dt);
+  riftWalk(p,map,s.fight.origin[s.p.indexOf(p)]);
  }
  p.over=Math.max(0,p.over-dt);
  if(p.down)return;
  if(p.wake&&!p.burst){p.wake=false;quake(p,133,16);effect(p,'尾焰',amber,133)}
+ if(!guard&&p.guard&&s.fight.run.atlas?.perks?.prism){
+  riftCharge(p);if(riftCount(s.fight.run,'guard'))quake(p,180,18);
+ }
  if(!guard&&p.guard&&s.fight.links.guard){
   p.sd*=.5;
   for(const q of s.p)if(q!==p&&!q.down&&dxy(q,p)<200)q.inv=Math.max(q.inv,1.15);
@@ -285,7 +291,10 @@ function riftRoomTick(f,dt,alive){
  if(s.boss)riftBossTick(f,s.boss,dt,alive);
  else if(f.run.atlas&&(f.sweep-=dt)<=0){
   f.sweep=5.8;const target=alive.find(riftOnDeck);
-  if(target)riftBeam(false,target.y);
+  if(target){
+   riftBeam(false,target.y);
+   if(partyGrade(s)===2&&s.elapsed>6)riftBeam(true,target.x);
+  }
  }else if((f.risk||f.run.lap)&&(f.sweep-=dt)<=0){
   f.sweep=f.risk===2?4.4:6.5;
   const p=alive[f.serial%alive.length],vertical=f.serial%2===0;

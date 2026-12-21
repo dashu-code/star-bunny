@@ -5,29 +5,17 @@ function riftAtlasHint(f,p,mine){
  if(p.down)return '倒地 · 等待救援，或随队穿门';
  const gate=map.gates.find(o=>riftAtGate(p,o));
  if(gate)return '门厅 · 等队友到同一座门　→ '+riftGateName(gate.to);
- if(map.layout&&inRiftRect(p,map.layout.lab))return paid&4?'速递线圈 · 冲刺减 Q 冷却，彗尾系可蓄能':'截邮场 · 击退两波打开右闸，可向左撤退';
- if(riftInside(p,map.rooms[0]))return paid&1?(map.layout?'接力完成 · 向右挑战截邮队或向下返回':'接力舱 · 补给已领，沿原路返回'):f.relay?'接力舱 · '+f.relay.toFixed(1)+' 秒内赶到 ②':f.onFirst?'接力超时 · 离开 ① 后再踏入':'接力舱 · 依次踩亮 ①、②，修复全队';
- if(riftInside(p,map.rooms[1]))return paid&2?'悬赏舱 · 已清场，走到传送门才推进':'悬赏舱 · 贴近巢核自动开火，清场 +3 邮票';
+ const roomHint=riftRoomHint(f,map,p);
+ if(roomHint)return roomHint;
+ if(riftInside(p,map.rooms[0]))return paid&1?'接力完成 · 向右进工房，或走竖梯返回':f.relay?'接力舱 · '+f.relay.toFixed(1)+' 秒内赶到 ②':f.onFirst?'接力超时 · 离开 ① 后再踏入':'接力舱 · 依次踩亮 ①、②，修复全队';
+ if(riftInside(p,map.rooms[1]))return paid&2?'悬赏已清 · 向左进入暗室，踩门才推进':'悬赏舱 · 贴近巢核自动开火，清场 +3 邮票';
  return (p.x<200?'入口':p.x>=982?'门厅':'主廊')+' · 右行到门，支线可跳过　/　'+gradeNames[partyGrade(s)]+' · 预警 '+teamRules().warning.toFixed(2)+' 秒';
 }
 function drawRiftAtlas(f,t){
  const a=f.run.atlas,map=riftHere(f.run),seen=a.seen[a.id],paid=a.paid[a.id];
  const tint=[cyan,violet,amber,mint]['ABCD'.indexOf(a.id[0])];
  rr(0,84,1200,500,0,'#030d1b8a');
- if(map.layout)drawRiftRooms(f,map,tint);
- else {
- rr(10,268,1180,132,18,'#112941cc',tint+'77',2);
- rr(976,128,210,442,16,'#0a2034cc',tint+'77',2);
- for(let x=233;x<879;x+=70)local(x,334,0,1,()=>path('M-6 -9L4 0L-6 9',null,tint+'6b',3));
- for(const [i,room] of map.rooms.entries()){
-  const done=paid&(1<<i),c=done?mint:i?pink:cyan,top=room.y<334;
-  const x=room.x-room.w-6,w=room.w*2+12;
-  rr(x,top?116:382,w,170,16,'#0a192ee6',c+'9c',2);
-  rr(x+8,top?260:380,w-16,28,4,'#112941');
-  const tag=(seen&(1<<i)?'已探':'未探')+'  /  '+(i?'悬赏舱':'接力舱')+(done?'  ✓':i?'  +3◇':'  修复 +2');
-  text(tag,room.x,top?250:418,15,c);
- }
- }
+ drawRiftRooms(f,map,tint,t);
  const [one,two]=map.pads;
  line(one.x,one.y,two.x,two.y,paid&1?mint:cyan+'66',3);
  for(const [i,pad] of map.pads.entries()){
@@ -42,8 +30,10 @@ function drawRiftAtlas(f,t){
   const count=crew.filter(p=>riftAtGate(p,gate)).length;
   glow(gate.x,gate.y,87,c+'6b');ring(gate,66,c,t);ring(gate,52,c,-t);
   text('→',gate.x,gate.y,33,c);
-  label(riftGateName(gate.to),1080,gate.y<250?gate.y+78:gate.y-78,c,'#08162c',16);
-  if(count)label(count+' / '+crew.length+' 到门',gate.x,gate.y+42,c,'#091629',16);
+  const tag=gate.to==='END'?'终点 · 签收':(gate.to==='C1'?'升层 ':'')+gate.to+' '+riftStudy(a,gate.to)[0];
+  label(tag,1080,gate.y<250?gate.y+78:gate.y-78,c,'#08162c',15);
+  if(map.gates.length===2)text('选做 / '+riftPerks[riftStudy(a,gate.to)[2]][0],1080,gate.y+45,13,c);
+  if(count)label(count+' / '+crew.length+' 到门',gate.x,gate.y+14,c,'#091629',16);
  }
 }
 function drawRiftRoute(run){
@@ -67,26 +57,83 @@ function drawRiftRoute(run){
  });
  text('探索试航  /  '+a.path.length+' · 6',1165,105,15,'#c6dbec','right');
 }
-function drawRiftRooms(f,map,tint){
+function drawRiftRooms(f,map,tint,t){
  const a=f.run.atlas,seen=a.seen[a.id],paid=a.paid[a.id],{floor,lab,bay,core}=map.layout;
  const state=bit=>paid&bit?'✓':seen&bit?'已探':'未探';
  for(const r of floor){
+  if(r.lock===2&&!(paid&2)||r.lock===8&&!(paid&8))continue;
   const closed=r.lock&&!(paid&r.lock);
   const c=closed?pink:r===lab?amber:r===core?pink:tint;
   rr(r.x-6,r.y-6,r.u-r.x+12,r.v-r.y+12,10,closed?'#301830':'#0a2136',c+'88',2);
-  if(r.lock){
+  if(r.lock&&r!==map.layout.vault){
    const x=(r.x+r.u)/2,y=(r.y+r.v)/2;
    if(closed)for(let i=-2;i<=2;i++)line(x+i*9-7,y+17,x+i*9+7,y-17,'#f5648159',4);
-   label(closed?'锁':'→',x,y,closed?pink:mint,'#08192c',16);
+   label(closed?'锁':r.lock===8?'↕':r.lock===2?'↔':'→',x,y,closed?pink:mint,'#08192c',16);
   }
  }
  for(let x=352;x<682;x+=69)local(x,334,0,1,()=>path('M-6 -9L4 0L-6 9',null,tint+'78',3));
  const title=(r,name,bit,c)=>text(state(bit)+'  /  '+name,(r.x+r.u)/2,r.y<334?r.v-9:r.y+10,14,paid&bit?mint:c);
  title(bay,'接力 · 开侧闸',1,cyan);title(core,'悬赏 · +3◇',2,pink);
- title(lab,paid&4?'速递线圈已装配':'截邮 '+f.wave+'/2 · 冲刺减 Q 冷却',4,amber);
- if(!f.wave)for(const x of [704,786,862])local(x,182,0,.75,()=>{
+ const [name,,reward]=riftStudy(a);
+ title(lab,paid&4?riftPerks[f.job.award][0]+' · 已领':name+' · '+riftPerks[reward][0],4,amber);
+ if(paid&2)drawRiftVault(f,map,state(8));
+ if(!(paid&4))drawRiftStudy(f,map,t);
+ if(a.route==='rift'&&map.id==='A1'&&!f.wave)for(const x of [704,786,862])local(x,182,0,.65,()=>{
   path('M0 -28L22 -7L16 18L0 28L-16 18L-22 -7Z','#342a31',amber,2);
   path('M-10 0L0 10L10 0M-10 -11L0 -1L10 -11',null,amber,3);
  });
  text('快线   /   右行直达',496,368,14,'#b1c8e8');
+}
+function riftRoomHint(f,map,p){
+ const a=f.run.atlas,paid=a.paid[a.id],j=f.job;
+ if(inRiftRect(p,map.layout.lab)){
+  if(paid&4)return '已解锁右闸 · '+riftPerks[j.award][1];
+  const [name,hint]=riftStudy(a);
+  return name+' · '+hint;
+ }
+ if(inRiftRect(p,map.layout.vault)){
+  const key=riftGoods(map,j.seed);
+  if(paid&8)return '暗室已领 · '+riftPerks[key][1];
+  if(riftStore(a.id)&&a.perks[key])return '已持有此装备 · 不会扣费';
+  return (riftStore(a.id)?'房主站台 1.2 秒扣 3◇':'站台领取')+' · '+riftPerks[key][1];
+ }
+ if(p.x>800&&p.x<1030&&map.gates.length===2)return map.gates.map(g=>g.to+' '+riftStudy(a,g.to)[0]+'→'+riftPerks[riftStudy(a,g.to)[2]][0]).join('  /  ');
+}
+function drawRiftVault(f,map,state){
+ const a=f.run.atlas,j=f.job,key=riftGoods(map,j.seed),shop=riftStore(map.id),done=a.paid[a.id]&8;
+ const y=map.rooms[1].y<334?184:484;
+ disk(230,y,35,'#16313a',mint,2);text(done?'✓':shop?'3◇':'✧',230,y,21,mint);
+ text(state+' / '+(shop?'商店':'暗室'),346,y-14,15,mint);
+ text(riftPerks[key][0],346,y+11,16,amber);
+ if(j.buy&&!done)meter(190,y+38,80,5,j.buy/(shop?1.2:.45),mint);
+}
+function riftSpot(x,y,word,c=amber){
+ disk(x,y,32,'#0a192f',c,2);text(word,x,y,15,c);
+}
+function drawRiftStudy(f,map,t){
+ const a=f.run.atlas,j=f.job,id=map.id,y=map.rooms[0].y<334?184:484;
+ if(a.route==='ember')return drawEmberStudy(f,map,t,y);
+ if(a.route==='hold')return drawHoldStudy(f,map,t,y);
+ switch(id){
+  case 'A1':if(f.wave)text('波次 '+f.wave+'/2',758,152,14,amber);break;
+  case 'A2':case 'D1':
+   for(let i=0;i<4;i++)text('‹',649+50*i-((t*48)%49),y,38,'#c6a3fe');
+   if(id==='D1')riftSpot(756,y,j.n?'✓':'取样',cyan);
+   riftSpot(855,y,'冲刺');break;
+  case 'C1':
+   for(const i of [0,1])riftSpot(i?850:677,y,j.seed===i?'4◇':'暖炉',j.seed===i?amber:mint);
+   if(j.charge)meter(723,y,78,6,j.charge/.8,mint);break;
+  case 'B2':
+   riftSpot(680,y,'②',j.n?amber:cyan);riftSpot(852,y,j.n?'✓':'①',j.n?mint:amber);
+   meter(721,y,88,6,j.charge,amber);break;
+  case 'C2':
+   riftSpot(763,y,'盾 E',cyan);
+   if(j.flash>0)disk(763,y,25+18*j.flash,null,j.flash<.55?pink:'#fff',3);
+   break;
+  default:{
+   const e=f.foes.find(e=>e.warden);
+   if(!e)riftSpot(860,y,id==='D2'?'首领':'精英',pink);
+   else {ring(e,38,pink,t);text(Math.ceil(e.hp)+' HP',688,y,16,pink)}
+  }
+ }
 }

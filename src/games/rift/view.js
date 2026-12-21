@@ -172,7 +172,7 @@ function renderRiftDock(){
   }
   if(!arm){
    const choice=s.options[s.votes[me]??chosen];
-   if(trial)help.textContent='全队集合到同一座门 · 侧舱挑战可跳过';
+   if(trial)help.textContent=riftKit(trial)||'全队集合到同一座门 · 侧舱挑战可跳过';
    if(choice&&!trial){
     const family=riftFamily(choice.chip);
     if(riftCount(run,family)===1)help.textContent='✦ '+riftSets[family][2];

@@ -20,13 +20,13 @@ const make=Function('host','Math','assert',`'use strict';
   gate:()=>riftHere(s.fight.run),snapshot(){sendSnapshot();return packet},
   init(n,grade,seed){s.mode=8;s.roster=seats.map(i=>i<n?i+1:0);s.ready=seats.map(()=>true);setPartyGrade(s,grade);start();s.v.seed=seed;}
  };`);
-function launch(n=1,level=1,arm=0,seed=37){
+function launch(n=1,level=1,arm=0,seed=37,route='rift'){
  const math=Object.create(Math);let x=seed;
  math.random=()=>((x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296);
  const g=make(true,math,assert),s=g.s;
  g.init(n,level,seed);g.riftExploreStart();assert.equal(s.deck,'armory');
  g.choose=k=>g.command(0,[0,0,'vote'+s.turn,k]);
- g.choose(arm);g.riftExploreStart();assert.equal(s.phase,'play');
+ g.choose(arm);g.riftExploreStart(route);assert.equal(s.phase,'play');
  g.advance=(ticks=1)=>{for(let i=0;i<ticks;i++)g.step(1/90)};
  g.walk=(axis,v)=>{
   for(let i=0;i<470;i++){
@@ -148,15 +148,60 @@ console.log('OK 接力超时、过期投票、暂停、六武器三档清场、�
 for(const grade of [0,1,2]){
  const g=launch(1,grade),s=g.s,p=s.p[0],f=s.fight,a=f.run.atlas;
  g.walk('x',1001);g.walk('y',184);g.command(0,[-1,0,'dash']);g.advance(40);
- assert.ok(p.x>=982);assert.equal(f.wave,0);assert.ok(!a.coil);
+ assert.ok(p.x>=982);assert.equal(f.wave,0);assert.ok(!a.perks.coil);
  g.walk('y',334);g.walk('x',266);g.walk('y',180);g.walk('x',474);g.walk('x',738);
  assert.equal(f.wave,1);assert.equal(f.foes.filter(e=>e.lab).length,grade===2?2:1);
  assert.equal(f.foes.find(e=>e.lab&&e.k===1).twin,grade>0);
  g.advance(560);assert.equal(f.wave,2);assert.equal(a.paid.A1,5);assert.equal(s.stage,0);
- assert.ok(a.coil);g.walk('x',448);g.walk('x',862);assert.equal(f.run.stamps,3); // 试锁时已送达邮件，接力只领一次
+ assert.ok(a.perks.coil);g.walk('x',448);g.walk('x',862);assert.equal(f.run.stamps,3); // 试锁时已送达邮件，接力只领一次
  g.walk('x',1000);
- g.walk('y',334);g.walk('x',1100);g.next();assert.ok(s.fight.run.atlas.coil);
+ g.walk('y',334);g.walk('x',1100);g.next();assert.ok(s.fight.run.atlas.perks.coil);
  g.command(0,[1,0,'q']);g.advance();const cd=p.qd;
  g.command(0,[1,0,'dash']);g.advance();assert.ok(cd-p.qd>=2);
 }
 console.log('OK A1 三档锁闸阻挡、两波分级、折返开近路、线圈跨图实际减冷却');
+function walkTo(g,id){
+ while(g.gate().id!==id){
+  const gates=g.gate().gates,gate=gates.find(o=>o.to===id)||gates[0];
+  assert.notEqual(gate.to,'END');g.walk('x',1002);g.walk('y',gate.y);g.walk('x',1100);g.next();
+ }
+}
+function openLab(g){
+ const map=g.gate(),[one,two]=map.pads;
+ g.walk('x',one.x);g.walk('y',one.y);g.walk('x',two.x);
+ assert.ok(g.s.fight.run.atlas.paid[map.id]&1,map.id+' 接力');
+ g.walk('y',one.y<334?184:484);g.walk('x',633);
+}
+for(const id of ['A2','B1','B2','C1','C2','D1','D2']){
+ const g=launch(1,0),s=g.s;
+ walkTo(g,id);openLab(g);const f=s.fight,j=f.job;
+ if(id==='B1'||id==='D2'){
+  g.walk('x',735);g.advance(130);
+  assert.ok(id==='B1'?s.ground.length||j.cool>0:f.beams.length||j.cool>0);
+  g.advance(1370);
+ }else if(id==='A2'||id==='D1'){
+  g.walk('x',718);g.command(0,[1,0,'dash']);g.advance();g.command(0,[0,0,'']);g.advance(29);
+ }else if(id==='C2'){
+  g.walk('x',763);while(j.flash>.7)g.advance();g.command(0,[0,0,'guard']);g.advance(75);
+ }else if(id==='B2'){
+  g.walk('x',852);g.advance(98);g.walk('x',680);g.advance(98);
+ }else {g.walk('x',677);g.advance(83)}
+ const a=f.run.atlas;
+ assert.ok(a.paid[id]&4,id+' 工房 '+JSON.stringify(j));
+ assert.equal(a.id,id);assert.equal(s.phase,'play');
+ const prize=f.run.stamps;g.advance(20);assert.equal(f.run.stamps,prize);
+ g.walk('x',1000);assert.equal(s.phase,'play');
+}
+console.log('OK 裂隙八张图：实际按键进工房，冲刺/守炉/精英/盲投/反射/潮汐/首领及近路');
+{
+ const g=launch(2,0),guest=make(false,Math,assert);
+ walkTo(g,'A2');g.walk('x',723);g.walk('y',182);g.advance(510);
+ const f=g.s.fight,r=f.run;
+ assert.equal(r.atlas.paid.A2,2);assert.equal(r.stamps,3);
+ g.walk('x',230);g.advance(120);assert.equal(r.stamps,0);assert.equal(r.atlas.paid.A2,10);
+ assert.ok(r.atlas.perks.jet);g.walk('x',414);g.walk('x',230);g.advance(150);assert.equal(r.stamps,0);
+ g.received('M1,0,0,0');g.advance();g.received('M1,2,0,0');guest.received(g.snapshot());
+ assert.deepEqual(guest.s.fight.run.atlas,r.atlas);assert.equal(guest.s.fight.run.stamps,0);
+ assert.equal(guest.s.fight.job.seed,f.job.seed);
+}
+console.log('OK 暗室：两人同时站台只扣一次，掉线重连装备、事件、邮件与进度相同');
