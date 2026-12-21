@@ -113,7 +113,7 @@ function renderRiftDock(){
  const title=end?s.failed?'信号中断':'最后一封，送达！':arm?'选择你的主炮':trial?riftGateName(trial.id)+' · 补给':last?'终点 · '+riftBossName(run):'选择下一张运单';
  let sub='每张运单绑定一枚全队芯片，出发即生效。危险航线多赚邮票。';
  if(end){
-  sub=trial?'探索航迹　'+trial.path.join(' → '):'星门再次开启，失联船队终于收到了来自家乡的回信。';
+  sub=trial?'探索航迹　'+trial.path.join(' → ')+(trial.freight?'　护送 '+trial.freight.delivered+'/6':''):'星门再次开启，失联船队终于收到了来自家乡的回信。';
   if(s.failed)sub=s.failed==='派送超时'?'派送超时。顺路投递能争取额外 6 秒。':'小队全员倒下。试试保留邮票，在决战前修复装甲。';
  }else if(arm){
   sub=run.lap?'限时深潜 · 送达 +6 秒。继承：'+run.chips.map(k=>riftChips[k][0]).join('、'):'自选主炮，靠近自动射击。试航：走到同一座门，支线可绕过。'+gradeNames[partyGrade(s)]+'预警 '+teamRules().warning.toFixed(2)+' 秒。';
@@ -123,7 +123,7 @@ function renderRiftDock(){
   sub=run.lap&&s.p.length>1?'第二次锁盾时，请带上邮包，与一名队友同站绿环。':'装上最后一枚芯片，锁盾时将金色邮包送达绿环。';
  }
  d.dataset.deck=s.deck;d.style.setProperty('--accent',mint);
- d.innerHTML=`<div class="vhead"><strong>✧　裂隙速递</strong><span>${run.lap?'深潜 '+run.lap:'深空远征'}　 /　 0${s.stage+1}　—　06</span><em>◇ ${run.stamps} 邮票</em><span class="storage">${s.p.length===1?'备用舱 × '+s.spares:'小队 '+s.p.length+' 人'}　·　本局不存档</span></div>
+ d.innerHTML=`<div class="vhead"><strong>✧　${trial?riftTrip(trial):'裂隙速递'}</strong><span>${run.lap?'深潜 '+run.lap:'深空远征'}　 /　 0${s.stage+1}　—　06</span><em>◇ ${run.stamps} 邮票</em><span class="storage">${s.p.length===1?'备用舱 × '+s.spares:'小队 '+s.p.length+' 人'}　·　本局不存档</span></div>
   <div class="vintro"><h1>${title}</h1><p>${sub}</p></div><div class="vcontent riftCards"></div><div class="vline"></div><div class="vfoot"></div>`;
  riftBackdrop();
  const panel=d.querySelector('.vcontent'),line=d.querySelector('.vline'),foot=d.querySelector('.vfoot');
@@ -183,7 +183,10 @@ function renderRiftDock(){
    }
    dockButton(foot,run.forge?riftForges[run.forge][0]:'共鸣 / 改装 4◇',()=>riftWorkshop(run),true,'vradio');
   }
-  if(host&&arm&&!run.lap)dockButton(foot,'探索试航  →',riftExploreStart,valid&&chosen!==undefined,'cta');
+  if(host&&arm&&!run.lap){
+   help.textContent='选择探索航线 · 本局不存档';
+   for(const route of ['rift','ember'])dockButton(foot,riftTrip({route}),()=>riftExploreStart(route),valid&&chosen!==undefined,route==='rift'?'cta':'vradio');
+  }
   if(host)dockButton(foot,arm?(run.lap?'装备出发  →':'经典六站'):trial?'继续试航  →':last?'进入决战  →':'确认运单  →',commitVoyage,valid&&chosen!==undefined,'cta');
  }
  if(end)line.textContent='装配　/　'+riftArms[(pilot(me)||s.p[0]).arm].name+'　'+run.chips.map(k=>riftChips[k][0]).join(' · ');

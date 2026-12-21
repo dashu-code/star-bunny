@@ -45,8 +45,8 @@ function launch(n=1,level=1,arm=0,seed=37,route='rift'){
  return g;
 }
 let transitions=0,peak=0;
-for(const level of [0,1,2])for(const n of [1,2,3,4])for(let choice=0;choice<4;choice++){
- const g=launch(n,level,choice,choice+24),s=g.s,run=s.fight.run;
+for(const route of ['rift','ember'])for(const level of [0,1,2])for(const n of [1,2,3,4])for(let choice=0;choice<4;choice++){
+ const g=launch(n,level,choice,choice+24,route),s=g.s,run=s.fight.run;
  const path=['A1',choice&1?'B1':'A2','B2','C1',choice&2?'D1':'C2','D2'];
  for(const [i,id] of path.entries()){
   assert.equal(g.gate().id,id);assert.equal(s.stage,i);
@@ -68,7 +68,7 @@ for(const level of [0,1,2])for(const n of [1,2,3,4])for(let choice=0;choice<4;ch
   }
  }
 }
-assert.ok(peak<32768);console.log('OK 三档 × 1–4 人 × 四条路线，实走传送次数',transitions,'抽样快照峰值',peak);
+assert.ok(peak<32768);console.log('OK 全探索航线 × 三档 × 1–4 人 × 四条路线，实走传送次数',transitions,'抽样快照峰值',peak);
 for(const level of [0,1,2]){
  const g=launch(1,level),s=g.s,p=s.p[0],run=s.fight.run;
  assert.equal(p.hp,[10,8,7][level]);g.advance(113);
@@ -205,3 +205,28 @@ console.log('OK 裂隙八张图：实际按键进工房，冲刺/守炉/精英/�
  assert.equal(guest.s.fight.job.seed,f.job.seed);
 }
 console.log('OK 暗室：两人同时站台只扣一次，掉线重连装备、事件、邮件与进度相同');
+for(const id of ['A1','A2','B1','B2','C1','C2','D1','D2']){
+ const g=launch(1,0,0,317,'ember');walkTo(g,id);openLab(g);
+ const s=g.s,f=s.fight,j=f.job,a=f.run.atlas,o=f.freighter;
+ if(id==='A1'||id==='B2'){
+  g.walk('x',833);assert.equal(j.n,1);g.walk('x',475);g.walk('y',334);
+  g.walk('x',o.x);g.advance(10);
+  if(id==='A1'){
+   assert.equal(a.freight.fuel,1);
+   for(let i=0;i<85&&!o.done;i++){
+    g.command(0,[o.x>s.p[0].x?1:0,0,o.blast>.1&&o.blast<.65?'guard':'']);g.advance(10);
+   }
+   assert.ok(o.done);assert.equal(a.freight.delivered,1);assert.equal(s.stage,0);
+  }
+ }else if(id==='B1'||id==='D2'){
+  g.walk('x',747);g.advance(1280);
+ }else if(id==='C2'){
+  g.walk('x',765);while(j.flash>.6)g.advance();g.command(0,[0,0,'guard']);g.advance(68);
+ }else if(id==='A2'){
+  g.walk('x',730);g.command(0,[1,0,'dash']);g.advance(23);
+ }else if(id==='D1'){
+  for(let x=666;x<875;x+=20){g.walk('x',x);g.advance(29)}
+ }else {g.walk('x',847);g.advance(100);assert.equal(j.award,'cache')}
+ assert.equal(a.id,id);assert.equal(s.phase,'play');assert.ok(a.paid[id]&4,id+' 余烬 '+JSON.stringify(j));
+}
+console.log('OK 余烬全图：取货回船、靠港不传送、护盾、推进、断后、冷链、补给和拖带');

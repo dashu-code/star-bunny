@@ -16,6 +16,7 @@ function drawRiftAtlas(f,t){
  const tint=[cyan,violet,amber,mint]['ABCD'.indexOf(a.id[0])];
  rr(0,84,1200,500,0,'#030d1b8a');
  drawRiftRooms(f,map,tint,t);
+ if(f.freighter)drawEmberConvoy(f,t);
  const [one,two]=map.pads;
  line(one.x,one.y,two.x,two.y,paid&1?mint:cyan+'66',3);
  for(const [i,pad] of map.pads.entries()){
@@ -55,7 +56,7 @@ function drawRiftRoute(run){
   rr(x-17,y-8,34,16,7,here?amber:passed?mint:'#10233b',next?tint:null);
   text(id,x,y,13,passed?'#051326':next?tint:'#a1b2cc');
  });
- text('探索试航  /  '+a.path.length+' · 6',1165,105,15,'#c6dbec','right');
+ text(riftTrip(a)+'  /  '+a.path.length+' · 6',1165,105,15,'#c6dbec','right');
 }
 function drawRiftRooms(f,map,tint,t){
  const a=f.run.atlas,seen=a.seen[a.id],paid=a.paid[a.id],{floor,lab,bay,core}=map.layout;
@@ -82,7 +83,7 @@ function drawRiftRooms(f,map,tint,t){
   path('M0 -28L22 -7L16 18L0 28L-16 18L-22 -7Z','#342a31',amber,2);
   path('M-10 0L0 10L10 0M-10 -11L0 -1L10 -11',null,amber,3);
  });
- text('快线   /   右行直达',496,368,14,'#b1c8e8');
+ if(a.route==='rift')text('快线   /   右行直达',496,368,14,'#b1c8e8');
 }
 function riftRoomHint(f,map,p){
  const a=f.run.atlas,paid=a.paid[a.id],j=f.job;
@@ -96,6 +97,10 @@ function riftRoomHint(f,map,p){
   if(paid&8)return '暗室已领 · '+riftPerks[key][1];
   if(riftStore(a.id)&&a.perks[key])return '已持有此装备 · 不会扣费';
   return (riftStore(a.id)?'房主站台 1.2 秒扣 3◇':'站台领取')+' · '+riftPerks[key][1];
+ }
+ if(a.route==='ember'){
+  if(j.n&&!(paid&4)&&['A1','B2'].includes(a.id))return '已取货 · 返回运输船'+(a.id==='B2'?'  '+j.time.toFixed(1)+'s':'');
+  return f.freighter.done?'货船已靠港 · 向右踩门':'贴船护航 · 红圈开盾保货，或放弃货物直接右行';
  }
  if(p.x>800&&p.x<1030&&map.gates.length===2)return map.gates.map(g=>g.to+' '+riftStudy(a,g.to)[0]+'→'+riftPerks[riftStudy(a,g.to)[2]][0]).join('  /  ');
 }

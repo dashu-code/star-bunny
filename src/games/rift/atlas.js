@@ -22,6 +22,7 @@ const riftAtlas=Object.fromEntries(Object.entries(riftCharts).map(([id,[region,n
  map.layout=riftLayout(map);
  return [id,map];
 }));
+const riftTrip=a=>a.route==='ember'?'余烬护送':a.route==='hold'?'堡垒防线':'探索试航';
 const riftHere=run=>riftAtlas[run.atlas.id];
 const riftGateName=to=>to==='END'?'终点 · 签收':(to==='C1'?'升层 ':'')+to+' '+riftAtlas[to].name;
 const riftOnDeck=p=>!p.down&&!isBot(p);
@@ -71,6 +72,7 @@ function riftExploreTick(dt){
  riftGuardRoom(f,map);
  const crew=s.p.filter(riftOnDeck);
  if(!crew.length)return;
+ if(f.freighter)emberConvoy(f,crew,dt);
  const [relay,nest]=map.rooms,key=map.id;
  if(crew.some(p=>riftInside(p,relay)))a.seen[key]|=1;
  if(crew.some(p=>riftInside(p,nest)))a.seen[key]|=2;
