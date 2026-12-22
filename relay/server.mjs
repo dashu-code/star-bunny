@@ -5,6 +5,9 @@ import { once } from 'node:events';
 import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { homedir } from 'node:os';
+import { join, isAbsolute } from 'node:path';
+import { accounts, accountProtocols } from './accounts.mjs';
 import { manageRooms } from './rooms.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url),'utf8');
@@ -15,6 +18,7 @@ function assets() {
   files.set('/', ['text/html',read('index.html').replace('__VERSION__',version)]);
   files.set('/room.css',['text/css',read('room.css')]);
   files.set('/room.js',['text/javascript',read('room.js')]);
+  for(const asset of ['account.js','profile.js','slots.js','cache.js'])files.set('/'+asset,['text/javascript',read(asset)]);
   if (!game.includes('__ROOM_TRANSPORT__') || !game.includes('__ROOM_ROLE__')) {
     throw Error('请先在项目根目录运行 node tools/build.mjs，再启动好友房。');
   }
@@ -22,6 +26,10 @@ function assets() {
   const catalog = JSON.parse(game.match(/^const gameModules = (.*);$/m)[1]);
   const choices = new Set(['party','duel'].flatMap(engine=>catalog[engine].map(g=>engine+'/'+g.slot)));
   function page(id,html) {
+    // 仅在好友房交付时绑定每个 iframe 自己的存档视图。局域网和离线构建不变。
+    if(!html.includes("<script>'use strict';"))throw Error('游戏存档入口缺失');
+    html=html.replace("<script>'use strict';","<script>'use strict';\nconst localStorage=window.parent.playerStorage?.() ?? window.localStorage;");
+    if(id==='hub')html=html.replace('</head>',()=>'<style>'+read('profile.css')+'</style></head>');
     // 主页面在脚本末尾才装配目标视图。慢网下不能先展示模板中的本地双人准备页。
     html=html.replace('</head>',`<style>
       html:not(.mounted) body{visibility:hidden}
@@ -48,11 +56,13 @@ function assets() {
   return {files,choices};
 }
 
-export async function start({port=18733, publicOrigin='', ...limits}={}) {
+export async function start({port=18733, publicOrigin='', database=publicOrigin?'/var/lib/star-bunny/players/accounts.sqlite':':memory:', ...limits}={}) {
   if (publicOrigin && (!publicOrigin.startsWith('https://') || new URL(publicOrigin).origin!==publicOrigin)) {
     throw Error('PUBLIC_ORIGIN 只允许不带路径和末尾斜杠的 HTTPS 来源');
   }
+  if(publicOrigin&&!isAbsolute(database))throw Error('公网账户需要独立的持久数据库绝对路径');
   const {files,choices}=assets();
+  const players=accounts(database,!!publicOrigin,limits.now);
   const origin=()=>publicOrigin || `http://127.0.0.1:${server.address().port}`;
   const allowed=req=>req.headers.host===new URL(origin()).host;
   const server=createServer((req,res)=>{
@@ -72,23 +82,30 @@ export async function start({port=18733, publicOrigin='', ...limits}={}) {
   const wss = new WebSocketServer({noServer:true, maxPayload:128*1024, perMessageDeflate:false});
   const {sweep} = manageRooms(wss,{...limits,choices});
   server.on('upgrade',(req,socket,head)=>{
-    if (!allowed(req) || req.headers.origin!==origin() || req.url!=='/relay' || wss.clients.size>=80) {
+    const protocol=req.headers['sec-websocket-protocol'];
+    const target=accountProtocols.includes(protocol)?players:wss;
+    if (!allowed(req) || req.headers.origin!==origin() || req.url!=='/relay' ||
+        (target===wss ? protocol!==undefined||wss.clients.size>=80 : players.clients.size>=24)) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
       return;
     }
-    wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req));
+    target.handleUpgrade(req,socket,head,ws=>target.emit('connection',ws,req));
   });
   server.listen(port,'127.0.0.1');
   await once(server,'listening');
   return {origin:origin(), sweep, close:async()=>{
-    for (const ws of wss.clients) ws.terminate();
-    wss.close();
-    await new Promise(resolve=>server.close(resolve));
+    const closed=[wss,players].map(target=>new Promise(resolve=>{
+      for(const ws of target.clients)ws.terminate();
+      target.close(resolve);
+    }));
+    await Promise.all([...closed,new Promise(resolve=>server.close(resolve))]);
   }};
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const {origin}=await start({port:Number(process.env.BUNNY_PORT||18733),publicOrigin:process.env.PUBLIC_ORIGIN});
+  process.umask(0o077);
+  const database=process.env.BUNNY_DATABASE||(process.env.PUBLIC_ORIGIN?undefined:join(homedir(),'.starbunny-preview.sqlite'));
+  const {origin}=await start({database,port:Number(process.env.BUNNY_PORT||18733),publicOrigin:process.env.PUBLIC_ORIGIN});
   console.log('星际兔兔 · 好友房预览：'+origin+'  （Ctrl+C 停止）');
   if (process.argv.includes('--open') && process.platform==='win32' && !process.env.PUBLIC_ORIGIN) {
     execFile('explorer.exe',[origin],{windowsHide:true},()=>{});

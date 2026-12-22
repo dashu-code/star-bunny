@@ -7,6 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="room.css">
   <script defer src="room.js"></script>
+  <script type="module" src="account.js"></script>
 </head>
 <body>
 <main id="lobby" hidden>
@@ -60,7 +61,7 @@
       <div class="tabs" role="group" aria-label="进入方式">
         <button type="button" id="create">创建房间</button><button type="button" id="joinTab" aria-keyshortcuts="J">加入房间 <kbd aria-hidden="true">J</kbd></button>
       </div>
-      <label>你的昵称 <small>本机记住，可修改</small><input id="nickname" placeholder="例如：薄荷兔" required maxlength="16"></label>
+      <label>你的昵称 <small>首次进房自动建游客，可在大厅「我的」绑定</small><input id="nickname" placeholder="例如：薄荷兔" required maxlength="16"></label>
       <p id="selection"></p>
       <label id="number" hidden>六位房间号<input id="code" placeholder="输入六位房号" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required></label>
       <label>房间密码 <small>可选</small><input id="password" type="password" autocomplete="new-password" placeholder="没有密码就留空" maxlength="48"></label>
@@ -96,12 +97,12 @@
       <div id="testPending" hidden><b>新版本已上线</b><p></p><button id="testApply">刷新到新版</button></div>
       <section class="testBrief">
         <div><b>本轮更新</b><a id="testSubscribe" href="https://github.com/dashu-code/star-bunny/issues/19" target="_blank" rel="noopener noreferrer">订阅公告 ↗</a></div>
-        <p id="testNews">修复联机卡顿后突然退回大厅的问题。短时积压可以继续玩；如果网络持续拥堵，游戏会尝试原位重连。</p>
+        <p id="testNews">大厅新增「我的」。昵称对应独立 UID，绑定账号后可跨设备继续。旧记录请在「我的」手动导入。</p>
       </section>
       <h3>这次试什么？<small>选一项就好 · 约 5 分钟</small></h3>
       <ol class="testTasks">
-        <li><b>当房主</b><span>和朋友打一局双人对抗。如果断线，先别刷新，等重连后双方点「准备继续」。</span></li>
-        <li><b>当队员</b><span>加入多人对抗，试试和队友换游戏。遇到卡顿，请记下玩法、顶部提示和是否回到原房间。</span></li>
+        <li><b>我的主页</b><span>和好友打一场，返回大厅检查战绩和常用角色，确认显示已同步。</span></li>
+        <li><b>跨设备</b><span>绑定后保管好恢复码，在另一浏览器登录，核对 UID 和存档。请勿发送密码或恢复码。</span></li>
       </ol>
       <h3>告诉我们玩得怎么样<small>推荐 GitHub</small></h3>
       <div class="testLinks">
@@ -112,7 +113,45 @@
       <p class="testPrivacy">GitHub 公开可见。请遮住网址、邀请链接、房号、密码和个人信息。</p>
       <div class="testWechat"><b>微信也可以</b><button id="testCopy">复制反馈模板</button></div>
       <p>文字或录屏私发给邀请你的人，不用重复提交。<span id="testCopied" role="status"></span></p>
-      <details><summary>历史更新</summary><p><b>上一轮 · 测试中心</b>　大厅里可以查看试玩任务、反馈问题，房外可以收到新版提醒。</p><p><b>好友昵称</b>　准备页、对局和结算能看到好友昵称，角色选择入口改为「更换角色」。</p><p><b>五区大厅</b>　同一个房号可以在双人、多人和远征之间切换，候场时也能玩单机。</p></details>
+      <details><summary>历史更新</summary><p><b>上一轮 · 联机重连</b>　网络积压时尽量保留对局，拥堵后尝试原位重连。</p><p><b>上一轮 · 测试中心</b>　大厅里可以查看试玩任务、反馈问题，房外可以收到新版提醒。</p><p><b>好友昵称</b>　准备页、对局和结算能看到好友昵称，角色选择入口改为「更换角色」。</p><p><b>五区大厅</b>　同一个房号可以在双人、多人和远征之间切换，候场时也能玩单机。</p></details>
+    </div>
+  </dialog>
+</template>
+<template id="accountTemplate">
+  <button id="profileOpen" aria-haspopup="dialog">我的</button>
+  <dialog id="profile" aria-labelledby="profileTitle">
+    <div class="profileHead"><h2 id="profileTitle">我的主页</h2><button id="profileClose" aria-label="关闭我的主页" autofocus>×</button></div>
+    <div class="profileBody">
+      <div id="profileCard" hidden>
+        <div class="profileID"><div><strong id="playerName"></strong><small id="playerUID"></small></div><button id="renamePlayer">改名</button></div>
+        <div class="profileStats">
+          <div>好友对局<b id="statGames"></b></div><div>胜率<b id="statRate"></b></div><div>胜 / 负 / 平<b id="statRecord"></b></div>
+        </div>
+        <div class="profileFav"><span>常用角色 <b id="statSkin"></b></span><span>常玩游戏 <b id="statGame"></b></span></div>
+        <section id="playerCloud"><div class="profileRow"><b>云存档</b><button id="syncNow">立即同步</button></div>
+          <p id="syncStatus" role="status"></p>
+          <div id="cloudConflict" hidden>
+            <strong>存档不同，请选择要保留的整份进度</strong><p id="compareLocal"></p><p id="compareCloud"></p>
+            <button id="keepLocal">保留本机</button> <button id="keepCloud">使用云端</button>
+          </div>
+          <div id="oldSave" hidden><p id="legacyNote"></p><button id="importSave">导入旧存档</button></div>
+        </section>
+        <p id="binding"></p>
+        <div class="profileRow"><button id="showBind" class="primary">绑定账号</button><button id="logoutPlayer">退出登录</button></div>
+      </div>
+      <div id="noPlayer" hidden>
+        <p>取个昵称就能开始。已有账号？请登录，昵称不能用来找回进度。</p>
+        <div class="profileTabs"><button id="showGuest">新玩家</button><button id="showLogin">登录</button><button id="showRecover">找回账号</button></div>
+      </div>
+      <form id="profileForm" hidden>
+        <label id="nameField">昵称<input id="newNickname" maxlength="16" autocomplete="nickname" required></label>
+        <label id="loginField">账号<input id="playerLogin" required autocomplete="username" maxlength="24" placeholder="4–24 位字母、数字或下划线"></label>
+        <label id="recoveryField">一次性恢复码<input id="playerRecovery" required autocomplete="off" maxlength="32" placeholder="绑定时保存的 32 位恢复码"></label>
+        <label id="passwordField"><span id="passwordLabel">账号密码</span><input type="password" id="playerPassword" required minlength="10" maxlength="128" placeholder="至少 10 位，请勿复用其他密码"></label>
+        <p id="accountTip"></p><button class="primary" id="profileSubmit">确认</button> <button type="button" id="cancelEdit">取消</button>
+      </form>
+      <section id="recoveryResult" hidden><b>请单独保存一次性恢复码</b><p>只显示这一次。用它重置密码后旧码失效，请勿截图发给他人。</p><code id="recoveryValue"></code><button id="recoveryDone">我已保存</button></section>
+      <p id="profileError" role="alert"></p>
     </div>
   </dialog>
 </template>

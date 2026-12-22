@@ -322,7 +322,7 @@ function lobbyPage(localStorage, suffix='', fetch, clock) {
     close(event){ this.readyState=3; this.onclose(event); }
   }
   const window={addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
-  const checks=runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8')+'\n;({feedbackLink,nextBuild})',{
+  const checks=runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8')+'\n;startLobby();({feedbackLink,nextBuild})',{
     fetch,AbortSignal,
     window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+suffix),URL,performance,
     document:doc,history:{replaceState:(_,__,v)=>{url=v}},
