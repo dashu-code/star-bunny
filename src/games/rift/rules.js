@@ -45,6 +45,7 @@ function newRift(){
 function descendRift(){
  if(!host||!netReady||!rift()||s.phase!=='dock'||s.deck!=='receipt'||s.failed)return;
  const run=s.fight.run;
+ delete run.atlas;
  run.lap++;run.mirage=!run.mirage;run.forge=null;run.chips=run.chips.slice(-2);run.stamps=0;run.reroll=false;
  s.v=makeRun(8);s.stage=0;s.spares=0;
  for(const chip of run.chips)applyRiftChip(chip);
@@ -76,8 +77,8 @@ function riftBuy(item){
  const run=s.fight.run;
  if(Object.hasOwn(riftForges,item)&&!run.forge&&run.stamps>=4){
   run.stamps-=4;run.forge=item;dirty=true;
- }else if(item==='repair'&&run.stamps>=3&&s.p.some(p=>p.hp<maxHull())){
-  run.stamps-=3;for(const p of s.p)p.hp=Math.min(p.hp+3,maxHull());dirty=true;
+ }else if(item==='repair'&&run.stamps>=3&&s.p.some(p=>!p.down&&p.hp<maxHull())){
+  run.stamps-=3;for(const p of s.p)if(!p.down)p.hp=Math.min(p.hp+3,maxHull());dirty=true;
  }else if(item==='roll'&&run.stamps>=2&&!run.reroll){
   run.stamps-=2;run.reroll=true;showRiftDock(run,'fork');
  }
@@ -89,16 +90,19 @@ function launchRift(k){
    p.arm=isBot(p)?(k+p.i)%riftArms.length:s.votes[p.i]??k;
    p.hp=maxHull();
   }
+  if(run.atlas)return riftExploreLaunch(run);
   beginVoyage(0,0,run);
  }else if(s.deck==='fork'){
   const {kind,chip}=s.options[k];run.chips.push(chip);
   applyRiftChip(chip);
-  if(chip==='hull')for(const p of s.p)p.hp+=4;
+  if(chip==='hull')for(const p of s.p)if(!p.down)p.hp+=4;
+  if(run.atlas)return riftExploreLaunch(run);
   beginVoyage(kind,kind===6?0:k,run);
  }
 }
 function finishRiftRoom(fail){
  const f=s.fight,r=f.run;
+ if(r.atlas&&!fail)return; // 选做巢核完成后留在原图，只有实体门能推进。
  r.seconds+=s.elapsed;r.kills+=f.kills;
  if(fail||s.stage===riftLast){showRiftDock(r,'receipt',fail);return}
  r.stamps+=1+f.risk;r.reroll=false;r.previous=f.kind;
@@ -106,6 +110,7 @@ function finishRiftRoom(fail){
  s.stage++;showRiftDock(r,'fork');
 }
 function setupRiftRoom(f){
+ if(f.run.atlas)return riftExploreSetup(f);
  const n=s.p.length,j=s.stage;
  const depth=Math.min(8,f.run.lap);
  f.scale=(1+.19*j)*(1+.95*(n-1))*(f.risk===2?1.35:1)*(1+.23*depth)*teamRules().enemy;
@@ -140,4 +145,4 @@ function riftParcel(f){
  f.mail={from:point(spots[i]),to:point(spots[i^1]),carrier:-1};
 }
 
-const riftRules = {start:newRift,tick:voyageTick};
+const riftRules = {start:newRift,tick(dt){if(s.fight.run.atlas)riftExploreTick(dt);else voyageTick(dt)}};
