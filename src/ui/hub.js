@@ -101,7 +101,8 @@ function renderDirectory(focus=false){
  }
  if(web&&area?.id==='versus')$('summary').insertAdjacentHTML('beforeend',' <a class="practiceLink" href="#practice">和 AI 练习 →</a>');
  const list=$('games');list.className=guest?'guest':area?'list '+area.id:'home';
- if(area?.id==='squad'){
+ // 好友大厅按目录顺序平铺所有多人玩法；本地入口保留原分组。
+ if(!web&&area?.id==='squad'){
   list.replaceChildren();
   for(const [section,label] of [['squad','对抗与闯关'],['casual','合作冲分 · 45 秒争三星']]){
    const h=document.createElement('h2');h.textContent=label;
