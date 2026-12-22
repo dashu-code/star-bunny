@@ -1,6 +1,6 @@
 # 星际兔兔 · Star Bunny
 
-异地联机请打开房主私发的 **HTTPS 好友大厅**，建房后分享邀请链接。双人对抗 2 人，小队最多 4 人。不用注册账号或安装客户端。单机和同一 Wi-Fi 局域网模式也可独立运行。
+异地联机请打开房主私发的 **HTTPS 好友大厅**，建房后分享邀请链接。双人对抗 2 人，小队最多 4 人。不用手动注册或安装客户端，首次填昵称自动创建游客。到大厅「我的」可[绑定账号、换设备和导入旧档](docs/friends/ACCOUNTS.md)。单机和同一 Wi-Fi 局域网模式也可独立运行。
 
 **[下载 Windows 游戏包](https://github.com/dashu-code/star-bunny/releases/latest/download/StarBunny-Windows.zip)** · [版本记录和校验文件](https://github.com/dashu-code/star-bunny/releases/latest) · [玩法与操作](兔兔对战/玩法与联机说明.txt)
 
@@ -71,7 +71,7 @@ node tools/build.mjs
 
 ### 好友房预览（单独运行）
 
-在源码目录或单独解压的 **StarBunny-Friends-2.6.0.zip** 中双击 **启动好友房预览.cmd**（Node.js 22+，首次联网安装锁定依赖）。在同一台电脑用两个标签页创建、加入房间，支持房号、邀请链接、临时密码、昵称、延迟、移除、30 秒原页重连。**本机预览链接不能发给异地朋友。私人线上入口不随开源仓库分发。** [操作、构建与验收](docs/friends/README.md)
+在源码目录或单独解压的 **StarBunny-Friends-2.6.0.zip** 中双击 **启动好友房预览.cmd**（Node.js 22.13+，首次联网安装锁定依赖）。在同一台电脑用两个独立浏览器资料创建、加入房间，支持房号、邀请链接、临时密码、昵称、延迟、移除、30 秒原页重连。**本机预览链接不能发给异地朋友。私人线上入口不随开源仓库分发。** [操作、构建与验收](docs/friends/README.md)
 
 ### 提交前检查
 

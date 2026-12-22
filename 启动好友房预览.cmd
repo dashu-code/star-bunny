@@ -1,8 +1,8 @@
 @echo off
 setlocal
 pushd "%~dp0" || exit /b 1
-node -e "if (parseInt(process.versions.node) < 22) process.exit(1)" >nul 2>nul || (
-  echo Please install Node.js 22 or newer with npm, then reopen this file.
+node -e "if (!process.getBuiltinModule?.('node:sqlite')) process.exit(1)" >nul 2>nul || (
+  echo Please install Node.js 22.13 or newer with npm, then reopen this file.
   goto fail
 )
 if exist "tools\build.mjs" (

@@ -1,5 +1,5 @@
 const key='starBunny.party.'+(friendRoom?'friends.':'')+(!online?'practice':host?'host':'guest');
-let cache=new Map(),logBuffer='',saveInfo=friendRoom?'好友房 · 战绩仅保存在当前浏览器':online?'正在连接房间存档…':'本地练习 · 战绩仅保存在当前浏览器',registered='',inFlight=false;
+let cache=new Map(),logBuffer='',saveInfo=friendRoom?'好友房 · 同步状态见大厅「我的」':online?'正在连接房间存档…':'本地练习 · 战绩仅保存在当前浏览器',registered='',inFlight=false;
 function validRow(r){return Array.isArray(r)&&r.length===7&&/^[a-f0-9]{24}$/.test(r[0])&&r.slice(1).every(n=>Number.isSafeInteger(n)&&n>=0)&&r[1]<1e15&&r[2]<6&&r[3]<=(r[2]===1?2:1)&&r[4]<1e6&&r[5]<8&&r[6]>0&&r[6]<=4}
 function readCache(){try{for(const row of JSON.parse(localStorage.getItem(key)||'[]'))if(validRow(row))cache.set(row[0],row)}catch{}}
 function logRows(rows){readCache();for(const row of rows)if(validRow(row))cache.set(row[0],row);try{localStorage.setItem(key,JSON.stringify([...cache.values()]))}catch{saveInfo='浏览器未能写入战绩'}if($('book').open)showLog();if(s.phase==='lobby')view=''}

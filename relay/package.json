@@ -2,7 +2,7 @@
   "name": "star-bunny-friends",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
-  "scripts": { "start": "node server.mjs", "test": "node --test test.mjs" },
+  "engines": { "node": ">=22.13.0" },
+  "scripts": { "start": "node server.mjs", "test": "node --test test.mjs accounts.test.mjs profile.test.mjs" },
   "dependencies": { "ws": "8.23.3" }
 }

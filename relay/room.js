@@ -22,6 +22,7 @@ const messages = {
   offline:'无法连接好友房服务，请确认服务已启动。', loading:'游戏加载失败，请刷新页面重试。'
 };
 let heartbeat, loading, lastReply=0;
+let started=false;
 let joining=false, pending=null, connection=null, room=null, retry, deadline=0, pingAt=0;
 const action = data => connection.send('@'+JSON.stringify(data));
 function select(join) {
@@ -56,6 +57,7 @@ function openLobby() {
 }
 window.addEventListener('hashchange',openLobby);
 function joinKey(e){
+  if(!started||window.players?.dialogOpen())return;
   if (connection || room || e.defaultPrevented || e.repeat || e.isComposing || e.keyCode===229 ||
       e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !/^[jJ]$/.test(e.key) ||
       e.target.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
@@ -122,7 +124,18 @@ function mount(){
     if(room)finish('loading');else notice(messages.loading);
   },12000);
 }
-openLobby();
+// 邀请页先显示房号；在会话确认前不发起进房请求。
+if(/^#(?:join|[1-9]\d{5})$/.test(location.hash)){
+  openLobby();
+  $('enter').disabled=$('browse').disabled=true;
+}
+function startLobby(players){
+  window.players=players;
+  started=true;
+  $('enter').disabled=$('browse').disabled=false;
+  if(!$('lobby').hidden&&joining)return;
+  openLobby();
+}
 
 // 反馈链接只包含公开的构建标记和固定文案，不读取玩家、房间或当前网址。
 function feedbackLink(kind,version){
@@ -148,7 +161,8 @@ async function nextBuild(){
 }
 
 // 挂在大厅文档里，全屏可用；切入游戏或换房后，旧文档不能触发刷新。
-function installPlaytest(doc){
+function installPlaytest(doc,catalog){
+  window.players?.install(doc,catalog,this.inRoom);
   const hub=this, get=id=>doc.getElementById(id);
   const content=doc.importNode($('playtest').content,true);
   get('manualBtn').before(content.querySelector('#testOpen'));
@@ -360,7 +374,7 @@ function connect(request) {
 }
 $('entry').onsubmit=e=>{
   e.preventDefault();
-  if (connection) return;
+  if (!started || connection || $('enter').disabled) return;
   const name=$('nickname').value.trim(), password=$('password').value;
   if (!validName(name)) {
     $('message').textContent='请填写有效昵称，不要使用尖括号或控制字符。';
@@ -368,7 +382,15 @@ $('entry').onsubmit=e=>{
   }
   $('enter').disabled=$('browse').disabled=true;
   $('message').textContent='正在连接…';
-  connect(joining ? {type:'join',code:$('code').value,name,password} : {type:'create',game:pending?.href.slice(1)||'home',name,password});
+  const request=joining ? {type:'join',code:$('code').value,name,password} : {type:'create',game:pending?.href.slice(1)||'home',name,password};
+  if(window.players){
+    window.players.enter(name).then(()=>connect(request)).catch(err=>{
+      $('enter').disabled=$('browse').disabled=false;
+      $('message').textContent=err.message;
+    });
+    return;
+  }
+  connect(request);
 };
 $('copy').onclick=async()=>{
   const url=lobbyURL.href+'#'+room.code;

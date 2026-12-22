@@ -23,7 +23,7 @@ async function readVoyage(m){
   // A browser-only checkpoint is used offline. A newer mirror from an interrupted write
   // is safe to resume only when it was based on the current disk revision.
   if(copy){try{const [parent,text]=JSON.parse(copy),local=decodeRun(text,m);if(local.rev>a.rev&&(!vDisk||parent===a.disk)){Object.assign(a,local);a.recovered=vDisk}}catch{if(!disk)throw Error('copy')}}
-  vStatus(a,a.recovered?'已找回浏览器备份':vDisk?'本机存档':'仅存当前浏览器');
+  vStatus(a,a.recovered?'已找回浏览器备份':vDisk?'本机存档':friendRoom?'房主存档 · 同步见「我的」':'仅存当前浏览器');
  }catch{a.block=true;vStatus(a,'读取失败 · 请重启存档窗口')}
  finally{a.loading=false}
 }
