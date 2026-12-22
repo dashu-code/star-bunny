@@ -16,7 +16,7 @@ const make=Function('host','Math','assert',`'use strict';
  let dirty=false,netReady=true,packet='',socketStatus='',registered='ok';
  const ws={readyState:1,bufferedAmount:0,send(m){packet=m}};
  ${code}
- return {riftPortMap,riftPortOpen,riftHarborFree,riftHarborSight,riftIntercept,riftPortRooms,riftPortDoors,riftPortGates,get s(){return s},command,step,received,commitVoyage,portResult,riftExploreStart,riftBuy,descendRift,
+ return {riftRemember,riftPilotTick,riftRoomTick,riftPortMap,riftPortOpen,riftHarborFree,riftHarborSight,riftIntercept,riftPortRooms,riftPortDoors,riftPortGates,get s(){return s},command,step,received,commitVoyage,portResult,riftExploreStart,riftBuy,descendRift,
   gate:()=>riftHere(s.fight.run),snapshot(){sendSnapshot();return packet},
   init(n,grade,seed){s.mode=8;s.roster=seats.map(i=>i<n?i+1:0);s.ready=seats.map(()=>true);setPartyGrade(s,grade);start();s.v.seed=seed;}
  };`);
@@ -144,9 +144,38 @@ function mirror(g,guest){
  const s=g.s,copy=guest.s;
  for(const key of ['stage','phase','hard','assist'])assert.equal(copy[key],s[key]);
  const expected=JSON.parse(JSON.stringify(s.fight,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v));
- for(const key of ['run','harbor','foes'])assert.deepEqual(copy.fight[key],expected[key]);
+ for(const key of ['run','harbor','foes','cells'])assert.deepEqual(copy.fight[key],expected[key]);
  for(const a of s.p)for(const k of ['x','y','hp'])assert.ok(Math.abs(copy.p[a.i][k]-a[k])<.001);
 }
+// 直接驱动原判定函数以测严格距离边界，避免每帧 ~10 像素的冲刺步幅跳过临界点。
+for(const harbor of [true,false])for(const turbo of [false,true]){
+ const g=harbor?launch(1,1,3):make(true,Math,assert),s=g.s;
+ if(harbor)door(g,'E','guard');
+ else {
+  g.init(1,1,37);g.command(0,[0,0,'vote'+s.turn,3]);g.commitVoyage();
+  for(let i=0;i<450&&s.phase==='count';i++)g.step(1/90);
+ }
+ const f=s.fight,p=s.p[0],[cell,other]=f.cells,period=turbo?4:8;
+ assert.equal(!!f.harbor,harbor);assert.equal(s.phase,'play');
+ if(harbor)assert.deepEqual(f.cells,[{x:294,y:455,t:0},{x:908,y:227,t:0}]);
+ if(turbo)f.run.forge='turbo';
+ const shot=dx=>g.riftIntercept({x:cell.x+dx,y:cell.y},[]);
+ const touch=(dx,burst)=>{
+  Object.assign(p,{x:cell.x+dx,y:cell.y,burst,sd:3});g.riftRemember(p);g.riftPilotTick(p,1/90,0);
+ };
+ const flashes=()=>s.fx.filter(o=>o.msg==='放电').length;
+ assert.ok(shot(36)&&!shot(37));touch(0,0);touch(57,.1);assert.equal(cell.t,0);
+ if(harbor)Object.assign(f.foes[0],{x:cell.x+120,y:cell.y});
+ const hp=f.foes[0]?.hp;
+ touch(56,.1);assert.equal(cell.t,period);assert.equal(other.t,0);assert.equal(flashes(),1);
+ assert.equal(p.over,3);assert.ok(p.armed);assert.equal(p.sd,turbo?0:3);assert.ok(!shot(0));
+ if(harbor){assert.equal(f.foes[0].hp,hp-22);mirror(g,make(false,Math,assert))}
+ for(let i=0;i<period*90-1;i++)g.riftRoomTick(f,1/90,[p]);
+ assert.ok(cell.t>0&&cell.t<.012);touch(0,.1);assert.equal(flashes(),1);assert.ok(!shot(0));
+ g.riftRoomTick(f,2/90,[p]);assert.equal(cell.t,0);assert.ok(shot(36));
+ touch(0,.1);assert.equal(flashes(),2);assert.equal(cell.t,period);
+}
+console.log('OK 港区及经典电容：37/57 边界、阻弹、放电伤害、4/8 秒冷却、恢复复触与客端快照');
 for(const grade of [0,1,2]){
  const g=launch(1,grade,3),s=g.s,f=s.fight,p=s.p[0];
  door(g,'E','guard');const e=f.foes[0];

@@ -2,7 +2,9 @@
 let riftDeckArt=null;
 function riftPortCrate(x,y,c){
  local(x,y,0,1,()=>{
+  riftPortFoot(0,19,42,11);
   path('M-40 18L40 18L56 38L-23 38Z','#02091788');
+  for(const x of [-30,30])rr(x-8,20,16,10,3,'#0c1425','#48627d');
   path('M-40 -23H40V19L33 27H-33L-40 19Z',grad(0,-22,0,28,'#131f31','#2a445d','#0c162a'),'#071325',3);
   path('M-40 -18L-30 -39H30L40 -18L32 -10H-32Z',grad(0,-39,0,-10,'#adc9d2','#527895','#2c4764'),'#192d42',2);
   path('M-29 -21L-23 -34H23L29 -21Z','#192f4c','#9ab8c9',1);
@@ -11,7 +13,7 @@ function riftPortCrate(x,y,c){
    rr(i*29-5,-14,10,37,2,'#53728a','#11233c',2);rr(i*29-3,-10,6,13,1,c);
    disk(i*29,17,2,'#0c1c32');
   }
-  rr(-18,-6,36,24,3,'#122439','#345372');rr(-12,-1,24,14,2,c);
+  rr(-18,-6,36,24,3,'#122439','#345372');rr(-12,-1,24,14,2,grad(0,-1,0,14,'#e4f8ff',c,c));
   path('M-11 0L0 7L11 0',null,'#223852',2);line(-33,-15,32,-15,'#d5f4ff',1.6);
  });
 }
@@ -92,40 +94,79 @@ function riftPortDoor(h,d,to,t){
  const {x,y,dx,dy}=riftPortDoors[d],open=riftPortOpen(h,to),reset=h.safe.includes(d);
  const color=reset?amber:open?mint:'#ff526a',known=h.seen.includes(to);
  const away=open&&to!==h.from&&riftPortFight(h.id)?1-h.unseal**4:+open;
- local(x,y,Math.atan2(dy,dx),1,()=>{
-  path('M-45 -53H39L63 -35V35L39 53H-45Z','#060d1b','#384960',3);
+ const axis=Math.atan2(dy,dx);
+ // 两扇闸板与锁舌一起缩回门墩；导向灯嵌在门槛内，不向人物方向漂移。
+ local(x,y+6,axis,1,()=>{
+  path('M-48 -63H38L54 -42V42L38 63H-48Z','#030a1ad9');
+ });
+ local(x,y,axis,1,()=>{
+  path('M-45 -53H38L54 -35V35L38 53H-45Z','#071121','#384960',3);
   for(let i=0;i<6;i++)line(-40+i*16,-47,-40+i*16,47,'#203046',5);
+  if(open){
+   path('M44 -42V42L-102 54V-54Z',grad(44,0,-102,0,color+'45',color+'00'));
+   path('M-84 -20L-73 -28H-14V28H-73L-84 20Z','#17283d','#52657b',2);
+   for(let i=0;i<3;i++)local(-69+i*17,0,0,1,()=>{
+    const chevron='M-6 -15L6 0L-6 15';
+    path(chevron,null,'#020e20',9);
+    path(chevron,null,reset||i===Math.floor(t*5)%3?color:color+'90',5);
+   });
+  }
   for(const sign of [-1,1])local(0,0,0,1,()=>{
    g.scale(1,sign);
    if(away<1){
-    const a=away*49;
-    rr(-9,a,43,51-a,2,grad(-10,0,34,0,'#1b2a3e','#536682','#1a2640'),'#08142a',2);
-    line(-5,a+1,29,a+1,color,3);
+    const a=away*46;
+    rr(-21,a,59,49-a,2,grad(-21,0,38,0,'#1b283e','#587293','#24334c','#101d33'),'#071428',2);
+    rr(-19,a,54,5,1,'#091528');line(-13,a+2,30,a+2,color,2);
+    rr(-1,a,14,49-a,3,'#081629');rr(2,a,8,49-a,2,'#71869c');
    }
-   path('M-47 49L-28 43H45L54 57L33 72H-31L-47 64Z',grad(0,42,0,72,'#bacad2','#496782','#203349'),'#091326',3);
-   path('M-31 53H27L19 61H-31Z',color);rr(-43,51,7,10,2,'#fffced');
-   glow(-28,53,43,color+'73');
+   path('M-47 49L-28 43H41L50 57L33 72H-31L-47 64Z',grad(0,42,0,72,'#a3bed1','#466584','#122640'),'#091326',3);
+   path('M-38 50H27L19 62H-38Z','#07182e','#8cabbf');
+   path('M-31 53H21L16 59H-31Z',color);disk(34,55,4,'#0c1c2e','#a4bbcf');
+   glow(-28,53,39,color+'61');
   });
-  if(open){
-   path('M48 -42V42L-114 63V-63Z',grad(48,0,-114,0,color+'45',color+'00'));
-   for(let i=0;i<3;i++)local(-93+i*23+(t*30)%23,0,0,1,()=>path('M-6 -13L5 0L-6 13',null,color,4));
-  }
  });
  if(!open){
-  rr(x-12,y-6,24,20,4,color);path(`M${x-8} ${y-4}v-7a8 8 0 0 1 16 0v7`,null,color,4);disk(x,y+3,3,'#240f20');
- }else if(known)text(to===h.from?'↩':'✓',x,y,24,color);
- else text('?',x,y,22,'#fff');
+  // 横栓扣进两侧抱箍，中央是带锁眼的金属锁芯。
+  local(x,y,axis,1,()=>{
+   rr(-9,-46,18,92,3,'#091222','#071120',3);
+   rr(-6,-45,12,90,3,grad(-6,0,6,0,'#60273a','#ff9d8e','#d94651','#58213d'));
+   for(const v of [-37,37])rr(-15,v-6,30,12,3,grad(-15,0,15,0,'#526989','#b1ccde','#233855'),'#0b182e',2);
+  });
+  local(x,y-3,0,1,()=>{
+   const block='M-24 -11L-15 -20H15L24 -11V11L15 20H-15L-24 11Z';
+   local(0,6,0,1,()=>path(block,'#591e37','#081326',3));
+   path(block,grad(-9,-20,10,18,'#ffcf9d','#d94655','#771f39'),'#390f25',2);
+   disk(0,0,15,'#400e28','#fe9f84',2);disk(0,0,12,'#f85660');
+   disk(0,-3,4.8,'#290e24');path('M-2 0L-4 8H4L2 0Z','#290e24');
+   for(const a of [-19,19])disk(a,0,2,'#4a2433');
+  });
+ }else if(away>.75)local(x+10*dx,y+10*dy,0,1,()=>{
+  riftPortDrum(-5,20,16,6,'#172c44','#13273a','#83a7bb');
+  oval(0,-5,16,13,'#06192b',color,1.6);
+  if(!known)text('?',0,-4,21,'#edffff');
+  else if(to===h.from)path('M-8 -6H3C13 -6 11 3 4 3H0M-2 -12L-9 -6L-2 0',null,color,3);
+  else path('M-9 -6L-3 0L9 -11',null,color,3);
+ });
 }
 function riftNightShop(done,t){
  local(600,295,0,1,()=>{
-  oval(0,16,159,30,'#040c2088');
+  riftPortFoot(0,18,145,25);
+  path('M-136 20L-116 -12H116L136 20V31H-136Z','#452337','#180f25',3);
+  for(const i of [-1,1])local(0,0,0,1,()=>{
+   g.scale(i,1);
+   path('M106 -97L128 -114L144 -91V8L124 19Z',grad(110,0,144,0,'#4c2838','#ac4c40','#5a2a36'),'#452238',3);
+   rr(117,-89,10,100,3,'#82383b','#ffbe70',2);
+  });
   rr(-123,-94,246,105,7,'#241932','#e99255',3);
   for(const x of [-103,103]){
    rr(x-8,-85,16,101,3,'#764742','#f0b46f',2);
    for(const y of [-58,-28]){line(x-24,y,x+24,y,'#e8a56b',3);riftLetter(x,y-11,t,.47)}
   }
   // 独立的兔邮夜班店员，帽徽和摊位用同一种信封纹样。
-  rabbit(0,-23,-25,.45,1,.04,t,false,6);
+  rabbit(0,-27,-42,.365,1,.04,t,false,6);
+  path('M-147 -103L-113 -139H113L147 -103Z',grad(0,-139,0,-103,'#ffe8a2','#cc5149','#6a2435'),'#633448',3);
+  for(let x=-96;x<=96;x+=24)line(x,-136,x*1.23,-118,'#7b273c',3);
+  rr(-124,-142,248,9,4,'#ffbf68','#5d2935',2);
   for(let j=0;j<11;j++)local(-142+j*26,-102,0,1,()=>{
    const c=j%2?'#fff3cf':'#fb6156';
    path('M6 -18H27L26 5Q13 29 0 5Z',grad(0,-18,0,19,c,c,'#a94b44'),'#8b4040',1);
@@ -133,37 +174,60 @@ function riftNightShop(done,t){
   for(const x of [-141,141]){
    line(x,-102,x,-60,'#c2824d',2);glow(x,-56,67,'#ffa14388');
    oval(x,-52,14,22,'#ff6852','#ffd184',2);rr(x-8,-72,16,40,7,'#ffce72');
+   for(const y of [-73,-31])rr(x-8,y-2,16,4,1,'#993924','#ffe091');
    line(x,-28,x,-13,amber,3);
   }
+  path('M-126 -8L-110 -19H110L126 -8Z',grad(0,-19,0,-8,'#803c3b','#ffd285'),'#632536',2);
   rr(-126,-12,252,38,9,grad(0,-12,0,26,'#ffd387','#bc5148','#68354a'),'#452137',3);
-  for(let x=-107;x<115;x+=30)disk(x,6,3,'#fff1ab');
-  if(!done)local(54,-39+4*Math.sin(t*3),0,1,()=>{
-   glow(0,0,64,mint+'96');path('M0 -28L25 -17Q27 11 0 27Q-27 11 -25 -17Z',grad(0,-28,0,27,'#fff',mint,'#176c80'),mint,2);
+  for(let x=-105;x<=105;x+=30)disk(x,6,3,'#fff1ab','#753443');
+  for(const x of [-116,116])rr(x-4,-10,8,35,3,'#ffbc66','#893b3a',2);
+  local(54,-18,0,1,()=>riftPortDrum(0,27,6,6,'#46243c',done?'#573249':mint,'#ffcf87'));
+  if(!done)local(54,-53+4*Math.sin(t*3),0,1,()=>{
+   glow(0,0,64,mint+'96');
+   path('M-25 -17L-19 -21L31 -18Q33 13 5 28L0 27Z','#185477','#162842',2);
+   path('M0 -28L25 -17Q27 11 0 27Q-27 11 -25 -17Z',grad(0,-28,0,27,'#fff',mint,'#176c80'),mint,2);
    path('M0 -20V18Q18 7 17 -11Z','#167594');glint(8,-7,9,'#fff');
   });
  });
 }
 function riftLostChest(done,t){
  local(600,305,0,1,()=>{
-  oval(0,23,92,23,'#05091e9e');glow(0,-15,145,done?'#6a829044':'#ffb13c7f');
+  riftPortFoot(0,25,77,19);glow(0,-15,145,done?'#6a829044':'#ffb13c7f');
   if(!done){
    path('M-39 8L-84 -148H84L39 8Z',grad(0,8,0,-146,'#ffba4877','#ffba4800'));
    for(let j=0;j<10;j++)glint(67*Math.sin(14*j),-44-(j*23+t*27)%100,2+(j%4),'#ffe9ac');
-   local(0,-83+Math.sin(t*3)*4,0,1,()=>{
-    for(const y of [-10,0,10])oval(0,y,21,8,null,cyan,4,-.35);
+   local(0,-93+Math.sin(t*3)*4,-.35,1,()=>{
+    rr(-12,-17,24,34,4,grad(-12,0,12,0,'#824535','#ffe3a5','#a04e32'),'#73343c',2);
+    for(const y of [-10,0,10]){
+     oval(0,y,21,8,null,'#084967',6);oval(0,y-2,21,8,null,cyan,3);
+    }
     glint(18,-16,10,'#fff');
    });
   }
   const metal=done?'#79929c':'#ffcf67';
-  local(0,done?-34:0,0,1,()=>{
-   path('M-61 -16Q-61 -50 -46 -50H46Q61 -50 61 -16Z',grad(0,-50,0,-16,metal,'#ba5d36','#5d2840'),metal,3);
-   for(const x of [-44,44])rr(x-5,-49,10,34,3,metal);
+  const trim=grad(0,-60,0,30,metal,'#a96849',metal,'#824330',metal);
+  local(0,done?-32:0,0,1,()=>{
+   path('M-65 -14L-57 -47L-40 -61H40L57 -47L65 -14Z',grad(0,-61,0,-14,metal,'#ae5432','#5d2840'),'#452036',4);
+   path('M-56 -46L-40 -59H40L56 -46Z','#ffd68b');
+   for(const i of [-1,1])local(0,0,0,1,()=>{
+    g.scale(i,1);path('M33 -60H42L51 -46V-14H40V-46Z',trim,'#603135',1.6);
+    disk(45,-33,2,'#6d3031');
+   });
+   path('M-31 -36L0 -21L31 -36',null,metal,2);
   });
-  if(done)path('M-60 -48H60L65 -13H-65Z','#1d1931',metal,4);
-  rr(-64,-14,128,44,7,grad(0,-14,0,30,'#8f422e','#46263c'),metal,4);
-  for(const x of [-46,46])rr(x-5,-15,10,46,3,metal);
-  rr(-15,-25,30,32,5,metal,'#633041',2);
-  if(done)text('✓',0,-9,18,'#202844');else {disk(0,-13,6,'#572541');line(0,-12,0,-3,'#572541',5)}
+  if(done){
+   path('M-60 -48H60L67 -13H-67Z','#1d1931',metal,4);
+   path('M-59 -46L-44 -25H44L59 -46Z','#100f20');
+  }
+  rr(-65,-17,130,49,5,grad(0,-17,0,32,'#fa9a49','#913a30','#4f2139'),'#452034',4);
+  for(const y of [-16,22])rr(-66,y,132,8,2,trim,'#67302d');
+  for(const x of [-46,46]){
+   rr(x-6,-17,12,49,3,trim,'#572c36',2);
+   for(const y of [-8,19])disk(x,y,2.5,'#653139',metal);
+  }
+  rr(-15,-22,30,33,5,'#6a3533','#442036',2);rr(-15,-26,30,32,5,trim,'#572a32',2);
+  if(done)path('M-8 -10L-2 -4L9 -16',null,'#202844',4);
+  else {disk(0,-13,6,'#572541');line(0,-12,0,-3,'#572541',5)}
  });
 }
 function riftHarborStation(h,t){
@@ -172,38 +236,30 @@ function riftHarborStation(h,t){
   const shop=h.id==='shop',c=shop?mint:amber;
   if(!done){
    const {x,y,r}=shop?riftPortCounter:riftPortChest;
-   oval(x,y,r,r*.83,c+'18',c+'8f',2);glow(x,y,72,c+'55');
+   local(x,y,0,1,()=>{
+    riftPortDrum(0,r,r*.77,5,'#0b1729','#142139bb','#674653');
+    oval(0,0,r-5,r*.77-4,c+'16',c+'83',2);glow(0,0,72,c+'55');
+   });
    for(let i=0;i<3;i++)glint(x+(i-1)*46,y+r*.78-7*Math.sin(3*t+i),5,c);
   }
   if(shop)riftNightShop(done,t);else riftLostChest(done,t);
   if(h.charge)meter(521,410,158,8,h.charge/(shop?1.2:.45),c);
- }else if(h.id==='relay'){
-  for(const y of [323,361]){
-   line(365,y,835,y,'#060e25',12);line(365,y,835,y,'#43608a',6);
-   if(h.relay||done){g.save();g.setLineDash([28,10]);g.lineDashOffset=-t*132;line(365,y,835,y,mint,4);g.restore()}
-  }
-  for(const x of [365,835])local(x,342,0,1,()=>{
-   const c=done?mint:x===(h.relay?835:365)?amber:cyan;
-   glow(0,0,96,c+'64');oval(0,8,58,39,'#091125','#5a799b',6);
-   oval(0,-3,53,36,'#102b46',c,4);
-   path('M-42 0L-18 -20H16L42 0L16 22H-18Z',c+'2b',c,2);text(done?'✓':x===365?'1':'2',0,1,26,c);
-  });
-  if(h.relay)meter(407,300,386,6,h.relay/2.1,amber);
- }else if(h.id==='lift')for(const {x,y,to} of riftPortGates)local(x,y,0,1,()=>{
-  const c=to==='A2'?mint:violet;
-  glow(0,0,138,c+'99');oval(0,34,97,32,'#101b3a',c,3);oval(0,26,85,29,c+'46',c,2);
-  disk(0,-10,61,grad(0,-74,0,49,'#10162e','#202450',c),c,4);
-  for(let j=0;j<5;j++)local(0,-10,j*TAU/5+t,1,()=>{
-   path('M-44 -57Q4 -89 37 -62L28 -54Q-4 -66 -32 -49Z','#1c2a49',c,2);
-   path('M-19 -49Q33 -60 43 -11Q21 -49 -19 -49Z',c);glint(-35,-56,6,'#fff');
-  });
-  for(let j=0;j<3;j++)oval(0,26-(j*17+t*19)%54,31,8,null,'#ffffff69',2);
-  text(to,-140,-17,31,c);text(to==='A2'?'转运带 · 涡轮':'浮冰坞 · 长镜',-147,12,15,'#fff');
- });
+ }else if(h.id==='relay')riftPortTrack(h,t,done);
+ else if(h.id==='lift')for(const gate of riftPortGates)riftPortLift(gate,t);
 }
 function riftPortEnemy(e,t){
  const a=e.aiming,c=e.jam?cyan:'#ff794c',hot=e.hp<e.max/2;
- oval(e.x,e.y+19,e.captain?46:21,10,'#03061b77');
+ const scale=e.captain?1.66:1;
+ local(e.x,e.y,0,scale,()=>{
+  riftPortFoot(0,23,24,7);oval(0,22,15,3,c+'51');
+  // 前景通用敌舰是旋转的炮芯，这里补齐背面的悬挂支架与推进器。
+  for(const i of [-1,1])local(0,0,0,1,()=>{
+   g.scale(i,1);
+   path('M7 -10L21 -15L26 -8L21 13L10 16Z',grad(11,-15,16,15,'#ffe4bf','#903a57','#331a39'),'#2e1331',1.6);
+   path('M15 -6L22 -9L19 6L14 9Z','#340d22',c,1.5);
+   oval(17,13,4,2,c);glow(17,15,9,c+'87');
+  });
+ });
  if(e.captain)local(e.x,e.y,0,1,()=>{
   for(const side of [-1,1])local(0,0,0,1,()=>{
    g.scale(side,1);g.translate(hot?5:0,Math.sin(t*4)*3);
@@ -237,11 +293,14 @@ function drawRiftHarbor(f,t){
  g.drawImage(riftDeckArt,0,0);
  for(const [d,to] of Object.entries(riftPortRooms[h.id].doors))riftPortDoor(h,d,to,t);
  riftHarborStation(h,t);
- for(const e of f.foes)riftPortEnemy(e,t);
- for(const drop of s.drops){
-  glow(drop.x,drop.y,48,mint+'81');oval(drop.x,drop.y+15,23,6,null,mint,2);
-  for(let j=0;j<4;j++)glint(drop.x+Math.cos(j*4)*21,drop.y-((t*44+21*j)%47),4,mint);
+ for(const cell of f.cells)riftPortCell(cell,t,f.run.forge==='turbo'?4:8);
+ for(const drop of s.drops)if(drop.heal)riftPortMedkit(drop,t);
+ for(const p of s.p){
+  riftPortFoot(p.x,p.y+26,p.burst?34:27,8);
+  if(!p.down)oval(p.x,p.y+26,19,4,inks[p.i]+'52');
  }
+ // 预警在场景和机械件之后画；弹、地面落雷和人物仍由通用前景绘制。
+ for(const e of f.foes)riftPortEnemy(e,t);
  if(h.fade>0){g.save();g.globalAlpha=h.fade;rr(0,83,W,502,0,'#08254e');g.restore()}
 }
 function drawRiftHarborHud(f){

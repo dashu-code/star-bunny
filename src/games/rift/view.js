@@ -294,7 +294,8 @@ function drawRiftFloor(f,t){
    for(let j=-5;j<=5;j++)text(b.t>0?'!':'✦',106*j,0,20,'#ffccab');
   });
  }
- for(const o of f.cells){
+ // 月港的充能柱在敌方瞄准线下层，与经典电容分开绘制。
+ if(!f.harbor)for(const o of f.cells){
   const c=o.t>0?'#748aa9':cyan;
   local(o.x,o.y,0,1,()=>{
    if(o.t<=0)glow(0,0,70,cyan+'60');
