@@ -11,7 +11,9 @@
   const bestEl = document.getElementById('best');
   const pauseBtn = document.getElementById('pause');
   const soundBtn = document.getElementById('sound');
-  const W = 480, H = 720, ROUND_SECONDS = 28;
+  const H = 720, ROUND_SECONDS = 28, margin = 34;
+  let W = 480, travel = 1, sprite = 1, scenery, catchTime = 0, hitTime = 0, tilt = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let dpr = 1, state = 'ready', last = 0;
   let elapsed = 0, score = 0, lives = 3, best = 0;
   let level = 1, roundTime = ROUND_SECONDS, missionGoal = 8, missionCount = 0, clearedRounds = 0;
@@ -46,11 +48,27 @@
   updateSoundButton();
 
   function resize() {
-    const rect = stage.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const old = W, oldTravel = travel;
+    W = H * rect.width / rect.height;
+    // 矮横屏仍用同一个接星世界；等比放大角色和物件，碰撞半径同步。
+    sprite = Math.min(1.56, Math.max(1, 424 / rect.height));
+    // 固定掉落高度。只把可移动轨道变宽，角色、判定半径和道具仍是正圆。
+    travel = (W - 2 * margin) / (480 - 2 * margin);
+    const remap = x => margin + (x - margin) * travel / oldTravel;
+    player.x = remap(player.x); player.vx *= travel / oldTravel;
+    for (const o of items) {
+      o.x = Math.max(o.r, Math.min(W-o.r, remap(o.x)));
+      o.vx *= travel / oldTravel;
+    }
+    for (const p of particles) p.x = remap(p.x);
+    for (const s of stars) s.x *= W / old;
+    pointerX = previousPointerX = null;
+    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4800000/(rect.width*rect.height)));
+    canvas.width = Math.round(rect.width*dpr); canvas.height = Math.round(rect.height*dpr);
+    const scale = canvas.height / H;
+    ctx.setTransform(scale,0,0,scale,0,0); scenery = null;
   }
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -93,7 +111,7 @@
     help.disabled = false; shade.inert = false;
     titleEl.textContent = title;
     descEl.textContent = description;
-    mascotEl.textContent = mascot;
+    mascotEl.textContent = state === 'paused' ? 'MOONPORT　/　PAUSE' : 'MOONPORT　/　LOG';
     startBtn.textContent = buttonText;
     const tiny = document.querySelector('.tiny');
     if (tinyText) tiny.innerHTML = tinyText;
@@ -104,6 +122,7 @@
     shield = 0; magnet = 0; slow = 0; dashTime = 0; dashCooldown = 0; invuln = 0;
     combo = 0; comboTimer = 0; nearMisses = 0; spawnClock = .35; shake = 0;
     items = []; particles = []; toast.time = 0; keys.clear(); pointerX = null; previousPointerX = null; lastDir = 1;
+    catchTime = hitTime = tilt = 0;
     player.x = W / 2; player.vx = 0; state = 'playing'; pauseBtn.disabled = false;
     shade.classList.add('hidden'); last = performance.now(); playTone(620, .12);
   }
@@ -224,8 +243,9 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     if (state === 'playing') { setPointer(e); canvas.setPointerCapture(e.pointerId); }
   });
   canvas.addEventListener('pointermove', e => { if (state === 'playing' && e.buttons) setPointer(e); });
-  canvas.addEventListener('pointerup', () => { pointerX = null; previousPointerX = null; });
-  canvas.addEventListener('pointercancel', () => { pointerX = null; previousPointerX = null; });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    canvas.addEventListener(type, () => { pointerX = previousPointerX = null; });
+  }
 
   function tryDash() {
     if (state !== 'playing' || dashCooldown > 0) return;
@@ -253,10 +273,16 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
   document.getElementById('dash').addEventListener('click', tryDash);
   function bindMoveButton(id, key) {
     const el = document.getElementById(id);
-    const down = e => { e.preventDefault(); keys.add(key); el.classList.add('active'); if (el.setPointerCapture && e.pointerId !== undefined) el.setPointerCapture(e.pointerId); };
+    const down = e => { if(state!=='playing')return; e.preventDefault(); keys.add(key); el.classList.add('active'); if (el.setPointerCapture && e.pointerId !== undefined) el.setPointerCapture(e.pointerId); };
     const up = e => { e.preventDefault(); keys.delete(key); el.classList.remove('active'); };
     el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
   }
+  function releaseMovement() {
+    pointerX = previousPointerX = null; keys.clear();
+    for (const el of document.querySelectorAll('.move.active')) el.classList.remove('active');
+  }
+  window.addEventListener('blur', releaseMovement);
+  window.addEventListener('resize', releaseMovement);
   bindMoveButton('left', 'arrowleft'); bindMoveButton('right', 'arrowright');
 
   function spawn(typeOverride) {
@@ -265,8 +291,8 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     const danger = type === 'rock' || type === 'comet';
     const scale = (1 + Math.min(level - 1, 9) * .105) * (danger ? challenge[grade].hazard : 1);
     const radius = { star: 15, gem: 17, rock: 20 + Math.random() * 8, comet: 18, carrot: 17, magnet: 18, slow: 18 }[type];
-    let x = 28 + Math.random() * (W - 56), vx = 0;
-    if (type === 'comet') { const fromLeft = Math.random() < .5; x = fromLeft ? 22 : W - 22; vx = (fromLeft ? 1 : -1) * (95 + Math.random() * 70) * scale; }
+    let x = 34 + Math.random() * (W - 68), vx = 0;
+    if (type === 'comet') { const fromLeft = Math.random() < .5; x = fromLeft ? 22 : W - 22; vx = (fromLeft ? 1 : -1) * (95 + Math.random() * 70) * scale * (W - 68) / 412; }
     const base = type === 'rock' ? 205 : type === 'comet' ? 255 : 160;
     items.push({ type, x, y: -35, r: radius, vy: (base + Math.random() * 65) * scale, vx, rot: Math.random() * 6.28, spin: (Math.random() - .5) * 2.5, phase: Math.random() * 6, nearScored: false });
   }
@@ -280,90 +306,180 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     r = Math.min(r, w / 2, h / 2);
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
-  function drawBackground(dt) {
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#13183c'); g.addColorStop(.55, '#111633'); g.addColorStop(1, '#241746'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.save(); ctx.globalAlpha = .55; ctx.fillStyle = '#4c4a93'; ctx.beginPath(); ctx.arc(404, 145, 65, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = .55; ctx.strokeStyle = '#b69bff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(404, 145, 91, 21, -.24, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    for (const s of stars) {
-      s.y += s.s * dt; if (s.y > H) { s.y = -3; s.x = Math.random() * W; }
-      ctx.globalAlpha = s.a * (.65 + .35 * Math.sin(elapsed * 2 + s.phase)); ctx.fillStyle = '#e6f7ff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+  // 远景只在视口变化时重绘。遮住地平线以下的星点，避免误认成可拾取目标。
+  function harbor() {
+    scenery = document.createElement('canvas');
+    scenery.width = canvas.width; scenery.height = canvas.height;
+    const a = scenery.getContext('2d'), scale = canvas.height / H;
+    a.scale(scale, scale);
+    const fill = (x,y,w,h,c) => { a.fillStyle=c; a.fillRect(x,y,w,h); };
+    const shape = (path,c) => { a.fillStyle=c; a.fill(new Path2D(path)); };
+    const sky = a.createLinearGradient(0,0,0,H);
+    for (const [i,c] of [[0,'#0b1833'],[.43,'#243859'],[.72,'#725c77'],[.84,'#324664'],[1,'#0a1328']]) sky.addColorStop(i,c);
+    fill(0,0,W,H,sky);
+    a.save();a.translate(W*.77,214);a.rotate(-.27);
+    const r=Math.min(103,W*.136);
+    a.strokeStyle='#bba3ad66';a.lineWidth=10;
+    const rim=(from,to)=>{a.beginPath();a.ellipse(0,0,r*1.63,r*.24,0,from,to);a.stroke()};
+    rim(Math.PI,Math.PI*2);
+    const moon=a.createRadialGradient(-r*.36,-r*.55,0,0,0,r);
+    moon.addColorStop(0,'#a8a6bd');moon.addColorStop(.75,'#68668b');moon.addColorStop(1,'#39395a');
+    a.beginPath();a.arc(0,0,r,0,Math.PI*2);a.fillStyle=moon;a.fill();
+    a.save();a.clip();
+    for (const [h,n,c] of [[-.55,.04,'#ded2cd50'],[-.39,.16,'#ffd9cb27'],[.14,.22,'#32345133'],[.43,.08,'#ffe5ba1f']])fill(-r,r*h,2*r,r*n,c);
+    a.restore();a.strokeStyle='#bdaabd96';rim(0,Math.PI);a.restore();
+    // 天际航路、分层港区、楼面和背光侧墙。
+    a.strokeStyle='#c7e1ed30';a.lineWidth=1.5;
+    a.beginPath();a.moveTo(-12,180);a.quadraticCurveTo(W*.52,465,W+30,336);a.stroke();
+    for(let j=0;j<3;j++){
+      const base=520+j*46, pitch=25+j*18;
+      for(let i=-1;i<W/pitch+1;i++){
+        const x=i*pitch+j*7,w=pitch-3,h=24+Math.floor((1+Math.sin(i*23.167+j*27+Math.cos(i*3.3)*1.83))*(56-j*9));
+        const c=['#505475','#364769','#20314e'][j];
+        fill(x,base-h,w,h+20,c);fill(x+w*.74,base-h,w*.26,h+20,'#10183161');
+        fill(x,base-h-2,w,2,'#c6b3b34d');
+        if(i%4===1){
+          fill(x+5,base-h-9,w*.5,8,c);fill(x+8,base-h-29,2,26,c);fill(x+7,base-h-30,4,3,'#cdac9c');
+        }
+        if(j===2&&i%4===2){
+          fill(x+3,base-h+5,w*.63,11,'#517082');
+          for (let k=0;k<3;k++)fill(x+6+k*12,base-h+7,8,7,'#1c2c46');
+        }
+        for(let n=8;n<h-4;n+=11)if((i+n)%3)fill(x+5,base-h+n,w*.42,2,n%4?'#91bcce46':'#eec0a17d');
+      }
     }
-    ctx.globalAlpha = .14; ctx.strokeStyle = '#9ca9ff'; ctx.lineWidth = 1;
-    for (let y = 110; y < H; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-    ctx.globalAlpha = 1;
+    // 带层次的轨道接驳站，站标只在宽屏出现，不和落物使用同一配色。
+    if(W>760){
+      a.save();a.translate(W*.27,458);
+      fill(-19,-110,36,191,'#243954');fill(-15,-95,5,127,'#5a7488');
+      fill(-3,-164,3,73,'#324360');fill(-5,-153,7,18,'#73859b');
+      shape('M-68 -97H68L31 -56H-31Z','#293857');
+      shape('M-68 -97L-43 -118H43L68 -97Z','#71869c');
+      fill(-60,-97,120,16,'#455675');
+      for(let i=-5;i<5;i++)fill(i*11,-94,8,7,i%3?'#8dafbb':'#6d8c9f');
+      fill(-24,0,47,60,'#172c49');fill(-37,11,75,30,'#455e77');
+      a.font='bold 18px monospace';a.fillStyle='#b1c2c7';a.fillText('MP–01',-26,32);a.restore();
+    }
+    for(const side of [-1,1]){
+      a.save();a.translate(side<0?W:0,0);a.scale(side,1);
+      shape('M0 395 L24 374 V526 H53 V548 H120 L155 585 V670 H0Z','#15253d');
+      shape('M0 392 L138 335 L172 343 L23 406Z','#597088');
+      shape('M23 406 L172 343 V354 L23 418Z','#22334e');
+      fill(126,364,1,63,'#8595a9');fill(129,364,1,63,'#8595a9');
+      fill(107,425,42,32,'#2a3854');fill(107,425,42,4,'#b48e74');fill(124,429,5,28,'#94766b');fill(141,429,8,28,'#192742');
+      a.restore();
+    }
+    fill(0,603,W,117,'#162943');fill(0,602,W,3,'#7997ab');
+    for(let x=-96;x<W+100;x+=96){
+      a.save();a.translate(x,605);shape('M3 0 H95 L106 48 H-9Z','#253955');
+      fill(8,2,34,3,'#81b2c8');fill(5,40,62,3,'#131f34');a.restore();
+    }
+    fill(0,654,W,68,'#101c32');fill(0,655,W,2,'#476582');
+    for(let x=5;x<W;x+=153){fill(x,661,120,4,'#233a58');fill(x,661,18,3,'#dab48f')}
+    fill(0,697,W,23,'#0b162b');
   }
+  function drawBackground(dt) {
+    if(!scenery)harbor();
+    ctx.drawImage(scenery,0,0,W,H);
+    ctx.fillStyle='#dbeafa';
+    for(const s of stars){
+      if(!reduced.matches)s.y+=s.s*dt*.33;
+      if(s.y>452)s.y-=452;
+      ctx.globalAlpha=s.a*.64;ctx.fillRect(s.x,s.y,s.r,s.r);
+    }
+    ctx.globalAlpha=1;
+  }
+
   function drawStarShape(radius, color, inner = .46) {
     ctx.fillStyle = color; ctx.beginPath();
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? radius * inner : radius; if (!i) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
     ctx.closePath(); ctx.fill();
   }
   function drawItem(o) {
-    ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot);
+    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(sprite,sprite); ctx.rotate(o.type==='comet'?Math.atan2(o.vy,o.vx)-2.42:o.rot);
     if (o.type === 'star') {
-      ctx.shadowColor = '#ffe47a'; ctx.shadowBlur = 18; drawStarShape(o.r, '#ffe47a'); ctx.shadowBlur = 0; ctx.fillStyle = '#fff9ce'; ctx.beginPath(); ctx.arc(-o.r * .18, -o.r * .2, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(0,3); drawStarShape(o.r+2,'#613948',.55);
+      ctx.translate(0,-3);drawStarShape(o.r+1,'#ffcf5c',.53);
+      for(let i=0;i<5;i++){
+        ctx.fillStyle=i<2?'#fff4b9':'#ffea95';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-o.r);ctx.lineTo(-o.r*.31,-o.r*.42);ctx.fill();ctx.rotate(Math.PI*.4);
+      }
     } else if (o.type === 'gem') {
-      ctx.shadowColor = '#7dffed'; ctx.shadowBlur = 20; ctx.fillStyle = '#80fff0'; ctx.strokeStyle = '#e2fffd'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -o.r); ctx.lineTo(o.r * .8, -o.r * .2); ctx.lineTo(o.r * .48, o.r * .75); ctx.lineTo(0, o.r); ctx.lineTo(-o.r * .48, o.r * .75); ctx.lineTo(-o.r * .8, -o.r * .2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -o.r); ctx.lineTo(0, o.r); ctx.moveTo(-o.r * .8, -o.r * .2); ctx.lineTo(o.r * .8, -o.r * .2); ctx.stroke();
+      ctx.shadowColor = '#7dffed'; ctx.shadowBlur = 3; ctx.fillStyle = '#80fff0'; ctx.strokeStyle = '#e2fffd'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -o.r); ctx.lineTo(o.r * .8, -o.r * .2); ctx.lineTo(o.r * .48, o.r * .75); ctx.lineTo(0, o.r); ctx.lineTo(-o.r * .48, o.r * .75); ctx.lineTo(-o.r * .8, -o.r * .2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -o.r); ctx.lineTo(0, o.r); ctx.moveTo(-o.r * .8, -o.r * .2); ctx.lineTo(o.r * .8, -o.r * .2); ctx.stroke();
     } else if (o.type === 'rock') {
-      ctx.shadowColor = '#ff6689'; ctx.shadowBlur = 14; ctx.fillStyle = '#9b5878'; ctx.strokeStyle = '#f1a0b5'; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.shadowColor = '#ff6689'; ctx.shadowBlur = 3; ctx.fillStyle = '#9b5878'; ctx.strokeStyle = '#f1a0b5'; ctx.lineWidth = 2; ctx.beginPath();
       for (let i = 0; i < 9; i++) { const a = i * Math.PI * 2 / 9, r = o.r * (.78 + ((i * 7) % 5) / 20), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
       ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.fillStyle = '#623b69'; ctx.beginPath(); ctx.arc(-5, -3, 4, 0, 6.3); ctx.arc(7, 5, 3, 0, 6.3); ctx.fill();
     } else if (o.type === 'comet') {
-      ctx.shadowColor = '#ff9c66'; ctx.shadowBlur = 20; ctx.fillStyle = '#ffb15f'; ctx.beginPath(); ctx.ellipse(-9, 8, 11, 25, -.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffef9b'; ctx.beginPath(); ctx.ellipse(-12, 11, 5, 15, -.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e87582'; ctx.beginPath(); ctx.arc(5, -2, 13, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ffd3a2'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.shadowColor = '#ff9c66'; ctx.shadowBlur = 3; ctx.fillStyle = '#ffb15f'; ctx.beginPath(); ctx.ellipse(-9, 8, 11, 25, -.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffef9b'; ctx.beginPath(); ctx.ellipse(-12, 11, 5, 15, -.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e87582'; ctx.beginPath(); ctx.arc(5, -2, 13, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ffd3a2'; ctx.lineWidth = 2; ctx.stroke();
     } else if (o.type === 'carrot') {
-      ctx.shadowColor = '#8affbd'; ctx.shadowBlur = 16; ctx.fillStyle = '#ff995f'; ctx.strokeStyle = '#ffe1a5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-o.r * .45, -o.r * .65); ctx.lineTo(o.r * .45, -o.r * .65); ctx.lineTo(o.r * .28, o.r * .48); ctx.quadraticCurveTo(0, o.r * 1.25, -o.r * .28, o.r * .48); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#75f0a5'; ctx.beginPath(); ctx.ellipse(-4, -o.r * .8, 4, 9, -.55, 0, 6.3); ctx.ellipse(4, -o.r * .82, 4, 9, .55, 0, 6.3); ctx.fill();
+      ctx.shadowColor = '#8affbd'; ctx.shadowBlur = 3; ctx.fillStyle = '#ff995f'; ctx.strokeStyle = '#ffe1a5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-o.r * .45, -o.r * .65); ctx.lineTo(o.r * .45, -o.r * .65); ctx.lineTo(o.r * .28, o.r * .48); ctx.quadraticCurveTo(0, o.r * 1.25, -o.r * .28, o.r * .48); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#75f0a5'; ctx.beginPath(); ctx.ellipse(-4, -o.r * .8, 4, 9, -.55, 0, 6.3); ctx.ellipse(4, -o.r * .82, 4, 9, .55, 0, 6.3); ctx.fill();
     } else if (o.type === 'magnet') {
-      ctx.shadowColor = '#8e9cff'; ctx.shadowBlur = 15; ctx.lineWidth = 7; ctx.strokeStyle = '#b0a6ff'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI); ctx.stroke(); ctx.fillStyle = '#ff829d'; ctx.fillRect(-14, -3, 7, 7); ctx.fillStyle = '#75f3ff'; ctx.fillRect(7, -3, 7, 7); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-10, 12, 2, 0, 6.3); ctx.arc(11, 12, 2, 0, 6.3); ctx.fill();
+      ctx.shadowColor = '#8e9cff'; ctx.shadowBlur = 3; ctx.lineWidth = 7; ctx.strokeStyle = '#b0a6ff'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI); ctx.stroke(); ctx.fillStyle = '#ff829d'; ctx.fillRect(-14, -3, 7, 7); ctx.fillStyle = '#75f3ff'; ctx.fillRect(7, -3, 7, 7); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-10, 12, 2, 0, 6.3); ctx.arc(11, 12, 2, 0, 6.3); ctx.fill();
     } else if (o.type === 'slow') {
-      ctx.shadowColor = '#79f3ff'; ctx.shadowBlur = 17; ctx.fillStyle = '#425eb8'; ctx.strokeStyle = '#a5f8ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 0); ctx.lineTo(7, 4); ctx.stroke();
+      ctx.shadowColor = '#79f3ff'; ctx.shadowBlur = 3; ctx.fillStyle = '#425eb8'; ctx.strokeStyle = '#a5f8ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 0); ctx.lineTo(7, 4); ctx.stroke();
     }
     ctx.restore();
   }
   function drawBunny() {
-    const x = player.x, y = player.y + Math.sin(elapsed * 9) * 2;
-    ctx.save(); ctx.translate(x, y);
-    if (magnet > 0) { ctx.globalAlpha = .17 + .05 * Math.sin(elapsed * 8); ctx.strokeStyle = '#ad9cff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
-    if (shield > 0 || dashTime > 0) { ctx.globalAlpha = .38 + .15 * Math.sin(elapsed * 18); ctx.strokeStyle = dashTime > 0 ? '#faff9b' : '#75f3ff'; ctx.lineWidth = 4; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(0, 0, 39, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
-    if (invuln > 0 && shield <= 0 && dashTime <= 0 && Math.floor(elapsed * 16) % 2) ctx.globalAlpha = .38;
-    ctx.fillStyle = '#ff9bde'; ctx.globalAlpha *= .8; ctx.beginPath(); ctx.ellipse(-10, 27, 5, 10 + Math.random() * 5, 0, 0, 6.3); ctx.ellipse(10, 27, 5, 10 + Math.random() * 5, 0, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = '#f4f1ff'; ctx.strokeStyle = '#aaa5ed'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(-11, -20, 8, 21, -.22, 0, 6.3); ctx.ellipse(11, -20, 8, 21, .22, 0, 6.3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ff9bcf'; ctx.beginPath(); ctx.ellipse(-11, -20, 3.5, 13, -.22, 0, 6.3); ctx.ellipse(11, -20, 3.5, 13, .22, 0, 6.3); ctx.fill();
-    ctx.fillStyle = '#f8f5ff'; ctx.strokeStyle = '#aaa5ed'; ctx.beginPath(); ctx.ellipse(0, 4, 23, 22, 0, 0, 6.3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#302b58'; ctx.beginPath(); ctx.ellipse(-8, 1, 2.2, 3.5, 0, 0, 6.3); ctx.ellipse(8, 1, 2.2, 3.5, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ff83b9'; ctx.beginPath(); ctx.arc(0, 7, 2.8, 0, 6.3); ctx.fill();
-    ctx.strokeStyle = '#a6a0df'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 8, 5, .25, Math.PI - .25); ctx.stroke();
-    ctx.fillStyle = '#c2f7ff'; roundedRect(-17, 17, 34, 10, 5); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fillStyle = '#796fea'; ctx.font = 'bold 8px system-ui'; ctx.textAlign = 'center'; ctx.fillText('SPACE', 0, 24);
-    ctx.restore();
-  }
-  function drawHud() {
-    ctx.save();
-    ctx.fillStyle = '#090d24aa'; roundedRect(14, 14, 135, 59, 15); ctx.fill(); ctx.strokeStyle = '#ffffff25'; ctx.stroke();
-    ctx.fillStyle = '#b9c5ef'; ctx.font = '12px system-ui'; ctx.fillText('星星积分', 27, 36); ctx.fillStyle = '#fff'; ctx.font = 'bold 24px system-ui'; ctx.fillText(String(score), 27, 63);
-    ctx.fillStyle = '#090d24aa'; roundedRect(W - 116, 14, 102, 59, 15); ctx.fill(); ctx.strokeStyle = '#ffffff25'; ctx.stroke();
-    ctx.fillStyle = '#b9c5ef'; ctx.font = '12px system-ui'; ctx.fillText('兔兔能量', W - 103, 36); ctx.font = '20px system-ui';
-    for (let i = 0; i < 3; i++) { ctx.fillStyle = i < lives ? '#ff86c8' : '#ffffff35'; ctx.fillText('♥', W - 103 + i * 25, 61); }
-    ctx.fillStyle = '#090d24cc'; roundedRect(158, 15, 164, 58, 15); ctx.fill(); ctx.strokeStyle = '#ffffff25'; ctx.stroke();
-    ctx.fillStyle = '#c8c8ff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(`第 ${level} 航段`, W / 2, 36);
-    ctx.fillStyle = '#ffe995'; ctx.font = '12px system-ui'; ctx.fillText(`订单 ⭐ ${missionCount}/${missionGoal}`, W / 2, 57);
-    const barX = 77, barY = 86, barW = 326, barH = 8;
-    ctx.fillStyle = '#090d24bb'; roundedRect(barX, barY, barW, 22, 10); ctx.fill();
-    ctx.fillStyle = '#e4e8ff'; ctx.font = '11px system-ui'; ctx.textAlign = 'left'; ctx.fillText('订单进度', barX + 10, barY + 15);
-    ctx.fillStyle = '#ffffff25'; roundedRect(barX + 81, barY + 7, 158, 8, 4); ctx.fill();
-    const p = Math.min(1, missionCount / missionGoal); if (p > 0) { ctx.fillStyle = '#ffe47a'; roundedRect(barX + 81, barY + 7, 158 * p, 8, 4); ctx.fill(); }
-    ctx.fillStyle = '#bfefff'; ctx.textAlign = 'right'; ctx.fillText(`${Math.ceil(roundTime)}s`, barX + barW - 9, barY + 15);
-    if (combo >= 2) {
-      const mult = 1 + Math.floor((combo - 1) / 5);
-      ctx.textAlign = 'center'; ctx.font = 'bold 17px system-ui'; ctx.fillStyle = combo >= 10 ? '#ffe47a' : '#ff9ed7'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12; ctx.fillText(`${combo} 连击  ×${mult}`, W / 2, 139); ctx.shadowBlur = 0;
+    const x = player.x, y = player.y + (reduced.matches?0:Math.sin(elapsed*6)*1.7);
+    const dash = dashTime > 0, hurt = hitTime > 0, caught = catchTime > 0;
+    ctx.save();ctx.translate(x,y);ctx.scale(sprite,sprite);
+    function oval(x,y,w,h,c,angle=0) {
+      ctx.beginPath();ctx.ellipse(x,y,w,h,angle,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
     }
-    ctx.textAlign = 'left'; ctx.font = '11px system-ui'; ctx.fillStyle = '#d2d8fa';
-    const buffs = []; if (shield > 0) buffs.push(`🛡 ${shield.toFixed(1)}s`); if (magnet > 0) buffs.push(`🧲 ${magnet.toFixed(1)}s`); if (slow > 0) buffs.push(`🕰 ${slow.toFixed(1)}s`);
-    if (buffs.length) ctx.fillText(buffs.join('   '), 18, 681);
-    ctx.fillStyle = '#090d24bb'; roundedRect(326, 665, 140, 34, 11); ctx.fill(); ctx.strokeStyle = '#ffffff25'; ctx.stroke();
-    ctx.fillStyle = '#c1c9ee'; ctx.font = '10px system-ui'; ctx.fillText('冲刺', 336, 686);
-    ctx.fillStyle = '#ffffff28'; roundedRect(367, 678, 87, 8, 4); ctx.fill();
-    const ready = 1 - Math.min(1, dashCooldown / 3.1); if (ready > 0) { ctx.fillStyle = dashCooldown <= 0 ? '#9ffff0' : '#a89cff'; roundedRect(367, 678, 87 * ready, 8, 4); ctx.fill(); }
-    if (dashCooldown <= 0) { ctx.fillStyle = '#aaffeb'; ctx.font = '9px system-ui'; ctx.textAlign = 'right'; ctx.fillText('就绪', 453, 692); }
+    function box(x,y,w,h,r,c){roundedRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}
+    oval(0,27,33,6,'#060f238c');
+    if(magnet>0||shield>0||dash){
+      ctx.lineWidth=2;ctx.strokeStyle=magnet>0?'#c8bfffad':'#8fe9ec';
+      ctx.beginPath();ctx.arc(0,0,magnet>0?92:37,0,Math.PI*2);ctx.stroke();
+    }
+    if(dash&&!reduced.matches){
+      ctx.save();ctx.scale(-lastDir,1);ctx.fillStyle='#8cd4dc66';
+      ctx.fill(new Path2D('M10 6L155 10L10 15ZM5 18 L104 21 L8 23Z'));ctx.restore();
+    }
+    ctx.rotate(reduced.matches?0:tilt*.19+(hurt?hitTime*-.6:0));
+    if(invuln>0&&!dash&&!hurt)ctx.globalAlpha=.76;
+    for(const i of [-1,1]){
+      const angle=.22*i+(dash?lastDir*.48:tilt*.23);
+      oval(i*11,-23,8,22,'#1c2545',angle);oval(i*11,-24,6,19,'#e5ecff',angle);oval(i*11,-24,3,13,'#ed99aa',angle);
+      oval(i*21,11,9,7,'#172741');oval(i*21,10,7,5,'#8bbdd6');
+    }
+    oval(0,-1,25,22,'#17263e');oval(0,-2,23,20,'#b6d1ec');oval(-2,-5,21,16,'#f9faff');
+    box(-18,-13,36,23,11,'#253352');box(-14,-11,24,3,1.5,'#4a637f');
+    for(const i of [-1,1])oval(i*8+tilt*3,-2,hurt?4:2.4,hurt?1.4:3.6,hurt?'#ffa293':'#cffbf3',hurt?-i*.5:0);
+    oval(0,2,2,1.4,'#f1a7ba');
+    box(-25,12,50,13,6,'#16243a');box(-23,12,46,8,4,hurt?'#e47a75':caught?'#f7cc62':'#55c3be');
+    box(-9,10,18,12,2,'#e0eef2');ctx.lineWidth=1.5;ctx.strokeStyle='#407092';ctx.stroke(new Path2D('M-8 12L0 17L8 12'));
+    if(caught){ctx.translate(0,-55-(.32-catchTime)*36);drawStarShape(10,'#ffdf86')}
     ctx.restore();
   }
+
+  function drawHud() {
+    if(state!=='playing')return;
+    ctx.save();
+    const scale=Math.min(W/430,Math.max(1,680/canvas.clientHeight));
+    ctx.scale(scale,scale);
+    const w=W/scale,h=H/scale;
+    const panel=(x,y,width,height,c='#0a152bd9')=>{ctx.fillStyle=c;roundedRect(x,y,width,height,10);ctx.fill()};
+    function label(str,x,y,size,color,align='left'){
+      ctx.textAlign=align;ctx.fillStyle=color;ctx.font='bold '+size+'px system-ui';ctx.fillText(str,x,y);
+    }
+    panel(12,12,97,48);label('积分',23,30,12,'#afcce3');label(score,23,52,19,'#ffffff');
+    panel(w-105,12,93,48);label('生命',w-94,30,12,'#afcce3');
+    for(let i=0;i<3;i++)label('♥',w-94+i*24,51,18,i<lives?'#f89caa':'#445777');
+    const x=w/2-96;
+    panel(x,12,192,48);label('航段 '+level,x+12,34,14,'#c6dcea');label('★ '+missionCount+'/'+missionGoal,x+71,34,14,'#ffda87');
+    label(Math.ceil(roundTime)+'s',x+181,34,15,roundTime<6?'#ffae92':'#f1f6ff','right');
+    panel(x+12,44,168,5,'#354765');if(missionCount)panel(x+12,44,168*Math.min(1,missionCount/missionGoal),5,'#f3cd77');
+    if(combo>=2)label(combo+' 连击  ×'+(1+Math.floor((combo-1)/5)),w/2,83,16,'#ffdd90','center');
+    const buffs=[];for(const [name,n] of [['护盾',shield],['磁力',magnet],['减速',slow]])if(n>0)buffs.push(name+' '+n.toFixed(1));
+    if(buffs.length)label(buffs.join('  ·  '),14,h-13,13,'#d1e2fa');
+    label(dashCooldown>0?'冲刺 '+dashCooldown.toFixed(1)+'s':'冲刺就绪',w-15,h-13,13,dashCooldown?'#c7cfe2':'#99e4da','right');
+    ctx.restore();
+  }
+
   function collectStar(o) {
-    combo++; comboTimer = 2.8;
+    catchTime=.32; combo++; comboTimer = 2.8;
     const mult = 1 + Math.floor((combo - 1) / 5);
     const gain = (o.type === 'gem' ? 35 : 10) * mult;
     score += gain; missionCount = Math.min(missionGoal, missionCount + 1);
@@ -378,7 +494,7 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     if (shield > 0 || dashTime > 0 || invuln > 0) {
       burst(o.x, o.y, shield > 0 ? '#80f3ff' : '#faff9b', 12); playTone(300, .06, 'triangle', .018); return;
     }
-    lives--; invuln = 1.2; shake = 9; combo = 0; comboTimer = 0;
+    lives--; hitTime=.28; invuln = 1.2; shake = reduced.matches ? 0 : 4; combo = 0; comboTimer = 0;
     burst(player.x, player.y, '#ff729e', 20); showToast('哎呀！小心陨石', '#ff9bb4', .8); playTone(180, .22, 'sawtooth', .045);
     if (lives <= 0) endGame();
   }
@@ -395,7 +511,7 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     level++; missionGoal = challenge[grade].order + Math.min(level - 1, 8) * 2; missionCount = 0; roundTime = ROUND_SECONDS;
   }
   function update(dt) {
-    elapsed += dt; roundTime -= dt;
+    elapsed += dt; roundTime -= dt; catchTime=Math.max(0,catchTime-dt); hitTime=Math.max(0,hitTime-dt);
     shield = Math.max(0, shield - dt); magnet = Math.max(0, magnet - dt); slow = Math.max(0, slow - dt);
     dashTime = Math.max(0, dashTime - dt); dashCooldown = Math.max(0, dashCooldown - dt); invuln = Math.max(0, invuln - dt);
     comboTimer = Math.max(0, comboTimer - dt); if (comboTimer === 0) combo = 0;
@@ -406,22 +522,23 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
       const dx = pointerX - player.x;
       if (Math.abs(dx) > 3) lastDir = Math.sign(dx);
       player.x += dx * Math.min(1, dt * 12); player.vx = 0;
-    } else { player.vx = dir * 390; player.x += player.vx * dt; }
-    if (dashTime > 0) player.x += lastDir * 850 * dt;
-    player.x = Math.max(34, Math.min(W - 34, player.x));
+    } else { player.vx = dir * 390 * travel; player.x += player.vx * dt; }
+    tilt += ((pointerX!==null?Math.max(-1,Math.min(1,(pointerX-player.x)/50)):dir)-tilt)*Math.min(1,dt*13);
+    if (dashTime > 0) player.x += lastDir * 850 * travel * dt;
+    player.x = Math.max(margin*sprite, Math.min(W - margin*sprite, player.x));
     spawnClock -= dt;
     const interval = Math.max(.40, .82 - (level - 1) * .045);
     if (spawnClock <= 0) { spawn(); spawnClock = interval * (.78 + Math.random() * .44); }
     const worldSpeed = slow > 0 ? .58 : 1;
     for (let i = items.length - 1; i >= 0; i--) {
       const o = items[i]; o.y += o.vy * dt * worldSpeed; o.rot += o.spin * dt; o.x += o.vx * dt * worldSpeed;
-      if (o.type === 'comet') { if (o.x < 20 || o.x > W - 20) o.vx *= -1; }
-      else o.x += Math.sin(elapsed * 2 + o.phase) * 13 * dt;
+      if (o.type === 'comet') { if (o.x < 20 && o.vx<0 || o.x > W - 20 && o.vx>0) o.vx *= -1; }
+      else o.x = Math.max(o.r*sprite,Math.min(W-o.r*sprite,o.x + Math.sin(elapsed * 2 + o.phase) * 13 * dt));
       if (magnet > 0 && (o.type === 'star' || o.type === 'gem')) {
         const mdx = player.x - o.x, mdy = player.y - o.y;
         if (Math.hypot(mdx, mdy) < 185) { o.x += mdx * dt * 2.5; o.y += mdy * dt * 2.5; }
       }
-      const dx = o.x - player.x, dy = o.y - player.y, dist = Math.hypot(dx, dy), hitRadius = o.r + player.r * .68;
+      const dx = o.x - player.x, dy = o.y - player.y, dist = Math.hypot(dx, dy), hitRadius = (o.r + player.r * .68) * sprite;
       const hazard = o.type === 'rock' || o.type === 'comet';
       if (hazard && !o.nearScored && Math.abs(dy) < Math.max(14, o.vy * dt * worldSpeed) && dist > hitRadius + 2 && dist < hitRadius + 19) {
         o.nearScored = true; nearMisses++; score += 5; burst(player.x + (dx > 0 ? 22 : -22), player.y, '#a5f7ff', 5); playTone(1050, .045, 'sine', .012);
@@ -448,17 +565,19 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
     if (toast.time <= 0) return;
     const alpha = Math.min(1, toast.time * 2, (toast.max - toast.time) * 6 + .2);
     ctx.save(); ctx.globalAlpha = Math.max(0, alpha); ctx.font = 'bold 17px system-ui'; ctx.textAlign = 'center';
-    const width = Math.min(420, ctx.measureText(toast.text).width + 40); ctx.fillStyle = '#10142fe8'; roundedRect((W - width) / 2, 326, width, 48, 16); ctx.fill(); ctx.strokeStyle = toast.color + '88'; ctx.stroke(); ctx.fillStyle = toast.color; ctx.fillText(toast.text, W / 2, 357); ctx.restore();
+    const width = Math.min(W-20,420,ctx.measureText(toast.text).width+40); ctx.fillStyle = '#10142fe8'; roundedRect((W - width) / 2, 326, width, 48, 16); ctx.fill(); ctx.strokeStyle = toast.color + '88'; ctx.stroke(); ctx.fillStyle = toast.color; ctx.fillText(toast.text, W / 2, 357); ctx.restore();
   }
   function render(dt) {
-    ctx.save(); if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+    ctx.save(); if (shake > 0 && state==='playing') ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
     drawBackground(dt); for (const o of items) drawItem(o);
     for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * Math.max(.3, p.life / p.max), 0, 6.3); ctx.fill(); }
     ctx.globalAlpha = 1; drawBunny(); drawHud(); drawToast(); ctx.restore();
   }
   function frame(now) {
     const dt = Math.min((now - last) / 1000 || 0, .04); last = now;
-    if (state === 'playing') update(dt);
+    // 横屏冲刺跨距大，拆成小步以免越过碰撞点。
+    const steps = Math.ceil(dt*Math.max(60,travel*65));
+    for (let i=0;i<steps && state==='playing';i++) update(dt/steps);
     render(state === 'playing' ? dt : 0); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
