@@ -1,0 +1,16 @@
+/* 只排布带邮局插画的选题卡；棋盘、每日题和其他对话框不继承。 */
+#arcade .arcLibrary button:has(>.postScene){display:flex;align-items:center;gap:10px;min-width:0;padding:8px;white-space:normal;border-radius:15px;line-height:1.35;font-size:16px}
+#arcade .arcLibrary .postScene{display:block;flex:0 0 auto;width:46%;height:auto;filter:none;border-radius:9px;pointer-events:none;stroke:none;stroke-linecap:round;stroke-linejoin:round}
+#arcade .arcLibrary .postScene+span{min-width:0;overflow-wrap:anywhere}
+#arcade .arcLibrary button:focus-visible{outline:3px solid #b5e7d8;outline-offset:2px}
+@media(max-width:850px){#arcade .arcLibrary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){
+ #arcade .arcLibrary button:has(>.postScene){flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:center;gap:6px;font-size:15px}
+ #arcade .arcLibrary .postScene{width:100%;max-height:82px}
+ #arcade .arcLibrary small{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:720px){
+ #arcade .arcLibrary{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #arcade .arcLibrary button:has(>.postScene){font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#arcade .arcLibrary button:hover{transform:none;transition:none}}
