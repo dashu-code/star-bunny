@@ -1,62 +1,17 @@
 // Edge 普通时钟，读取临时页中的角色位置；不写入游戏状态，不替换游戏帧或计时器。
 import {browser,home,url,out,errors,shutdown} from './browser.mjs';
-import {area,camera,boundaries} from './boundaries.mjs';
+import {area,camera,inGarden,nearby,harbours,boundaries} from './boundaries.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const proof={clock:'Edge RAF, ordinary time, SwiftShader + CDP input',boundaries:boundaries(),routes:[],brush:[],interrupt:[]};
-async function observe({cdp,run}){
-  const {result}=await cdp('Runtime.evaluate',{expression:`getEventListeners(document.querySelector('.bw .ink')).pointerdown[0].listener`,includeCommandLineAPI:true});
-  const props=obj=>cdp('Runtime.getProperties',{objectId:obj.objectId,ownProperties:true});
-  const scopes=(await props(result)).internalProperties.find(p=>p.name==='[[Scopes]]');
-  const mount=(await props(scopes.value)).result.find(p=>p.value.description.includes('mount'));
-  const s=(await props(mount.value)).result.find(p=>p.name==='s');
-  await cdp('Runtime.callFunctionOn',{objectId:s.value.objectId,functionDeclaration:`function(){
-    const s=this,canvas=document.querySelector('.ink');
-    window.read=()=>structuredClone(s);
-    window.sample=()=>{
-      const {x,y,width,height}=canvas.getBoundingClientRect();
-      return {t:performance.now(),x:s.x,z:s.z,zone:+document.querySelector('[data-go][aria-pressed=true]').dataset.go,
-        garden:!document.querySelector('.bw .garden').hidden,house:!document.querySelector('.bw .vase').hidden,rect:[x,y,width,height]};
-    };
-    window.track=()=>{
-      window.framesSeen=[sample()];
-      function frame(){framesSeen.push(sample());window.observer=requestAnimationFrame(frame);}
-      window.observer=requestAnimationFrame(frame);
-    };
-    window.endTrack=()=>{cancelAnimationFrame(observer);framesSeen.push(sample());return framesSeen};
-  }`});
-  assert.ok(await run('typeof read==="function"'));
-}
-const key=(b,key,up=false)=>b.cdp('Input.dispatchKeyEvent',{type:up?'keyUp':'keyDown',key,code:key===' '?'Space':key.length===1?'Key'+key.toUpperCase():key});
-async function press(b,k){await key(b,k);await key(b,k,true);}
-async function input(b,mobile,points){
-  if(mobile){
-    for(const [i,p] of points.entries()){
-      await b.cdp('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[p]});await wait(55);
-    }
-    await b.cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  }else{
-    for(const [i,p] of points.entries())await b.cdp('Input.dispatchMouseEvent',{type:i?'mouseMoved':'mousePressed',button:'left',buttons:1,clickCount:1,...p});
-    await b.cdp('Input.dispatchMouseEvent',{type:'mouseReleased',...points.at(-1),button:'left',buttons:0,clickCount:1});
-  }
-  await wait(100);
-}
-async function scene(b,mobile,points){
-  const {s,w,h,left,top}=await b.run(`(()=>{const c=document.querySelector('.ink'),r=c.getBoundingClientRect();return {s:read(),w:c.clientWidth,h:c.clientHeight,left:r.x,top:r.y}})()`);
-  const cam=camera(s,w,h),screen=points.map(([a,d,y=.1])=>{
-    const [u,v]=cam.project(a,d,y);
-    return {x:u+left,y:v+top};
-  });
-  for(const p of screen)assert.ok(await b.run(`document.elementFromPoint(${p.x},${p.y})?.classList.contains('ink')`),JSON.stringify(p));
-  await input(b,mobile,screen);
-}
+import {observe,key,press,input,scene} from './inputs.mjs';
 const go=d=>`document.querySelector('[data-go="${d}"]').click()`;
 function validate(rows){
   let max=0;
   for(const [i,r] of rows.entries()){
     assert.deepEqual(r.rect,rows[0].rect,'分区面板不改变视口位置、尺寸');
-    assert.equal(r.zone,area(r));assert.equal(r.garden,r.zone===-1);assert.equal(r.house,r.zone===1);
+    assert.equal(r.zone,area(r));assert.equal(r.garden,inGarden(r));assert.equal(r.house,nearby(r,'vase'));
     if(i)max=Math.max(max,Math.hypot(r.x-rows[i-1].x,r.z-rows[i-1].z));
   }
   assert.ok(max>0&&max<=.336001,'位移超出单帧限幅 '+max);return +max.toFixed(5);
@@ -71,23 +26,30 @@ async function route(b,from,to,sequence=false){
     }
   }
   await b.arrived();const rows=await b.run('endTrack()'),last=rows.at(-1);
-  const maxStep=validate(rows);assert.equal(last.x,to*7);assert.equal(last.z,2);
+  const maxStep=validate(rows);assert.equal(last.x,to*7);assert.equal(last.z,harbours[to+1][1]);
   assert.equal((await b.run('read()')).carry,before.carry);
   const moving=rows.filter((r,i)=>i&&r.x!==rows[i-1].x);
   assert.ok(moving.length>=20);assert.ok(moving.every((r,i)=>i===0||Math.sign(r.x-moving[i-1].x)===Math.sign(to-from)));
-  const samples=moving.filter((_,i)=>i%Math.ceil(moving.length/7)===0).map(r=>[Math.round(r.t-rows[0].t),+r.x.toFixed(3)]);
+  const samples=moving.filter((_,i)=>i%Math.ceil(moving.length/7)===0).map(r=>[Math.round(r.t-rows[0].t),+r.x.toFixed(3),+r.z.toFixed(3)]);
   proof.routes.push({mode,from,to,carry:before.carry,frames:moving.length,maxStep,samples});console.log(mode+'D',from,'→',to,moving.length,'帧，最大步长',maxStep);
 }
 async function interrupt(b,mode){
+  await b.click('.road');await b.arrived();assert.equal(await b.run('read().z'),2);
   await b.run(`track();${go(-1)}`);await b.until('read().x< -1');
   const same=await b.run(`(()=>{const x=read().x;${go(1)};${go(1)};${go(-1)};${go(1)};return [x,read().x]})()`);
   assert.equal(same[0],same[1]);await b.until(`read().x>${same[0]+.5}`);
-  await scene(b,false,[[-2.63,2.54,0]]);await b.until('read().x< -2.38');
+  // 点按时相机仍在沿街向右移动；以真实按下那一帧反投影，不能拿 CDP 发命令前的镜头当落点。
+  await b.run(`document.querySelector('.ink').addEventListener('pointerdown',e=>{
+    const el=e.currentTarget,r=el.getBoundingClientRect();window.landing={s:read(),w:el.clientWidth,h:el.clientHeight,u:e.clientX-r.x,v:e.clientY-r.y};
+  },{capture:true,once:true})`);
+  await scene(b,false,[[-4.12,2.54,0]]);await b.arrived();
+  const {s,w,h,u,v}=await b.run('landing'),goal=camera(s,w,h).ground(u,v),landed=await b.run('read()');
+  assert.ok(landed.x< -2.38&&landed.x<s.x&&Math.hypot(landed.x-goal[0],landed.z-goal[1])<.01,JSON.stringify({goal,landed}));
   await b.run(go(1));await b.until('read().x>-.95');
   if(mode===3){await b.click('[data-turn="1"]');await b.click('[data-zoom="1"]');}
   const prev=await b.run('read().x');await key(b,'a');await b.until(`read().x<${prev-.43}`);await key(b,'a',true);
   await wait(330);const stopped=await b.run('read()');await wait(130);assert.deepEqual(await b.run('read()'),stopped);
-  const rows=await b.run('endTrack()');proof.interrupt.push({mode,frames:rows.length,maxStep:validate(rows),reverse:same,stopped:stopped.x});
+  const rows=await b.run('endTrack()');proof.interrupt.push({mode,frames:rows.length,maxStep:validate(rows),reverse:same,pressedAt:s.x,goal,landed:[landed.x,landed.z],stopped:stopped.x});
   if(mode===3){await b.click('[data-turn="-1"]');await b.click('[data-zoom="-1"]');}
   await b.cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   assert.ok(await b.run(`matchMedia('(prefers-reduced-motion: reduce)').matches`));

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const src=readFileSync(new URL('../../src/games/bunny-world/game.mjs',import.meta.url),'utf8');
-export const {area,camera,blank}=Function(src.replace('export default function','function')+';return {area,camera,blank}')();
+export const {area,camera,blank,nearby,inGarden,inside,square,harbours,reveal,obstacles,openFloor}=Function(src.replace('export default function','function')+';return {area,camera,blank,nearby,inGarden,inside,square,harbours,reveal,obstacles,openFloor}')();
 export function boundaries(){
   const result=[];
   for(const mode of [2,3])for(const dir of [-1,1])for(const sign of [-1,1]){
