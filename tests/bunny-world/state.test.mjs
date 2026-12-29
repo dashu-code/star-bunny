@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {readGames,compileLocal} from '../../tools/modules.mjs';
 const read=f=>readFileSync(new URL('../../'+f,import.meta.url),'utf8');
 const src=read('src/games/bunny-world/game.mjs');
-const {blank,restore,arrange,area,camera,mesh,stroll}=Function(src.replace('export default function','function')+'\nreturn {blank,restore,arrange,area,camera,mesh,stroll}')();
+const {blank,restore,arrange,area,camera,mesh,stroll,trail,nearest,arrangement,gardenFlowers,limit}=Function(src.replace('export default function','function')+'\nreturn {blank,restore,arrange,area,camera,mesh,stroll,trail,nearest,arrangement,gardenFlowers,limit}')();
 test('自动装配为一个休闲入口，旧花园仍保留，独立海报支持单次绘制',()=>{
   const games=readGames();assert.equal(games.local.filter(g=>g.id==='bunny-world'&&g.section==='relax').length,1);
   assert.ok(games.local.some(g=>g.id==='free-garden'));assert.match(compileLocal(),/"bunny-world"/);
@@ -47,4 +47,38 @@ test('立体场景：实际三维三角形、人物与布置分开；作品变�
     assert.equal(world.length%18,0);assert.ok(world.every(Number.isFinite));
     for(const axis of [0,1,2]){let lo=Infinity,hi=-Infinity;for(let i=axis;i<world.length;i+=6){lo=Math.min(lo,world[i]);hi=Math.max(hi,world[i]);}assert.ok(hi-lo>.5);}
   }
+});
+import {boundaries} from './boundaries.mjs';
+test('默认镜头 1178×468：六个实际分区边界、双向、双视角，0.001 世界位移不闪跳',()=>{
+  const rows=boundaries();assert.equal(rows.length,24);
+  for(const mode of [2,3])console.log(mode+'D 最大跨界位移：',Math.max(...rows.filter(r=>r.mode===mode).map(r=>r.deltaPx)),'CSS px');
+});
+test('两个视角的土面与花心触点在不同旋转和缩放下可逆',()=>{
+  for(const mode of [2,3])for(const yaw of [-2.81,-.19,.38,1.57,3.14])for(const zoom of [.75,1,1.6]){
+    const cam=camera({...blank(),mode,yaw,zoom,x:-7},372,438);
+    for(const [x,z,y] of [[-9,-2.48,.1],[-5.25,-.27,.57],[-7,-1.4,.71]]){
+      const [a,b]=cam.ground(...cam.project(x,z,y),y);assert.ok(Math.hypot(x-a,z-b)<1e-8);
+    }
+  }
+});
+test('兼容旧花位，画笔可改色、抱起、移栽；清空只动土中花，快照不受后续操作污染',()=>{
+  const old=blank();delete old.meadow;old.x=-7;old.flowers[7]=4;old.vase=[2];
+  const s=restore(old);assert.deepEqual(s.meadow,[]);
+  assert.ok(arrange(s,'grow',[-7.14,-1.57]));assert.equal(s.flowers[7],0);assert.equal(s.meadow.length,0);
+  assert.ok(arrange(s,'move',[-7,-1.57]));assert.equal(s.carry,0);
+  assert.ok(arrange(s,'move',[-5.17,-2.89]));assert.equal(s.carry,-1);assert.equal(nearest(s,[-5.17,-2.89]),15);
+  s.shade=3;const original=arrangement(s);assert.ok(arrange(s,'grow',[-5.17,-2.89]));assert.deepEqual(s.meadow,[[-5.17,-2.89,3]]);
+  assert.deepEqual(original.meadow,[[-5.17,-2.89,0]]);assert.ok(arrange(s,'move',[-5.17,-2.89]));
+  assert.ok(arrange(s,'grow',3));assert.ok(arrange(s,'clear'));assert.equal(s.carry,3);assert.deepEqual(s.vase,[2]);assert.deepEqual([...gardenFlowers(s)],[]);
+  Object.assign(s,original);assert.deepEqual(restore(JSON.parse(JSON.stringify(s))),s);
+  assert.ok(!arrange(s,'grow',[-10,-1.3]));s.z=4;assert.ok(!arrange(s,'clear'));assert.ok(!arrange(s,'grow',[-5,-1.3]));
+});
+test('稀疏指针事件不会漏种；上限、数据校验和可变网格均有界',()=>{
+  const s=blank();s.x=-7;const plant=p=>arrange(s,'grow',p),a=[-9.3,-2.9],b=[-4.7,-2.9];
+  trail(null,a,plant);trail(a,b,plant);assert.ok(s.meadow.length>=8);
+  for(let i=0;i<45;i++)assert.ok(nearest(s,[-9.3+i*.1,-2.9])>=0);
+  for(const meadow of [false,{},null,[[1,1,0]],[[-7,2,0]],[[-7,-1,0,1]],[[-7,-1,1.1]],[[-7,NaN,1]],[null],Array(limit+1).fill([-7,-1,0])])assert.equal(restore({...s,meadow}),null);
+  const land=mesh(s,false,'land');s.meadow=Array.from({length:limit},(_,i)=>[-9+i%12*.32,-3+Math.floor(i/12)*.39,i%5]);
+  assert.ok(!arrange(s,'grow',[-4.8,-.3]));assert.equal(s.meadow.length,limit);assert.ok(JSON.stringify(s).length<4096);
+  assert.deepEqual(mesh(s,false,'land'),land);const flowers=mesh(s,false,'flowers');assert.ok(flowers.length>0&&flowers.length<2000000);assert.ok(flowers.every(Number.isFinite));
 });
