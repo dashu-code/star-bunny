@@ -11,6 +11,10 @@ window.addEventListener('keydown',e=>{if($('info').open||$('garage').open||$('ca
 });
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(moveKeys.includes(e.code)||isRing()&&ringSlashKeys.includes(e.code)){axes();input()}});
 
-function point(e){const r=C.getBoundingClientRect();finger={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,id:e.pointerId}}
+function point(e){
+ const r=C.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.height;
+ // 只还原场内拖动；底部招式仍按屏幕七等分命中。
+ finger={x:(e.clientX-r.left)*W/r.width,y:isRing()?ringFieldY(y):y,id:e.pointerId};
+}
 C.onpointerdown=e=>{if(isRing()?ringTouch(e):hitPowerBar(e))return;if(live()){point(e);C.setPointerCapture(e.pointerId)}};C.onpointermove=e=>{if(finger?.id===e.pointerId)point(e)};C.onlostpointercapture=C.onpointercancel=e=>{if(isRing())return ringRelease(e);finger=null;axes();input()};
 $('cast').onpointerdown=()=>skill('power');$('rush').onpointerdown=()=>skill('dash');$('block').onpointerdown=()=>skill('block');

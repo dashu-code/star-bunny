@@ -12,12 +12,16 @@ import { compileContent } from '../tools/content.mjs';
 import { inventory, scaffold } from '../tools/games.mjs';
 
 const read = f => readFileSync(join(source,f),'utf8');
-const duel = Function('document',`'use strict';
- const $=()=>null, s={round:1,p:[{x:120,y:180},{x:920,y:415}],t:45}, W=1200,H=660,TAU=Math.PI*2;
+const makeDuel = Function('app',`'use strict';
+ const $=id=>id==='app'?app:null, s={round:1,p:[{x:120,y:180},{x:920,y:415}],t:45}, W=1200,H=660,TAU=Math.PI*2;
  const dxy=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const keys=new Set(), finger=null, initAudio=()=>{}, calls=[], skill=action=>calls.push(action);
+ const C={getBoundingClientRect:()=>({left:44,top:0,width:712,height:358}),setPointerCapture(){}};
+ let stageAspect=1;
  ${catalog()}${read('modes/objectives.js')}${compileRules('duel')}
- return {s,duelRules,roundSetup,objectiveTick,ringKey,ringAxis,ringPad,keys,calls};`)();
+ return {s,duelRules,roundSetup,objectiveTick,ringKey,ringAxis,ringPad,keys,calls,
+   ringZoom,ringFieldY,ringTouch,resize(aspect){stageAspect=aspect}};`);
+const duel=makeDuel(null);
 for(const i of [1,2,3,5,6,7]) {
   duel.s.order=[i];duel.roundSetup();duel.objectiveTick(1/120);
   assert.ok(Object.keys(duel.s.field).length);
@@ -54,6 +58,23 @@ duel.ringKey({code:'Space',repeat:false,preventDefault:()=>{}});
 duel.keys.delete('KeyJ');duel.ringAxis(c);assert.equal(c.held,true);
 duel.keys.delete('Space');duel.ringAxis(c);assert.equal(c.held,false);
 console.log('OK  duel 8 key bindings, repeat guard, countdown hold and axis release');
+
+// 只放大擂台内部，拖动还原到同一场地；底部七格按画板而非整个屏幕命中。
+const solo=makeDuel({});solo.resize(1.1);assert.equal(solo.ringZoom(),1);
+for(const [aspect,zoom] of [[1,1],[.75,1],[1.06,1.06],[1.2,1.1]]){
+  duel.resize(aspect);
+  assert.equal(duel.ringZoom(),zoom);
+  for(const y of [90,335,463,536]){
+    const screenY=90+(y-90)*zoom;
+    assert.ok(screenY<581 && Math.abs(duel.ringFieldY(screenY)-y)<1e-8);
+  }
+}
+duel.resize(712*660/(358*1200));duel.s.mode='fight';duel.calls.length=0;
+const tap=(cell,y)=>duel.ringTouch({clientX:44+(cell+.5)*712/7,clientY:y*358/660,pointerId:7});
+assert.equal(tap(0,580),false);
+for(let i=0;i<7;i++)assert.equal(tap(i,620),true);
+assert.deepEqual(duel.calls,['leap','slash','heavy','block','dash','power','nova']);
+console.log('OK  arena field scale, touch coordinates and seven fixed skill pads');
 
 const work=mkdtempSync(join(tmpdir(),'StarBunny-modules-'));
 try {

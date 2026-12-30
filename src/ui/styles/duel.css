@@ -267,7 +267,7 @@ body.ringPlay footer{justify-content:center!important}
 .namedDuel #quotes b{max-width:38%}
 .namedDuel #notice{max-width:94%;white-space:normal;overflow-wrap:anywhere}
 
-/* 公网触屏双人房。页面与画板分开排版，不用裁切或缩放页面来消除滚动。 */
+/* 公网触屏双人房：菜单和实战分别安排工具，保留所有按键的触控范围。 */
 body.touchDuel{padding:4px}
 body.touchDuel main{min-width:0}
 .touchDuel footer>.group,.touchDuel #powerInfo kbd,.touchDuel #micHint,
@@ -283,6 +283,15 @@ body.touchDuel main{min-width:0}
 .touchDuel #subtitle{font-size:clamp(1.6cqw,11px,2.2cqw)}
 .touchDuel #eyebrow{font-size:clamp(1.3cqw,11px,2.2cqw)}
 @media (orientation:portrait){
+  /* 竖持时加大准备画面，上下仍可直接使用房间栏、切换角色和横屏。 */
+  body.touchDuel:not(.play,.after) #board{height:min(115vw, max(54vw, 100dvh - 200px));aspect-ratio:auto;container-type:size}
+  .touchDuel:not(.play,.after) #menu h1{font-size:min(10.5cqw,15cqh);top:10%}
+  .touchDuel:not(.play,.after) #menu #subtitle{font-size:min(3.1cqw,4cqh);top:27.5%}
+  .touchDuel:not(.play,.after) #menu #eyebrow{font-size:min(2.6cqw,3.6cqh);top:4%}
+  .touchDuel:not(.play,.after) #menu #vs{font-size:min(8cqw,12cqh)}
+  .touchDuel:not(.play,.after) .name{font-size:min(3.7cqw,5.4cqh);top:68%}
+  .touchDuel:not(.play,.after) .action{min-width:26cqw;height:min(11.5cqw,13cqh);font-size:min(3.4cqw,5cqh);border-radius:12px}
+  .touchDuel:not(.play,.after) #hint{font-size:min(3cqw,4cqh);bottom:2%}
   body.touchDuel main{width:min(98vw,940px)}
   body.touchDuel main .tools #full{width:auto;gap:5px;padding:0 9px;color:#85ffef;border-color:#6decdc88}
   .touchDuel #full:after{content:'长按横屏'}
@@ -296,14 +305,41 @@ body.touchDuel main{min-width:0}
   .touchDuel.play #touch button{padding:10px 9px}
 }
 @media (orientation:landscape){
-  /* 左边选玩法/角色，右边放工具，中间始终完整保留 1200 × 660 的坐标系。 */
+  body.touchDuel{padding:0}
   body.touchDuel main{
-    --rail:clamp(58px,9vw,88px);--extra:0px;
-    --field-width:min(1200px,(100dvh - 8px - var(--extra)) * 20 / 11,100% - 2 * (var(--rail) + 6px));
+    --rail:clamp(54px,7.6vw,76px);--extra:0px;--gap:4px;
+    --field-width:min(100dvh * 20 / 11,100% - 2 * (var(--rail) + var(--gap)));
     width:100%;display:grid;align-items:center;justify-content:center;
     grid-template-columns:var(--rail) var(--field-width) var(--rail);
-    grid-template-rows:auto var(--extra);column-gap:6px;
+    grid-template-rows:auto var(--extra);column-gap:var(--gap);
   }
+  /* 准备、暂停、结算：星空铺满，工具悬浮在两边，不再占用独立的黑边。 */
+  body.touchDuel:has(#menu:not([hidden])) main{--field-width:1fr;--gap:0px;--rail:clamp(59px,8.8vw,86px)}
+  .touchDuel:has(#menu:not([hidden])) main .stampFrame{grid-area:1/1/2/-1}
+  .touchDuel:has(#menu:not([hidden])) main #board{aspect-ratio:auto;height:min(100dvh - var(--extra),73vw);container-type:size;border-radius:0}
+  .touchDuel:has(#menu:not([hidden])) main #board:after{border:0;box-shadow:inset 0 0 9cqh #17143855}
+  .touchDuel:has(#menu:not([hidden])) main header :is(#loadbar,.tools){z-index:2;padding:0 5px}
+  .touchDuel:has(#menu:not([hidden])) main header button{box-shadow:0 2px 10px #15104144;backdrop-filter:blur(7px)}
+  .touchDuel:has(#menu:not([hidden])) main header .tools button{background:#171638bb;border-color:#dbdeff55}
+  .touchDuel #menu h1{font-size:min(7.8cqw,15.6cqh);top:10%;-webkit-text-stroke-width:min(.24cqw,.45cqh)}
+  .touchDuel #menu.result h1{font-size:min(6cqw,12cqh);top:13%}
+  .touchDuel #menu.result h1.winner{font-size:min(6cqw,11cqh,calc(37cqw / var(--letters)));top:19%}
+  .touchDuel #menu #eyebrow{font-size:min(1.68cqw,3.4cqh);top:5%}
+  .touchDuel #menu #subtitle{font-size:min(1.85cqw,3.9cqh)}
+  .touchDuel #menu #vs{font-size:min(6.5cqw,13cqh)}
+  .touchDuel #menu.result #vs{font-size:min(5.2cqw,12cqh)}
+  .touchDuel #menu .name{max-width:min(27cqw,48cqw - 2 * var(--rail));font-size:min(2.4cqw,4.5cqh)}
+  .touchDuel #menu .action{height:min(7.6cqw,12.8cqh);min-width:20cqw;font-size:min(2.6cqw,4.6cqh);border-radius:min(2cqw,4cqh)}
+  .touchDuel #menu #hint{font-size:min(1.8cqw,3.35cqh);bottom:1.2%}
+  .touchDuel #actions{top:78%}
+  body.touchDuel.play:has(#menu:not([hidden])) #touch{display:none}
+  /* 擂台实战只保留每侧一列触控，最大 2:1，场地按等比镜头绘制。 */
+  body.touchDuel.ringPlay:has(#menu[hidden]) main{
+    --rail:clamp(42px,5.25vw,56px);--gap:2px;
+    --field-width:min(200dvh,100% - 2 * (var(--rail) + var(--gap)));
+  }
+  body.touchDuel.ringPlay:has(#menu[hidden]) #board{width:100%;aspect-ratio:20/11;max-height:100dvh;border-radius:6px}
+  .touchDuel.ringPlay:has(#menu[hidden]) #full:after{font-size:10px;letter-spacing:-.3px}
   body.touchDuel main header{display:contents}
   .touchDuel main header .logo,.touchDuel main header .capsule,.touchDuel main header #help span{display:none}
   .touchDuel main .stampFrame{grid-area:1/2;min-width:0}
@@ -324,17 +360,17 @@ body.touchDuel main{min-width:0}
   .touchDuel.play #stampKeys .stickerKey,.touchDuel.play #stampMute{width:38px;height:clamp(24px,12dvh,40px)}
   .touchDuel.play .stampSlot{height:13%;bottom:87%}
   /* 非擂台玩法的操作也放到画布外，不挡住拖动。 */
-  body.touchDuel.play:not(.ringPlay) main header .tools{align-self:start;display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
-  body.touchDuel.play:not(.ringPlay) .tools #full:after,.touchDuel.play #touch span{display:none}
+  body.touchDuel.play:not(.ringPlay):has(#menu[hidden]) main header .tools{align-self:start;display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+  body.touchDuel.play:not(.ringPlay):has(#menu[hidden]) .tools #full:after,.touchDuel.play #touch span{display:none}
   body.touchDuel.play #touch{position:static;grid-area:1/3;align-self:end;flex-direction:column;margin:0;padding:0;gap:5px;pointer-events:auto}
   body.touchDuel.play #touch button,body.touchDuel.play #touch #cast{position:static;width:100%;min-height:clamp(30px,13dvh,52px);padding:2px;font-size:13px}
   body.touchDuel main:has(#gradeBar:not([hidden])){--extra:48px}
   body.touchDuel:not(.play) footer{grid-area:2/1/3/-1;justify-content:center;flex-wrap:nowrap;gap:12px;padding:0;font-size:13px}
   .touchDuel #gradeBar.practiceGrade .gradeNote{display:none}
-  .touchDuel .stampFrame #podium{inset:3% 1% auto}
-  .touchDuel .stampFrame #podium .finishSlot{width:28%;left:auto;right:auto}
+  .touchDuel .stampFrame #podium{inset:2% 11% auto}
+  .touchDuel .stampFrame #podium .finishSlot{width:min(23%,41dvh);left:auto;right:auto}
   body.touchDuel.after main{--extra:clamp(74px,24dvh,90px)}
-  body.touchDuel.after #mic{grid-area:2/1/3/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;max-height:calc(var(--extra) - 4px);overflow:auto;margin:4px 0 0;padding:4px 10px;border-radius:12px;font-size:12px}
+  body.touchDuel.after #mic{grid-area:2/1/3/-1;width:min(100%,1060px);justify-self:center;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;max-height:calc(var(--extra) - 4px);overflow:auto;margin:4px 0 0;padding:4px 10px;border-radius:12px;font-size:12px}
   .touchDuel #quotes{grid-template-columns:1fr 1fr;margin:0}
   .touchDuel #lines{grid-column:1/-1;grid-template-columns:repeat(4,1fr);gap:4px}
   .touchDuel #lines button{padding:3px;min-height:30px;font-size:12px;justify-content:center}
