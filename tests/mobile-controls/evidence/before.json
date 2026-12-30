@@ -1,0 +1,78 @@
+{
+ "390": {
+  "lobby": [382, 448.5],
+  "normal": {
+   "viewport": [390, 844],
+   "wide": false,
+   "fullscreen": false,
+   "rotated": false,
+   "field": [382, 210.09375],
+   "boxes": []
+  },
+  "wide": {
+   "viewport": [844, 390],
+   "wide": true,
+   "fullscreen": true,
+   "rotated": true,
+   "field": [751.375, 390],
+   "boxes": []
+  }
+ },
+ "568": {
+  "lobby": [568, 272],
+  "normal": {
+   "viewport": [568, 320],
+   "wide": false,
+   "fullscreen": false,
+   "rotated": false,
+   "field": [480, 264],
+   "boxes": []
+  },
+  "wide": {
+   "viewport": [568, 320],
+   "wide": true,
+   "fullscreen": true,
+   "rotated": false,
+   "field": [480, 264],
+   "boxes": []
+  }
+ },
+ "800": {
+  "lobby": [800, 310],
+  "normal": {
+   "viewport": [800, 358],
+   "wide": false,
+   "fullscreen": false,
+   "rotated": false,
+   "field": [712, 358],
+   "boxes": []
+  },
+  "wide": {
+   "viewport": [800, 358],
+   "wide": true,
+   "fullscreen": true,
+   "rotated": false,
+   "field": [712, 358],
+   "boxes": []
+  }
+ },
+ "844": {
+  "lobby": [844, 342],
+  "normal": {
+   "viewport": [844, 390],
+   "wide": false,
+   "fullscreen": false,
+   "rotated": false,
+   "field": [751.375, 390],
+   "boxes": []
+  },
+  "wide": {
+   "viewport": [844, 390],
+   "wide": true,
+   "fullscreen": true,
+   "rotated": false,
+   "field": [751.375, 390],
+   "boxes": []
+  }
+ }
+}
