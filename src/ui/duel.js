@@ -14,6 +14,19 @@ function star(x,y,r,type='star',rot=0){local(x,y,rot,r/20,()=>{
   path(d,grad(0,-18,4,18,...(big?['#fcfffd','#8effed','#8c81ff']:['#fff8b6','#ffdb39','#ff951c'])),big?'#eaffff':'#fff5b5',1.8);
   path('M-14 -4 L-5 -6 L0 -15 L-1 -3 Z','#ffffffa1');if(big||type==='gold')glint(1,1,10,'#fff');else{oval(-4,2,1.35,2.6,'#985134');oval(4,2,1.35,2.6,'#985134')}
 })}
+// 只跟随实际显示区域，保留原画布、模拟坐标、攻防判定和联机数据。
+// 菜单装饰按短边等比绘制；擂台放大后的纵坐标以顶部血条下沿为基准。
+const backdrops=[];
+let stageAspect=1;
+if(touchDuel&&typeof ResizeObserver!=='undefined')new ResizeObserver(([{contentRect:{width,height}}])=>{
+ if(!width||!height)return;
+ stageAspect=width*H/(height*W);
+ backdrops[0]=null;
+}).observe(C);
+function menuArt(x,y,paint){
+ const k=Math.min(1,1/stageAspect);
+ g.save();g.translate(x,y);g.scale(k,k*stageAspect);paint();g.restore();
+}
 function scene(menu){
   g.fillStyle=grad(0,0,0,H,...(menu?['#151846','#3d338c','#643991','#151744']:['#11153d','#202052','#252055','#111636']));g.fillRect(0,0,W,H);
   glow(122,335,449,menu?'#225ff5cc':'#285eff38');glow(1110,404,468,menu?'#f03eaaaa':'#e7468b2e');glow(576,56,375,menu?'#9959eaa0':'#653bf338');
@@ -23,12 +36,12 @@ function scene(menu){
     for(let j=0;j<2;j++){g.save();if(j){g.translate(W,0);g.scale(-1,1)}
       const col=j?'#ff91c8':'#76dfff';
       for(let i=0;i<30;i++){const x=rnd()*490,y=rnd()*630;path(`M${x} ${y}l-260 ${135+rnd()*25}`,null,grad(x,y,x-247,y+150,col+'5a',col+'00'),rnd()*2+.4)}
-      local(j?116:76,j?134:164,-.39,j?.69:1,()=>{
+      menuArt(j?116:76,j?134:164,()=>local(0,0,-.39,j?.69:1,()=>{
         const radius=j?65:82;glow(0,0,141,col+'32');disk(0,0,radius,grad(-21,-radius,25,radius,...(j?['#fd9ac8','#ba5db2','#562b8f']:['#66c2ff','#6556d4','#24226d'])),col+'80',2);
         g.save();g.beginPath();g.arc(0,0,radius,0,TAU);g.clip();
         for(let i=0;i<7;i++)oval(0,-70+i*16,116,9,null,i%2?'#372a7333':'#f9ccff31',i%3+3);g.restore();
         path('M-80 -10 C-207 19 -57 35 71 18 C156 7 163 -4 77 -11',null,col+'8a',6);path('M-83 -14 C-230 30 -33 44 82 23 C161 9 179 -11 84 -14',null,col+'77',1.5)
-      });g.restore()}
+      }));g.restore()}
     path('M-10 595 Q600 335 1210 595 L1210 670 H-10Z',grad(0,459,0,661,'#8077f4','#42337f','#1a1c53'),'#b9afff8f',3);
     path('M-10 607 Q600 347 1210 607',null,'#a0a9ff66',2);
     for(let i=0;i<15;i++)oval(600,697,780,64+i*i*.91,null,'#b79afe20',1);
@@ -45,7 +58,7 @@ function scene(menu){
     let x=rnd()*W,y=rnd()*H;g.globalAlpha=(menu?.3:.12)+rnd()*(menu?.6:.38);if(i%14===0)glint(x,y,rnd()*5+3,'#fff');else disk(x,y,.45+rnd()*1.45,'#dedbff')
   }g.globalAlpha=1;
 }
-const backdrops=[];function backdrop(id){if(!backdrops[id]){g.save();g.setTransform(1,0,0,1,0,0);scene(id===0);const a=document.createElement('canvas');a.width=W;a.height=H;a.getContext('2d').drawImage(C,0,0,W,H,0,0,W,H);backdrops[id]=a;g.restore()}g.drawImage(backdrops[id],0,0)}
+function backdrop(id){if(!backdrops[id]){g.save();g.setTransform(1,0,0,1,0,0);scene(id===0);const a=document.createElement('canvas');a.width=W;a.height=H;a.getContext('2d').drawImage(C,0,0,W,H,0,0,W,H);backdrops[id]=a;g.restore()}g.drawImage(backdrops[id],0,0)}
 // Two little space couriers, with colour-matched suits, parcels, visor and expressive ears.
 function rabbit(i,x,y,k,face,tilt,t,mini=false,skin=look(i)){
  const [,a,mid,shade]=looks[skin],light='#f1ffff',ink='#241d59',fur=grad(-35,-63,6,33,'#ffffff','#fffafd',skin===1?'#ffcddd':'#c2d6fc');
@@ -79,14 +92,22 @@ function rabbit(i,x,y,k,face,tilt,t,mini=false,skin=look(i)){
   headgear(skin,a,mid,ink);
  });
 }
-function lobby(t){backdrop(0);for(let i=0;i<2;i++){
- const x=288+i*624,f=i?-1:1;glow(x,346,226,team[i]+'44');
- for(let n=0;n<3;n++)oval(x,439,116-n*17,12-n*2,n===2?team[i]+'26':null,team[i]+(n?'9d':'5c'),1.6);
- rabbit(i,x,327+5*Math.sin(t*2.9+i*2.5),1.04,f,-f*.12,t);
- star(x-156*f,304+10*Math.cos(t*2+i),19,'star',-.24*f);star(x+151*f,389+7*Math.sin(t*2.4+i),12,'star',.19);
- star(x+115*f,244+6*Math.sin(t*2+i*1.7),10,'big',.13);
- for(let n=0;n<7;n++){const a=n*1.4+i;glint(x+Math.cos(a)*141,317+Math.sin(a)*124,6+3*Math.sin(t*3+a),n%2?team[i]:'#fff2bd')}
- }glint(600,265,11+4*Math.cos(t*3),'#fff9bd');
+function lobby(t){
+ backdrop(0);
+ // 竖持时让角色利用标题和昵称之间的空白；横屏及桌面保持原比例。
+ const size=clamp(.78/stageAspect,1,1.36);
+ for(let i=0;i<2;i++){
+  const f=i?-1:1;
+  menuArt(288+i*624,331+40*(size-1),()=>{
+   g.scale(size,size);glow(0,15,226,team[i]+'44');
+   for(let n=0;n<3;n++)oval(0,108,116-n*17,12-n*2,n===2?team[i]+'26':null,team[i]+(n?'9d':'5c'),1.6);
+   rabbit(i,0,-4+5*Math.sin(t*2.9+i*2.5),1.04,f,-f*.12,t);
+   star(-156*f,-27+10*Math.cos(t*2+i),19,'star',-.24*f);star(151*f,58+7*Math.sin(t*2.4+i),12,'star',.19);
+   star(115*f,-87+6*Math.sin(t*2+i*1.7),10,'big',.13);
+   for(let n=0;n<7;n++){const a=n*1.4+i;glint(Math.cos(a)*141,-14+Math.sin(a)*124,6+3*Math.sin(t*3+a),n%2?team[i]:'#fff2bd')}
+  });
+ }
+ glint(600,265,11+4*Math.cos(t*3),'#fff9bd');
 }
 function drawItem(o,t){const {x,y,type}=o;const bob=3*Math.sin(t*3+o.id);
  if(type==='rock'){

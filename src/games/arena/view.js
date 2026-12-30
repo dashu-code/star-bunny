@@ -129,9 +129,14 @@ function ringFighter(p,i,t,preview=-1){
   const w=Math.max(48,Array.from(label).length*14+14),x=clamp(p.x,w/2+2,W-w/2-2);
   rr(x-w/2,y-11,w,22,5,'#090f23ed',edge,1.3);text(label,x,y,14,edge);path(`M${p.x-5} ${y+15}h10l-5 5Z`,edge)}
 }
+// 横向加宽时把地面下方的提示移到上方，人物与平台等比放大。
+// 画板最高为 2:1，原场地 y=90..536 始终位于血条与技能区之间。
+const ringTop=90;
+function ringZoom(){return vectorGame?1:clamp(stageAspect,1,1.1)}
+function ringFieldY(y){return ringTop+(y-ringTop)/ringZoom()}
 function ringHUD(){
  const r=s.field,blink=1+Math.sin(cinema*6),p=s.p[me];
- rr(0,0,W,90,0,'#090d1e');rr(0,581,W,79,0,'#080e1e');
+ rr(0,0,W,ringTop,0,'#090d1e');rr(0,581,W,79,0,'#080e1e');
  for(let i=0;i<2;i++){
   const q=s.p[i],c=ringInk[i],al=i?'right':'left',X=x=>i?W-x:x;
   const name=!vectorGame&&namedDuel?shortName(names[i],i===me?6:8)+(i===me&&names[i]!=='你'?' · 你':''):looks[look(i)][0]+'   /   '+(me===i?'你':online?'室友':aiNames[difficulty]+' AI');
@@ -151,11 +156,16 @@ function ringHUD(){
   }
  }
  text(`R${s.round}   /   先 ${s.need} 胜`,600,17,14,'#c8cbe3');text(String(Math.ceil(s.t)).padStart(2,'0'),600,52,43,s.t<10?'#ffad65':'#fff');
- rr(499,82,202,28,7,'#10152df5','#ffffff4a');text(s.ot?'决胜一击 · 抢占中线':docks[r.arena].name+'    /    星港擂台',600,96,14,s.ot?'#ffde7b':'#d6ddff');
+ const wide=ringZoom()>1.025;
+ if(!wide){rr(499,82,202,28,7,'#10152df5','#ffffff4a');text(s.ot?'决胜一击 · 抢占中线':docks[r.arena].name+'    /    星港擂台',600,96,14,s.ot?'#ffde7b':'#d6ddff')}
  const touch=!vectorGame&&touchDuel;
  const hint=touch?(s.mode==='break'?'局间可点选表情':s.ot?'先命中者胜 · 时间到离中线近者胜':p.meter===100?'能量已满 · 点终结技释放':'拖动移动 · 按住连斩 · 点破防对付格挡'):
   s.mode==='break'?'局间可按 1–6 发送表情':s.ot?'先命中者胜 · 时间到离中线近者胜':r.clock<5?'A / D 移动　·　按住 J 或空格三连斩　·　S 下穿平台':p.meter===100?'能量已满 · 对准敌人按 O 释放终结技':'A / D 移动　·　J 长按连斩　·　K 破防　·　L 精准格挡可反击';
- rr(316,545,568,29,5,'#0c0f24ee');text(hint,600,560,touch?20:16,p.meter===100?'#ffe082':'#edeaff');
+ // 二段跳经过提示区时，优先显示角色和头顶昵称。
+ if(!wide||!s.p.some(q=>q.y<267&&Math.abs(q.x-W/2)<355)){
+  const hintY=wide?ringTop+15:560;
+  rr(316,hintY-15,568,29,5,'#0c0f24ee');text(hint,600,hintY,touch?20:16,p.meter===100?'#ffe082':'#edeaff');
+ }
  for(let j=0;j<7;j++){
   const [cmd,k,label]=ringPad[j],x=8+j*W/7,w=W/7-14,cd=cmd==='dash'?p.cd:cmd==='block'?p.sd:cmd==='power'?p.qd:0;
   const back=cmd==='power'&&look(me)===5&&p.zone,locked=cmd==='power'&&s.ot,charge=cmd==='nova',c=charge?'#ffcf5a':cmd==='power'?looks[look(me)][1]:ringInk[me];
@@ -184,6 +194,7 @@ function ringHUD(){
 function drawRing(dt){
  const r=s.field,t=r.clock;g.lineJoin=g.lineCap='round';
  g.save();g.beginPath();g.rect(0,85,W,499);g.clip();
+ const zoom=ringZoom();g.translate(0,ringTop*(1-zoom));g.scale(1,zoom);
  if(flash>0){flash-=dt;if(!stillStamps)g.translate(rand(-3,3),rand(-3,3))}
  g.drawImage(dockImages[r.arena]??=buildDock(r.arena),0,0);
  for(let i=0;i<36;i++){const x=(i*331+t*(12+i%6*7))%1240-20,y=143+(i*167)%337+Math.sin(i+t)*7;glint(x,y,1.2+1.4*Math.sin(t*2+i),'#ffefb688')}
@@ -195,5 +206,5 @@ function drawRing(dt){
   if(p.txt){g.shadowColor='#0e0a1e';g.shadowBlur=6;text(p.txt,clamp(p.x,78,1122),Math.max(137,p.y-83),23,p.color)}
   else glint(p.x,p.y,p.size*1.35,p.color);g.restore();
  }
- g.restore();stampWaves();ringHUD();
+ stampWaves();g.restore();ringHUD();
 }
