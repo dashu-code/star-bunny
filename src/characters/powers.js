@@ -111,7 +111,7 @@ function powerHUD(i){
   const w=special?182:136,x=[14,158,302][j],a=i?W-x-w:x,muted=disabled||st,ink=muted?'#96a0ba':base;
   const status=disabled?'加时禁用':active?active.toFixed(1)+'s':ready?'就绪':(Math.ceil(left*10)/10).toFixed(1)+'s';
   rr(a,601,w,50,vectorGame?4:11,muted?'#85899c0c':base+(special?'22':'12'),muted?'#85899c3a':base+(special?'ad':'58'),1.25);
-  if(you){rr(a+9,611,24,22,4,ink);if(!j)local(a+21,622,0,1,()=>path('M-7 -3v6H7v-6',null,'#0b1120',2));else text(key,a+21,623,16,'#0b1120')}
+  if(you&&(vectorGame||!touchDuel)){rr(a+9,611,24,22,4,ink);if(!j)local(a+21,622,0,1,()=>path('M-7 -3v6H7v-6',null,'#0b1120',2));else text(key,a+21,623,16,'#0b1120')}
   else if(special)local(a+10,611,0,.92,()=>path(powers[k][4],null,ink,2));else{text('◆',a+21,623,18,ink)}
   text(label,a+40,622,16,muted?'#c1c5d3':'#fff','left');text(status,a+w-10,622,disabled?13:15,ink,'right');
   const progress=disabled?0:clamp(1-left/full,0,1);

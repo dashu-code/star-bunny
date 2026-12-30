@@ -57,7 +57,7 @@ function renderMenu(){
     btn('go',canInvite?'copy':'lan',canInvite?'复制邀请链接':linkState==='房间已满'?'房间已满':'等待连接',canInvite?invite:null);
     if(friendRoom){
       btn('alt','help','查看玩法',()=>explain());
-      hint=authority?'在顶部复制邀请链接，等待好友加入':'正在等待房主同步，请勿刷新';
+      hint=authority?(touchDuel?'可在房间栏复制邀请链接，等待好友加入':'在顶部复制邀请链接，等待好友加入'):'正在等待房主同步，请勿刷新';
     }else{
       btn('alt','help','联机说明',()=>explain(true));
       hint=linkState==='房间已满'?'当前席位已被占用，请关闭重复打开的页面。':role==='host'?links?'复制邀请链接，让室友在同一 Wi-Fi 下打开':'未找到局域网地址，请联网后重新开房':'请保持房主的开房窗口和游戏页面开启';
@@ -70,7 +70,7 @@ function renderMenu(){
     btn('go','play',paused?'继续比赛':end?'再战一场':'开始陪练',ready);
     if(role==='hub'&&!paused&&!end)btn('alt','help','查看玩法',()=>explain());
     else btn('alt',paused||end?'back':'lan',paused||end?'对战准备':'联机说明',paused||end?resetRoom:()=>explain(true));
-    if(paused)hint='按 P 或点击「继续比赛」';
+    if(paused)hint=touchDuel?'点击「继续比赛」返回对局':'按 P 或点击「继续比赛」';
   }
   $('hint').textContent=hint;readyUI.update();if(s.mode==='lobby')renderGarage();
 }
