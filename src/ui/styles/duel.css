@@ -370,8 +370,10 @@ body.touchDuel main{min-width:0}
   .touchDuel .stampFrame #podium{inset:2% 11% auto}
   .touchDuel .stampFrame #podium .finishSlot{width:min(23%,41dvh);left:auto;right:auto}
   body.touchDuel.after main{--extra:clamp(74px,24dvh,90px)}
-  body.touchDuel.after #mic{grid-area:2/1/3/-1;width:min(100%,1060px);justify-self:center;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;max-height:calc(var(--extra) - 4px);overflow:auto;margin:4px 0 0;padding:4px 10px;border-radius:12px;font-size:12px}
-  .touchDuel #quotes{grid-template-columns:1fr 1fr;margin:0}
+  body.touchDuel.after #mic{grid-area:2/1/3/-1;width:min(100%,1060px);justify-self:center;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:3px 10px;max-height:calc(var(--extra) - 4px);overflow:auto;margin:4px 0 0;padding:4px 10px;border-radius:12px;font-size:12px}
+  /* 给屏蔽按钮和喊话正文留足一行，过长的昵称由原有省略号收尾。 */
+  .touchDuel #quotes{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+  .touchDuel #quotes>div{align-items:center;gap:4px;white-space:nowrap}
   .touchDuel #lines{grid-column:1/-1;grid-template-columns:repeat(4,1fr);gap:4px}
   .touchDuel #lines button{padding:3px;min-height:30px;font-size:12px;justify-content:center}
   .touchDuel #lines i{display:none}
