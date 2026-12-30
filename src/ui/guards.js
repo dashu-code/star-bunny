@@ -1,7 +1,7 @@
 // Only deliberate manual input goes through the hold timer. Disconnects can still freeze play immediately.
 function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='继续游戏 (P)'}){
  const button=document.getElementById('pause'), holdMs=500, graceMs=1000;
- const label='长按 P 或暂停按钮 0.5 秒';
+ const label=document.body.classList.contains('touchDuel')?'按住暂停按钮 0.5 秒':'长按 P 或暂停按钮 0.5 秒';
  const chip=document.createElement('div'), message=document.createElement('span'), bar=document.createElement('i');
  chip.setAttribute('role','status');chip.hidden=true;
  chip.style.cssText='position:fixed;z-index:100;pointer-events:none;top:clamp(8px,2vh,22px);left:50%;transform:translateX(-50%);border:1px solid #84ffdb70;background:#10182df5;color:#edfffb;padding:9px 16px 11px;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px #0005;font:600 14px/1.3 system-ui;white-space:nowrap';
@@ -76,14 +76,19 @@ function bindPauseGuard({playing, paused, stop, resume, release, resumeLabel='�
  syncPause();return syncPause;
 }
 // Commit on release only. Do not capture F, F11, Escape, or a plain keyboard click.
-function bindScreenGuard(b){
+function bindScreenGuard(b,display=null){
  const tip=document.createElement('div');tip.hidden=true;tip.role='status';document.body.append(tip);
  tip.style.cssText='position:fixed;top:12%;left:50%;transform:translateX(-50%);padding:10px 19px;border:1px solid #9efae9;border-radius:12px;color:#eeffff;background:#0a1933;z-index:123;pointer-events:none;font:600 15px system-ui;white-space:nowrap';
  b.style.touchAction='none';b.style.userSelect='none';b.style.webkitTouchCallout='none';
  let down=null,start=0,timer,lock=0,busy=false;
- const title=()=>document.fullscreenElement?'退出全屏':'进入全屏';
+ const full=()=>display?display.active:!!document.fullscreenElement;
+ const title=()=>full()?'退出全屏':display?'进入横屏':'进入全屏';
  const reset=()=>{down=null;tip.hidden=true;clearTimeout(timer)};
- function label(){reset();b.title='长按 0.6 秒后松开'+title();b.setAttribute('aria-label',b.title);if(!b.children.length)b.textContent=document.fullscreenElement?'长按退出':'长按全屏'}
+ function label(){
+  reset();b.title='长按 0.6 秒后松开'+title();b.setAttribute('aria-label',b.title);
+  if(display)b.dataset.wide=String(full());
+  if(!b.children.length)b.textContent=full()?'长按退出':'长按全屏';
+ }
  function show(t,ms=1500){tip.hidden=false;tip.textContent=t;clearTimeout(timer);timer=setTimeout(reset,ms)}
  function begin(id){
   if(down!==null||busy||document.hidden||performance.now()<lock)return;
@@ -95,8 +100,11 @@ function bindScreenGuard(b){
   if(down!==id)return;
   reset();b.blur();if(performance.now()-start<600){show(b.title);return}
   if(document.hidden||busy)return;busy=true;lock=performance.now()+900;
-  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
-  catch{show('请用 F11 切换浏览器全屏')}
+  try{
+   if(display)await display.toggle();
+   else if(document.fullscreenElement)await document.exitFullscreen();
+   else await document.documentElement.requestFullscreen();
+  }catch{show(display?'请横过手机再试':'请用 F11 切换浏览器全屏')}
   finally{busy=false}
  }
  b.oncontextmenu=b.onclick=e=>{e.preventDefault();b.blur()};
@@ -106,5 +114,10 @@ function bindScreenGuard(b){
  b.onpointerup=e=>{if(e.pointerId===down){if(inside(e))end(e.pointerId);else reset()}};
  b.onkeydown=e=>{if(e.code==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)begin('enter')}};
  b.onkeyup=e=>{if(e.code==='Enter')end('enter')};b.onblur=()=>{if(down==='enter')reset()};
- window.addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);document.addEventListener('fullscreenchange',label);label();
+ window.addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);document.addEventListener('fullscreenchange',label);
+ if(display){
+  display.onchange=label;
+  window.addEventListener('pagehide',()=>{if(display.onchange===label){display.onchange=null;display.close()}});
+ }
+ label();
 }

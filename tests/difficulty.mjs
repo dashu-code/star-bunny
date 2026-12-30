@@ -57,6 +57,11 @@ assert.equal(team.length,9);assert.equal(duels.length,9);
 assert.equal(guideEntries({scope:'classic'}).length,1);
 assert.match(duels.find(r=>r.code==='duel/8').search,/重击破防/);
 assert.equal(team.find(r=>r.code==='party/5').controls.length,1);
+const mobile=guideEntries({scope:'versus',friends:true,touch:true});
+const arena=mobile.find(r=>r.code==='duel/8');
+assert.match(arena.search,/拖动画面/);assert.match(arena.search,/按住连续攻击/);
+assert.doesNotMatch(arena.search,/WASD|按住 J|按 O|备用按键/);
+assert.match(duels.find(r=>r.code==='duel/8').search,/按住 j/);
 console.log('OK  all searchable entries, all roles, scoped instructions and mode-specific controls');
 
 const create=Function(`'use strict';const host=true,W=1200,H=660,TAU=2*Math.PI;let dirty=false;

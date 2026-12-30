@@ -302,13 +302,13 @@ test('测试中心：只检查原入口子路径，忽略同版、无效响应�
 });
 
 function lobbyPage(localStorage, suffix='', fetch, clock) {
-  const nodes=new Map(), sockets=[], timers=new Set(), on={keydown:[],hashchange:[]};
+  const nodes=new Map(), sockets=[], timers=new Set(), on={keydown:[],hashchange:[],fullscreenchange:[]};
   let clipboard='', url='';
   const doc={activeElement:null,addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
   const element=id=>{
     if (!nodes.has(id)) nodes.set(id,{value:'',tagName:['code','nickname','password'].includes(id)?'INPUT':'DIV',isContentEditable:false,
       cloneNode(){return {...this}},replaceWith(next){nodes.set(id,next)},
-      setAttribute(){},removeAttribute(){},replaceChildren(){},append(){},classList:{toggle(){}},
+      setAttribute(){},removeAttribute(){},replaceChildren(){},append(){},classList:{values:new Set(),add(k){this.values.add(k)},remove(k){this.values.delete(k)},contains(k){return this.values.has(k)},toggle(k,yes){if(yes)this.add(k);else this.remove(k)}},
       focus(){doc.activeElement=this},select(){}});
     return nodes.get(id);
   };
@@ -322,9 +322,10 @@ function lobbyPage(localStorage, suffix='', fetch, clock) {
     close(event){ this.readyState=3; this.onclose(event); }
   }
   const window={addEventListener:(type,cb)=>{if(on[type]) on[type].push(cb)}};
+  const screen={orientation:{}};
   const checks=runInNewContext(readFileSync(new URL('room.js',import.meta.url),'utf8')+'\n;({feedbackLink,nextBuild})',{
     fetch,AbortSignal,
-    window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+suffix),URL,performance,
+    screen,window,localStorage,WebSocket:Socket,location:new URL('https://friends.example/'+suffix),URL,performance,
     document:doc,history:{replaceState:(_,__,v)=>{url=v}},
     navigator:{clipboard:{writeText:text=>{clipboard=text}}},
     ...(clock ? {Date:{now:()=>clock.now}} : {}),
@@ -335,7 +336,7 @@ function lobbyPage(localStorage, suffix='', fetch, clock) {
     const event={ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,isComposing:false,preventDefault(){},...init,key,target};
     for (const cb of on.keydown) cb(event);
   };
-  return {...checks,element,window,document:doc,sockets,timers,keydown,get clipboard(){return clipboard},get url(){return url}};
+  return {...checks,element,window,screen,fullscreenchange:()=>on.fullscreenchange.forEach(cb=>cb()),document:doc,sockets,timers,keydown,get clipboard(){return clipboard},get url(){return url}};
 }
 
 function enterWebRoom(page, welcome={type:'welcome',seat:0,game:'party/0',revision:1,code:'123456',token:'temporary'}) {
@@ -369,6 +370,34 @@ test('网页：先选或先进房都使用同一入口；同一房号切换时�
     assert.equal(ws.sent.length,count);assert.equal(sockets.length,1);assert.equal(ws.readyState,1);
     assert.equal(element('game').src,'/friends/test/play/'+(old?'hub#home':'host#party/6'));
   }
+});
+
+test('双人横屏：全屏或方向锁不可用时可原位退出，系统退出和换游戏释放方向锁',async()=>{
+  const page=lobbyPage({getItem:()=>null},'friends/test/');
+  const ws=enterWebRoom(page,{type:'welcome',seat:0,game:'duel/8',revision:1,code:'123456',token:'temporary'});
+  const {element,document,screen,window}=page, session=element('session'), frame=element('game');
+  const display=window.friendRoom.duelDisplay;
+  const events=[];
+  display.onchange=()=>events.push(display.active);
+  await display.toggle(); // 无 requestFullscreen 的浏览器
+  assert.equal(display.active,true);
+  await display.toggle();
+  assert.deepEqual(events,[true,false]);
+  assert.equal(element('game'),frame);
+  session.requestFullscreen=async()=>{document.fullscreenElement=session;page.fullscreenchange()};
+  document.exitFullscreen=async()=>{document.fullscreenElement=null;page.fullscreenchange()};
+  const locks=[];
+  screen.orientation.lock=async mode=>{locks.push(mode);throw Error('unsupported')};
+  screen.orientation.unlock=()=>locks.push('unlock');
+  await display.toggle();assert.equal(display.active,true);
+  await document.exitFullscreen();assert.equal(display.active,false);
+  assert.equal(element('game'),frame);assert.equal(page.sockets.length,1);
+  assert.deepEqual(locks,['landscape','unlock']);
+  await display.toggle();
+  ws.receive({type:'change',game:'home',revision:2});
+  assert.equal(display.active,false);assert.equal(document.fullscreenElement,null);
+  assert.notEqual(element('game'),frame);assert.ok(!session.classList.contains('duelRoom'));
+  assert.deepEqual(locks,['landscape','unlock','landscape','unlock']);
 });
 
 test('昵称跟随本局身份：第四席可进双人，断线保留，同席换人不冒领旧成绩',()=>{

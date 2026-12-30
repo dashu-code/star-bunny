@@ -129,7 +129,7 @@ function hud(){
    const br=s.mode==='break';rr(0,84,1200,507,0,'#11113566');
    rr(385,260,430,156,29,'#191942f0','#999cf39e',2);
    text(br?shortName(names[s.winner],10)+' 拿下本局':s.ot?'抢到金星即获胜':s.t>=45?'第 '+s.round+' 局 · '+circuits[s.rule].name:'即将继续',600,298,24,br?team[s.winner]:'#dfe6ff');
-   if(br)text('局间表情 · 按 1–6 发送',600,450,19,'#ffec9a');
+   if(br)text(touchDuel?'局间可点选表情':'局间表情 · 按 1–6 发送',600,450,19,'#ffec9a');
    text(br?s.wins.join('  :  '):Math.ceil(s.count),600,358,61,'#ffdf74')
  }
 }

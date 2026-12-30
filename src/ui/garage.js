@@ -33,6 +33,7 @@ function syncGuestLook(){
  const pref=remembered('kit',3,0);if(s.load.mods[1]!==pref)input('mod'+pref);const saved=remembered('look',8,1);if(look(1)!==saved)input('skin'+saved);
 }
 function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&active());if(s.load)$('cast').textContent=powerOf(me)[0];
+ const touch=!vectorGame&&touchDuel;
  const bar=$('loadbar'),dlg=$('garage');bar.hidden=!editable();
  if(bar.hidden){if(dlg.open)dlg.close();return}
  const k=s.load.kind,m=circuits[k],mine=looks[look(me)];
@@ -52,7 +53,7 @@ function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&acti
   if(s.mode==='lobby'){
    $('title').innerHTML=m.name.slice(0,2)+'<b>'+m.name.slice(2)+(k===0?'战':'')+'</b>';
    $('subtitle').textContent=m.brief+'！';
-   if(!online)$('hint').textContent=k===RING?'按住 J 连斩　·　K 重击　·　L 格挡　·　U 闪避　·　I 技能　·　O 终结技':'每局 45 秒　·　最后 10 秒目标分数双倍';
+   if(!online)$('hint').textContent=k!==RING?'每局 45 秒　·　最后 10 秒目标分数双倍':touch?'拖动移动　·　按住连斩　·　点按底部招式':'按住 J 连斩　·　K 重击　·　L 格挡　·　U 闪避　·　I 技能　·　O 终结技';
   }
  }
   $('modeOwner').textContent=me?'玩法和赛制由房主选择':online?'房主设置':'每局 45 秒 · 先赢 '+s.load.need+' 局';
@@ -70,19 +71,19 @@ function renderGarage(){document.body.classList.toggle('ringPlay',isRing()&&acti
  fillPowerInfo(painting);
  if(k===RING)$('powerTip').textContent=[
   '2.2 秒内移动加速 45%，适合在对手重击落空后贴身连斩。',
-  '放置 2.4 秒旋涡，把对手拉向你的落点。趁机用 K 破防。',
+  '放置 2.4 秒旋涡，把对手拉向你的落点。趁机用'+(touch?'重击':' K ')+'破防。',
   '震退近身对手，打断出招。护盾或金身可以抵抗。',
   '使附近对手减速 50%，持续 2.4 秒。格挡可抵抗或解除。',
   '沿移动方向闪现，可穿身。未按方向键时朝对手闪现。',
-  '留下信标，4 秒内再按 I 返回。可用来骗出对方的终结技。',
+  '留下信标，4 秒内再'+(touch?'点技能':'按 I ')+'返回。可用来骗出对方的终结技。',
   '受击时也能使用，立即解除硬直和减速，刷新闪避与格挡。',
   '2.4 秒内受到的伤害减半，免疫硬直、击退和减速。'
  ][look(painting)];
  $('kitTitle').nextElementSibling.textContent=k===RING?'闪避 / 格挡冷却':'冲刺 / 护盾冷却';
  [...$('modList').children].forEach((el,j)=>{const f=k===RING?.5:1;el.lastElementChild.textContent=`${kits[j][1]*f}s / ${kits[j][2]*f}s`});
  $('kitTitle').textContent=painting===me?'我的战术':'AI 战术';Array.from($('modList').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(s.load.mods[painting]===i)));
- $('briefBlock').style.setProperty('--paint',m.color);$('briefTitle').textContent=m.name+'　/　'+m.tag;$('ruleTip').textContent=m.tip;
- $('loadNotice').textContent=powerKey+' 释放专属技能 · '+(online?(me?'换角色或战术后需重新准备。':'更改配置后需重新准备。'):'选择自动保存');
+ $('briefBlock').style.setProperty('--paint',m.color);$('briefTitle').textContent=m.name+'　/　'+m.tag;$('ruleTip').textContent=touch&&k===RING?'拖动画面移动，点底部招式跳跃或攻击。按住连斩，重击破防，能量满后点终结技。':m.tip;
+ $('loadNotice').textContent=(touch?'点按技能按钮':powerKey)+' 释放专属技能 · '+(online?(me?'换角色或战术后需重新准备。':'更改配置后需重新准备。'):'选择自动保存');
 }
 function previewSkin(target,k,fighter=false){
  // Reuse the same vector artwork at higher resolution, with no simulation mutation.
@@ -124,6 +125,6 @@ function initGarage(){initBook();
 }
 function openMatchBook(){
  const k=active()?s.rule:s.load.kind;
- showHandbook({friends:!!friendRoom,scope:'versus',selected:'duel/'+k,context:'duel/'+k,grade:online?null:difficulty,vector:vectorGame,online,
+ showHandbook({friends:!!friendRoom,touch:!vectorGame&&touchDuel,scope:'versus',selected:'duel/'+k,context:'duel/'+k,grade:online?null:difficulty,vector:vectorGame,online,
   skills:powerHelp});
 }

@@ -13,7 +13,7 @@ function bindHelpKey(open){
   e.preventDefault();open();
  });
 }
-function guideEntries({scope,role,vector,friends}){
+function guideEntries({scope,role,vector,friends,touch=friends&&matchMedia('(pointer:coarse)').matches}){
  const results=[];
  for(const area of gameDirectory(role==='guest'?'file':role))for(const item of area.items){
   const code=item.href.startsWith('#')?item.href.slice(1):item.id;
@@ -47,9 +47,16 @@ function guideEntries({scope,role,vector,friends}){
    if(vector)name=circuits[n].name;
    goal=circuits[n].tip;tip=circuits[n].hint;
    controls=n===8?[['A / D','移动'],['W / S','二段跳 / 下穿'],['J / K','按住连斩 / 重击破防'],['L','格挡'],['U','闪避'],['I / O','角色技 / 终结技']]:[move,n===6?['空格','带球射门 / 冲刺']:dash,n===6?['E','解围 / 护盾']:guard,skill];
+   if(touch){
+    if(n===8){
+     goal='击倒对手，或在 45 秒结束时保留更多生命。平手进入决胜。';
+     controls=[['拖动画面','左右移动，向下拖可下穿平台'],['二段跳','轻点跳跃，空中再点一次'],['连斩','按住连续攻击'],['破防 / 格挡','重击破防，精准格挡可反击'],['闪避 / 角色技','点按底部对应招式'],['终结技','能量满后点按释放']];
+     tip='一只手拖动移动，另一只手按底部招式。对手格挡时点破防，留一次闪避躲终结技。';
+    }else controls=[['拖动画面','跟随手指移动'],['冲刺',n===6?'带球射门 / 冲刺':'快速移动'],['护盾',n===6?'解围 / 护盾':'防御反击'],['角色技','点按专属技能按钮']];
+   }
    more.push(['胜负与赛制',n===8?'击倒对手或 45 秒后剩余生命更高者胜，平手进入决胜。闪避和格挡冷却减半。':'每局 45 秒，最后 10 秒目标分翻倍。平分时先抢到中央金星者胜。准备页点击玩法名称，选择一局定胜负到九局五胜。']);
-   if(n===8)more.push(['备用按键','方向键可代替 WASD。空格连斩，E 格挡，Shift 闪避，Q 角色技，R 终结技。']);
-   else more.push(['冲刺和反击','不按方向冲刺可自动瞄准。开盾后 0.25 秒内反弹冲撞可刷新冲刺。陨石只在争夺玩法扣 10 分。加时禁用角色技。']);
+   if(n===8&&!touch)more.push(['备用按键','方向键可代替 WASD。空格连斩，E 格挡，Shift 闪避，Q 角色技，R 终结技。']);
+   else if(n!==8)more.push(['冲刺和反击','不按方向冲刺可自动瞄准。开盾后 0.25 秒内反弹冲撞可刷新冲刺。陨石只在争夺玩法扣 10 分。加时禁用角色技。']);
   }else if(kind==='classic'){
    goal='左右移动接星星，28 秒结算一次订单。达标获得额外分数和护盾，超时不会结束游戏。三颗心耗尽才结束。';
    controls=[['A / D 或 ← →','左右移动 · 可滑动'],['Shift / 空格','短暂无敌冲刺']];
@@ -64,8 +71,11 @@ function guideEntries({scope,role,vector,friends}){
    more.push(['角色与战术','在准备页点击「更换角色」，可查看每个角色的专属技能。均衡 / 突袭 / 坚守的冲刺与护盾冷却分别是 3 / 5 秒、2.2 / 6.5 秒、3.6 / 3.6 秒。擂台冷却减半。']);
   }
   if(kind==='classic')more.push(['补给道具','胡萝卜护盾挡伤 5 秒，磁力吸星 6 秒，时钟减速 5 秒。冲刺冷却 3.1 秒，撞到陨石或彗星时可免伤。']);
-  if(kind!=='classic')more.push(['表情与互动',team?'战斗、关间或结算时按 1–6 发表情，间隔 1.8 秒。按 M 屏蔽或恢复。':'对局和局间按 1–6 发表情，分别冷却 3 秒和 1.6 秒。赛后按 1–4 带大表情喊话，冷却 2.5 秒。按 M 屏蔽或恢复。']);
-  more.push(['暂停与操作','长按 P 或暂停按钮 0.5 秒，恢复时轻按即可。'+(kind==='classic'?'':'长按全屏 0.6 秒后松开。')+(team?'小队仅房主能暂停。':duel?'双人联机时双方都需准备继续。':'')]);
+  if(duel&&touch)more.push(['表情与互动','对局中点选表情，赛后可点选喊话。点击屏蔽按钮可隐藏对方的表情和喊话。'],['暂停与横屏','长按暂停按钮半秒，轻点恢复。联机时双方都要准备继续。长按全屏按钮 0.6 秒后松开，进入或退出横屏。']);
+  else {
+   if(kind!=='classic')more.push(['表情与互动',team?'战斗、关间或结算时按 1–6 发表情，间隔 1.8 秒。按 M 屏蔽或恢复。':'对局和局间按 1–6 发表情，分别冷却 3 秒和 1.6 秒。赛后按 1–4 带大表情喊话，冷却 2.5 秒。按 M 屏蔽或恢复。']);
+   more.push(['暂停与操作','长按 P 或暂停按钮 0.5 秒，恢复时轻按即可。'+(kind==='classic'?'':'长按全屏 0.6 秒后松开。')+(team?'小队仅房主能暂停。':duel?'双人联机时双方都需准备继续。':'')]);
+  }
   if(friends&&(team||duel))more.push(['好友房','使用上方房号或邀请链接加入，密码请另发。断线请勿刷新，席位保留 30 秒。两篇远征进度保存在房主当前浏览器。']);
   else if((duel&&!vector)||team)more.push(['局域网联机','同一局域网下仅房主运行「双击开房.cmd」，选好玩法再复制邀请链接，室友用浏览器打开。改规则后需重新准备。'+(team?'请保留 #party。开局后新加入者先观战，断线由 AI 暂代。':'联机对战不套用 AI 难度。')]);
   const group=area.name;

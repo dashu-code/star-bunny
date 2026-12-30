@@ -89,18 +89,53 @@ function notice(text){
   $('notice').textContent=text;
   $('notice').hidden=!text;
 }
+// 手机双人对抗：只旋转外层 iframe，画布、弹窗和指针始终共用游戏内坐标。
+// 不支持原生全屏或方向锁时，仍能在当前可见区域内横屏操作。
+const duelDisplay={
+  lockRequested:false,
+  get active(){return $('session').classList.contains('wideDuel')},
+  async toggle(){
+    if(this.active)return this.close();
+    const session=$('session'),frame=$('game');
+    session.classList.add('wideDuel');
+    this.onchange?.();
+    try {await session.requestFullscreen()} catch {return}
+    if(frame!==$('game') || !this.active){this.close();return}
+    // 锁屏请求可能长时间挂起，不能因此禁用退出按钮。
+    this.lockRequested=true;
+    screen.orientation?.lock?.('landscape').catch(()=>{});
+  },
+  close(){
+    const session=$('session');
+    if(this.active){
+      session.classList.remove('wideDuel');
+      if(this.lockRequested){
+        try {screen.orientation?.unlock()} catch {}
+        this.lockRequested=false;
+      }
+      this.onchange?.();
+    }
+    if(document.fullscreenElement===session)document.exitFullscreen().catch(()=>{});
+  }
+};
+document.addEventListener('fullscreenchange',()=>{
+  if(duelDisplay.active && !document.fullscreenElement)duelDisplay.close();
+});
 // 一个房间一个连接。切换时销毁旧文档，防止同引擎只改 hash，残留定时器或回退到上一局。
 function mount(){
+  duelDisplay.onchange=null;
+  duelDisplay.close();
   clearTimeout(loading);
   notice('');
   $('pick').hidden=true;
   $('roomBar').hidden=!room;
   const old=$('game'), frame=old.cloneNode(false);
   const game=room?.game || 'home';
+  $('session').classList.toggle('duelRoom',game.startsWith('duel/'));
   const role=game==='home'?'hub':room.seat?'guest':'host';
   window.friendRoom=game==='home'?null:transport(room.revision);
   window.friendHub=game==='home'?{
-    inRoom:!!room, guest:!!room?.seat, local:loopback, joinKey, installPlaytest,
+    inRoom:!!room, guest:!!room?.seat, local:loopback, joinKey, installPlaytest, duelDisplay,
     loaded(){if(this===window.friendHub)clearTimeout(loading)},
     get nickname(){
       const name=room?.players?.[room.seat]?.name || $('nickname').value.trim();
@@ -250,7 +285,7 @@ function ping(){pingAt=performance.now();connection.send('?')}
 function transport(revision) {
   return {
     // 双人引擎只区分主客，客人可能仍占原先的第三或第四席。多人必须核对本局席位代际。
-    rosterVersion:0,
+    rosterVersion:0, duelDisplay,
     nickname(i,id){
       if(this!==window.friendRoom || !room?.players)return '';
       const player=room.game.startsWith('duel/') && i===1
