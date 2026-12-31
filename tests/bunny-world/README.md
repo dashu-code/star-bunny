@@ -1,3 +1,21 @@
+# 望潮音乐台与烟花码头 · #25 试玩增量
+
+从 `5b4d682` 继续。运行 `node tools/build.mjs`，打开 `dist/play/兔兔对战/星际兔兔快递.html#game/bunny-world`。地图点舞台或音乐台，兔兔沿木栈道走进场；左侧琴台，右侧烟花架。两处都能直接点器材或到近处按 F，导航不会替人创作。编完曲可以一边逛花园、一边看烟花，随时按「停止演出」。不计分、不设每日任务。
+
+| 844×390 横屏，原画面 | 2D | 3D |
+| --- | --- | --- |
+| 走到舞台，编曲、换音色、静音和恢复、烟花、切视角、散步、单轮、清轨和撤销 | [约 67 秒连续录像](evidence/festival/stage-844-2-trip.webm) | [约 56 秒连续录像](evidence/festival/stage-844-3-trip.webm) |
+| 同一片海面，两处实体设备 | [舞台](evidence/festival/stage-844-2-piano.jpg) | [舞台](evidence/festival/stage-844-3-piano.jpg) |
+| 编曲与烟花布置 | [音乐台](evidence/festival/stage-844-2-score.jpg) / [焰火架](evidence/festival/stage-844-2-fire.jpg) | [音乐台](evidence/festival/stage-844-3-score.jpg) / [焰火架](evidence/festival/stage-844-3-fire.jpg) |
+| 同拍合放、跨区继续 | [码头](evidence/festival/stage-844-2-launch.jpg) / [花园](evidence/festival/stage-844-2-garden.jpg) | [码头](evidence/festival/stage-844-3-launch.jpg) / [花园](evidence/festival/stage-844-3-garden.jpg) |
+
+- **音乐台**：八拍 × 四行 × 玻璃琴 / 木低音 / 鼓点，可在同一拍叠音，底部小点标识其它音轨。没有预装旋律。键盘方向键定位，空格点格，F 启停；窄屏分前后四拍，矮屏分上下两组。72 / 88 / 104 / 120 / 138 BPM，单轮与循环。烟花四种花型各五色，可留白。用户主动试听才创建 Web Audio，94 ms 前瞻，画面和声音按同一时钟触发，不因系统恢复集中补播。静音直接切断主增益；系统关闭音频则降级为无声预览。减少动态模式不用拉长轨迹。
+- **边界**：沿用本机家园 `works`，只在创作后出现可选 `set`（固定八个 12 位音格掩码、八个花型色号、速度索引）。非法值不覆盖旧档，播放进度、上下文与动画不写档。确认后才清当前台面，整组可撤销。重开仅恢复作品，不自动出声。
+- **验证**：`node --test tests/bunny-world/*.test.mjs` 36 项。`node tests/bunny-world/festival.mjs --one 844-2 844-3 --film` 的 [双版日志](evidence/festival/festival.json)，[另八条路线](evidence/festival/others.json) 包括 568×320、667×375、390×844 触控模拟及 1366×768 键鼠，均检查按钮真实命中、无滚页、作品重进、主增益 0 / 恢复、单轮停播、模拟隐藏后旧音频上下文 closed、实点返回时 pagehide 清理。曾在桌面和矮屏碰到增益渐变未归零，已改主增益直切；竖持长简介挤出花园底栏，已精简。录像为独立 Edge 配置的 CDP 原时戳静音抽帧（最大帧隙 817 / 633 ms），不是音频听感、实体手机或正式版结论。
+- **既有玩法复验**：`coast-save / tide / coast / shores / shell-fit / garden-fit / inside / walk / life / lens`，各用 `node tests/bunny-world/文件名.mjs`。在并发负载下曾出现视口已变但 resize 尚未到、568×320 旋转后实际场景高为 138 的采样。改为先注册监听，等目标尺寸 resize 和两帧，不放宽原高度、命中及无滚页条件。再测 24 项横屏/全屏/往返和 48 次连续进出均通过。另过 `node tools/games.mjs check`、`node tests/hub.mjs`、`node tests/game.mjs` 和 `node tests/game.mjs --production`。
+
+---
+
 # 月港潮汐 · 海螺水族馆 / 星云画坊
 
 接 8241575124，父提交 `583cf37`。本批为可玩增量，不是合版或发布。`node tools/build.mjs` 后离线打开 `dist/play/兔兔对战/星际兔兔快递.html#game/bunny-world`。手机横屏优先；点击地图上的水族馆或画坊，兔兔沿可走路线到岸。也能用 WASD 或方向键从码头出发。沿花溪、露台外侧的深色木桥随时可走；浅金色石道受潮位影响。点「停步」或按 Esc 随时中断行走，地图只导航不代操作。

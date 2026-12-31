@@ -4,7 +4,16 @@ import assert from 'node:assert/strict';import {setTimeout as wait} from 'node:t
 const log=[];
 try{
  const b=await browser(url,568,320,true);
- async function size(width,height){await b.cdp('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});await wait(350)}
+ async function size(width,height){
+  // CDP 改完视口的回包可能先于浏览器 resize。只等真实事件和两帧，不等待任何布局断言变绿。
+  await b.run(`(()=>{
+   const match=()=>innerWidth===${width}&&innerHeight===${height};window.turnReady=false;
+   function done(){if(!match())return;removeEventListener('resize',done);requestAnimationFrame(()=>requestAnimationFrame(()=>window.turnReady=true))}
+   if(match())done();else addEventListener('resize',done);
+  })()`);
+  await b.cdp('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
+  await b.until(`window.turnReady&&innerWidth===${width}&&innerHeight===${height}`,6000);
+ }
  async function tap(sel){
   const p=await b.run(`(()=>{const a=document.querySelector('${sel}'),r=a.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,ok:r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&a.contains(document.elementFromPoint(x,y))&&!scrollY}})()`);
   assert.ok(p.ok,sel+' '+JSON.stringify(p));for(const [type,touchPoints] of [['touchStart',[{x:p.x,y:p.y}]],['touchEnd',[]]]){await b.cdp('Input.dispatchTouchEvent',{type,touchPoints});await wait(90)}

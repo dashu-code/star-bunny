@@ -1,0 +1,3070 @@
+[
+  {
+    "w": 568,
+    "h": 320,
+    "mode": 2,
+    "touch": true,
+    "log": [
+      {
+        "name": "map",
+        "x": 0,
+        "z": 2,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "piano",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "score",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "playing",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 0,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0.072
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "fire",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 1,
+          "loop": true,
+          "now": 1.112
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "launch",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 0.712,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 1.55,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 1.7706666666666666
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "garden",
+        "x": -7,
+        "z": -1.55,
+        "status": {
+          "beat": 0,
+          "frames": [
+            {
+              "i": 7,
+              "at": 7.55,
+              "id": 2
+            },
+            {
+              "i": 0,
+              "at": 8.05,
+              "id": 3
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 8.461333333333334
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "single",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": true,
+          "edit": -1,
+          "loop": false,
+          "now": 44.3707
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      }
+    ],
+    "off": 0,
+    "on": 0.7200000286102295,
+    "hiddenAudio": "closed",
+    "exit": {
+      "beat": -1,
+      "frames": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "active": false,
+      "amp": null,
+      "audio": null,
+      "muted": false,
+      "edit": -1,
+      "loop": true,
+      "now": 0.2906666666666667
+    }
+  },
+  {
+    "w": 568,
+    "h": 320,
+    "mode": 3,
+    "touch": true,
+    "log": [
+      {
+        "name": "map",
+        "x": 0,
+        "z": 2,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "piano",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "score",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "playing",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 0,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0.06133333333333333
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "fire",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 1,
+          "loop": true,
+          "now": 1.2213333333333334
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "launch",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 0.55,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 1.55,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 1.7413333333333334
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "garden",
+        "x": -7,
+        "z": -1.55,
+        "status": {
+          "beat": 0,
+          "frames": [
+            {
+              "i": 7,
+              "at": 7.55,
+              "id": 2
+            },
+            {
+              "i": 0,
+              "at": 8.05,
+              "id": 3
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 8.061333333333334
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      },
+      {
+        "name": "single",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": true,
+          "edit": -1,
+          "loop": false,
+          "now": 44.820800000000006
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 311
+        }
+      }
+    ],
+    "off": 0,
+    "on": 0.7200000286102295,
+    "hiddenAudio": "closed",
+    "exit": {
+      "beat": -1,
+      "frames": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "active": false,
+      "amp": null,
+      "audio": null,
+      "muted": false,
+      "edit": -1,
+      "loop": true,
+      "now": 0.33066666666666666
+    }
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "mode": 2,
+    "touch": true,
+    "log": [
+      {
+        "name": "map",
+        "x": 0,
+        "z": 2,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 786.109375
+        }
+      },
+      {
+        "name": "piano",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 791.703125
+        }
+      },
+      {
+        "name": "score",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 811.703125
+        }
+      },
+      {
+        "name": "playing",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 0,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0.09066666666666667
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 811.703125
+        }
+      },
+      {
+        "name": "fire",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 1,
+          "loop": true,
+          "now": 1.3706666666666667
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 811.703125
+        }
+      },
+      {
+        "name": "launch",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 4.552,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 5.672,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 5.672
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 805.3125
+        }
+      },
+      {
+        "name": "garden",
+        "x": -7,
+        "z": -1.55,
+        "status": {
+          "beat": 5,
+          "frames": [
+            {
+              "i": 3,
+              "at": 33.6,
+              "id": 20
+            },
+            {
+              "i": 5,
+              "at": 34.650666666666666,
+              "id": 6
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 34.650666666666666
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 835.3125
+        }
+      },
+      {
+        "name": "single",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": true,
+          "edit": -1,
+          "loop": false,
+          "now": 81.8473
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 786.109375
+        }
+      }
+    ],
+    "off": 0,
+    "on": 0.7200000286102295,
+    "hiddenAudio": "closed",
+    "exit": {
+      "beat": -1,
+      "frames": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "active": false,
+      "amp": null,
+      "audio": null,
+      "muted": false,
+      "edit": -1,
+      "loop": true,
+      "now": 1.2106666666666666
+    }
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "mode": 3,
+    "touch": true,
+    "log": [
+      {
+        "name": "map",
+        "x": 0,
+        "z": 2,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 786.109375
+        }
+      },
+      {
+        "name": "piano",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 791.703125
+        }
+      },
+      {
+        "name": "score",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 811.703125
+        }
+      },
+      {
+        "name": "playing",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 0,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0.2906666666666667
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 811.703125
+        }
+      },
+      {
+        "name": "fire",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 1,
+          "loop": true,
+          "now": 2.68
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 811.703125
+        }
+      },
+      {
+        "name": "launch",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 3,
+              "at": 2,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 2
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 805.3125
+        }
+      },
+      {
+        "name": "garden",
+        "x": -7,
+        "z": -1.55,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 36.96,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 37.58133333333333,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 37.89066666666667
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 835.3125
+        }
+      },
+      {
+        "name": "single",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": true,
+          "edit": -1,
+          "loop": false,
+          "now": 137.0601
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 786.109375
+        }
+      }
+    ],
+    "off": 0,
+    "on": 0.7200000286102295,
+    "hiddenAudio": "closed",
+    "exit": {
+      "beat": -1,
+      "frames": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "active": false,
+      "amp": null,
+      "audio": null,
+      "muted": false,
+      "edit": -1,
+      "loop": true,
+      "now": 1.5813333333333333
+    }
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "mode": 2,
+    "touch": true,
+    "log": [
+      {
+        "name": "map",
+        "x": 0,
+        "z": 2,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "piano",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "score",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "playing",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 0,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0.06133333333333333
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "fire",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 1,
+          "loop": true,
+          "now": 3.52
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "launch",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 0.6613333333333333,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 1.55,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 1.8213333333333332
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "garden",
+        "x": -7,
+        "z": -1.55,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 8.55,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 9.55,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 9.650666666666666
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "single",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": true,
+          "edit": -1,
+          "loop": false,
+          "now": 78.158
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      }
+    ],
+    "off": 0,
+    "on": 0.7200000286102295,
+    "hiddenAudio": "closed",
+    "exit": {
+      "beat": -1,
+      "frames": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "active": false,
+      "amp": null,
+      "audio": null,
+      "muted": false,
+      "edit": -1,
+      "loop": true,
+      "now": 0.33066666666666666
+    }
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "mode": 3,
+    "touch": true,
+    "log": [
+      {
+        "name": "map",
+        "x": 0,
+        "z": 2,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "piano",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "score",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "playing",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 0,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0.10133333333333333
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "fire",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 1,
+          "loop": true,
+          "now": 1.16
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "launch",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 0.55,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 1.55,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 1.7813333333333334
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "garden",
+        "x": -7,
+        "z": -1.55,
+        "status": {
+          "beat": 4,
+          "frames": [
+            {
+              "i": 3,
+              "at": 29.672,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 30.12
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      },
+      {
+        "name": "single",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": true,
+          "edit": -1,
+          "loop": false,
+          "now": 80.052
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 366
+        }
+      }
+    ],
+    "off": 0,
+    "on": 0.7200000286102295,
+    "hiddenAudio": "closed",
+    "exit": {
+      "beat": -1,
+      "frames": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "active": false,
+      "amp": null,
+      "audio": null,
+      "muted": false,
+      "edit": -1,
+      "loop": true,
+      "now": 1.392
+    }
+  },
+  {
+    "w": 1366,
+    "h": 768,
+    "mode": 2,
+    "touch": false,
+    "log": [
+      {
+        "name": "map",
+        "x": 0,
+        "z": 2,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "piano",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "score",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "playing",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 0,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0.37066666666666664
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "fire",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 1,
+          "loop": true,
+          "now": 4.2
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "launch",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 4.701333333333333,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 6.010666666666666,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 6.010666666666666
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "garden",
+        "x": -7,
+        "z": -1.55,
+        "status": {
+          "beat": 4,
+          "frames": [
+            {
+              "i": 3,
+              "at": 45.74133333333333,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 46.45066666666666
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "single",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": true,
+          "edit": -1,
+          "loop": false,
+          "now": 123.1285
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      }
+    ],
+    "off": 0,
+    "on": 0.7200000286102295,
+    "hiddenAudio": "closed",
+    "exit": {
+      "beat": -1,
+      "frames": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "active": false,
+      "amp": null,
+      "audio": null,
+      "muted": false,
+      "edit": -1,
+      "loop": true,
+      "now": 0
+    }
+  },
+  {
+    "w": 1366,
+    "h": 768,
+    "mode": 3,
+    "touch": false,
+    "log": [
+      {
+        "name": "map",
+        "x": 0,
+        "z": 2,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "piano",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 0
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "score",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "playing",
+        "x": -1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 0,
+          "frames": [],
+          "cursor": [
+            4,
+            2
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": 0,
+          "loop": true,
+          "now": 0.272
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "fire",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": false,
+          "edit": 1,
+          "loop": true,
+          "now": 1.76
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "launch",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": 3,
+          "frames": [
+            {
+              "i": 1,
+              "at": 0.55,
+              "id": 14
+            },
+            {
+              "i": 3,
+              "at": 1.6506666666666667,
+              "id": 20
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 1.8106666666666666
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "garden",
+        "x": -7,
+        "z": -1.55,
+        "status": {
+          "beat": 0,
+          "frames": [
+            {
+              "i": 0,
+              "at": 20.112,
+              "id": 3
+            }
+          ],
+          "cursor": [
+            7,
+            0
+          ],
+          "active": true,
+          "amp": 0.7200000286102295,
+          "audio": "running",
+          "muted": false,
+          "edit": -1,
+          "loop": true,
+          "now": 20.461333333333332
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      },
+      {
+        "name": "single",
+        "x": 1.46,
+        "z": 14.28,
+        "status": {
+          "beat": -1,
+          "frames": [],
+          "cursor": [
+            0,
+            0
+          ],
+          "active": false,
+          "amp": null,
+          "audio": null,
+          "muted": true,
+          "edit": -1,
+          "loop": false,
+          "now": 74.1811
+        },
+        "set": {
+          "tempo": 3,
+          "notes": [
+            2052,
+            128,
+            1,
+            0,
+            1024,
+            2,
+            16,
+            4
+          ],
+          "bursts": [
+            3,
+            14,
+            0,
+            20,
+            0,
+            6,
+            0,
+            2
+          ]
+        },
+        "layout": {
+          "bad": [],
+          "scrollY": 0,
+          "bottom": 693.15625
+        }
+      }
+    ],
+    "off": 0,
+    "on": 0.7200000286102295,
+    "hiddenAudio": "closed",
+    "exit": {
+      "beat": -1,
+      "frames": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "active": false,
+      "amp": null,
+      "audio": null,
+      "muted": false,
+      "edit": -1,
+      "loop": true,
+      "now": 0.072
+    }
+  }
+]
