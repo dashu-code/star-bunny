@@ -1,0 +1,265 @@
+{
+  "fixture": "defeat: spares=0 and party down + step; victory: original portResult at each stop; no route mutation",
+  "trips": [
+    [
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 1026632315,
+        "lap": 0,
+        "stage": 0,
+        "reason": "全队倒下",
+        "seat": 0,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "0"
+          }
+        ],
+        "expectedSkin": 0
+      },
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 1026632315,
+        "lap": 0,
+        "stage": 0,
+        "reason": "全队倒下",
+        "seat": 1,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "2"
+          }
+        ],
+        "expectedSkin": 2
+      }
+    ],
+    [
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 952273672,
+        "lap": 0,
+        "stage": 0,
+        "reason": "全队倒下",
+        "seat": 0,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "0"
+          },
+          {
+            "outcome": "lost",
+            "skin": "0"
+          }
+        ],
+        "expectedSkin": 0
+      },
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 952273672,
+        "lap": 0,
+        "stage": 0,
+        "reason": "全队倒下",
+        "seat": 1,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "2"
+          },
+          {
+            "outcome": "lost",
+            "skin": "2"
+          }
+        ],
+        "expectedSkin": 2
+      }
+    ],
+    [
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 313569326,
+        "lap": 0,
+        "stage": 5,
+        "reason": "",
+        "seat": 0,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "0"
+          },
+          {
+            "outcome": "lost",
+            "skin": "0"
+          },
+          {
+            "outcome": "won",
+            "skin": "0"
+          }
+        ],
+        "expectedSkin": 0
+      },
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 313569326,
+        "lap": 0,
+        "stage": 5,
+        "reason": "",
+        "seat": 1,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "2"
+          },
+          {
+            "outcome": "lost",
+            "skin": "2"
+          },
+          {
+            "outcome": "won",
+            "skin": "2"
+          }
+        ],
+        "expectedSkin": 2
+      }
+    ],
+    [
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 1660955057,
+        "lap": 0,
+        "stage": 5,
+        "reason": "",
+        "seat": 0,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "0"
+          },
+          {
+            "outcome": "lost",
+            "skin": "0"
+          },
+          {
+            "outcome": "won",
+            "skin": "0"
+          },
+          {
+            "outcome": "won",
+            "skin": "0"
+          }
+        ],
+        "expectedSkin": 0
+      },
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 1660955057,
+        "lap": 0,
+        "stage": 5,
+        "reason": "",
+        "seat": 1,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "2"
+          },
+          {
+            "outcome": "lost",
+            "skin": "2"
+          },
+          {
+            "outcome": "won",
+            "skin": "2"
+          },
+          {
+            "outcome": "won",
+            "skin": "2"
+          }
+        ],
+        "expectedSkin": 2
+      }
+    ],
+    [
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 693104908,
+        "lap": 1,
+        "stage": 0,
+        "reason": "全队倒下",
+        "seat": 0,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "0"
+          },
+          {
+            "outcome": "lost",
+            "skin": "0"
+          },
+          {
+            "outcome": "won",
+            "skin": "0"
+          },
+          {
+            "outcome": "won",
+            "skin": "0"
+          },
+          {
+            "outcome": "lost",
+            "skin": "0"
+          }
+        ],
+        "expectedSkin": 0
+      },
+      {
+        "match": "1677900ba7daa003bed92654",
+        "seed": 693104908,
+        "lap": 1,
+        "stage": 0,
+        "reason": "全队倒下",
+        "seat": 1,
+        "events": [
+          {
+            "outcome": "lost",
+            "skin": "2"
+          },
+          {
+            "outcome": "lost",
+            "skin": "2"
+          },
+          {
+            "outcome": "won",
+            "skin": "2"
+          },
+          {
+            "outcome": "won",
+            "skin": "2"
+          },
+          {
+            "outcome": "lost",
+            "skin": "2"
+          }
+        ],
+        "expectedSkin": 2
+      }
+    ]
+  ],
+  "films": [
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 12595,
+      "frames": 104,
+      "maxGap": 1783,
+      "bytes": 1590955
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 12590,
+      "frames": 104,
+      "maxGap": 1766,
+      "bytes": 1575418
+    }
+  ],
+  "rejoined": [],
+  "spectator": []
+}

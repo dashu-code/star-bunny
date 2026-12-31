@@ -19,11 +19,13 @@ async function check(ai,w,h,touch){
   await b.run(`${Q}.state().load.need=2`);await b.click(start);
   await round(0,false);await round(1,false);await round(ai?1:0,true);
   assert.equal(await b.run(`${Q}.record()`),rows+1);
-  await wait(1150);await b.shot(name+'-series');
+  // 先确认弹层进入，再实按跳过。CDP 抓取桌面 JPEG 偶尔比整个演出还慢，不能等截图传回才按键。
+  await b.until(`Number(${layer}?.style.opacity)===1`);await wait(780);
+  const capture=b.shot(name+'-series');await wait(130);
   assert.equal(await b.run(`${layer}?.dataset.outcome`),ai?'lost':'won');
   const act=await b.point(rematch,.5,.5,false).catch(()=>null);assert.equal(act,null);
   if(touch)await b.tap({x:w*.5,y:h*.7});else{await b.key('Space',true);await b.key('Space',false)}
-  await b.until(`!${layer}`);await wait(220);await b.run(`for(let i=0;i<6;i++)${Q}.refresh()`);
+  await capture;await b.until(`!${layer}`);await wait(220);await b.run(`for(let i=0;i<6;i++)${Q}.refresh()`);
   assert.equal(await b.run(`${Q}.state().mode`),'result');assert.equal(await b.run(`${Q}.record()`),rows+1);
   assert.equal(await b.run(`!!${layer}`),false);await b.shot(name+'-results');
   await b.run(`${Q}.state().load.need=1`);await b.click(rematch);await round(ai?0:1,true);

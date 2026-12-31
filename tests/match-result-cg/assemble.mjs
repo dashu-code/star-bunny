@@ -13,8 +13,8 @@ export function assemble(probe=false){
   const tag='// @part '+target;edit('entry/'+page+'.list',tag,pieces+tag);
   const begin=isParty?'function refresh(){':'function renderMenu(){';
   const actor=ai?`local(0,-5,-.35,1.55,()=>hull(skin,51));`:`rabbit(me,0,0,1,1,0,time,true,skin);`;
-  const mount=`const finalFlight=mountBunnyResult('${page}',(ctx,skin,time)=>{
-   const saved=g;try{g=ctx;${actor}}finally{g=saved}
+  const mount=`const finalFlight=mountBunnyResult('${page}',(ctx,skin,time,won)=>{
+   const saved=g;try{g=ctx;if(won||${ai}){${actor}}else headgear(skin,looks[skin][1],looks[skin][2],'#241d59')}finally{g=saved}
   }${isParty?',state=>partyRules[state.mode]?.cooperative===true':''});\n`;
   edit(target+'.js',begin,mount+begin);
   // 手动装配只插观察点。对局、结算、存档、输入及通信代码保持原样。
@@ -22,7 +22,7 @@ export function assemble(probe=false){
   else edit(target+'.js','recordMatch();','recordMatch();finalFlight(s,me,!online||paired,looks,joined);');
   if(probe){
    const file=isParty?'entry/party-loop.js':ai?'games/ai/view.js':'ui/duel.js';
-   const snapshot=isParty?`{state:()=>s,seat:()=>me,refresh,start,end,step,goLobby}`:`{state:()=>s,seat:()=>me,key:code=>keys.has(code),refresh:renderMenu,record:()=>book.rows.length,finish,startRound,update,mode}`;
+   const snapshot=isParty?`{state:()=>s,seat:()=>me,refresh,start,end,step,goLobby,portResult}`:`{state:()=>s,seat:()=>me,key:code=>keys.has(code),refresh:renderMenu,record:()=>book.rows.length,finish,startRound,update,mode}`;
    const path=join(dir,'src',file);writeFileSync(path,readFileSync(path,'utf8')+'\nwindow.__flightQA='+snapshot+';\n');
   }
  }

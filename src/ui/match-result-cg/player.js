@@ -59,16 +59,20 @@ function mountBunnyResult(page,actor,cooperative=()=>false){
   }
   return function updateResult(s,seat,connected,colors,duelJoined){
     try{
-      const party=page==='party',id=party?s.match:s.matchId;
+      const party=page==='party',id=party?bunnyPartyTrip(s):s.matchId;
       const member=party?s.p?.find(a=>a.i===seat):null;
-      if(party&&connected&&member?.id&&s.roster?.[seat]===member.id&&['count','play','rest'].includes(s.phase))joined=id;
+      const passenger=party?bunnyPassenger(s,seat,id):id;
+      if(party&&connected){
+        if(!passenger||s.phase==='lobby')joined='';
+        else if(['count','play','rest'].includes(s.phase))joined=passenger;
+      }
       const terminal=party?(s.phase==='end'||s.phase==='dock'&&['final','receipt'].includes(s.deck)):s.mode==='result';
-      if(!terminal||!connected){lastTerminal='';stop();return}
-      if(!id||lastTerminal===id)return;
-      const shot=bunnyResult(s,seat,page,connected,id===(party?joined:duelJoined),party&&cooperative(s));
+      if(!terminal||!connected||!passenger){lastTerminal='';stop();return}
+      if(lastTerminal===passenger)return;
+      const shot=bunnyResult(s,seat,page,connected,passenger===(party?joined:duelJoined),party&&cooperative(s));
       if(!shot)return;
-      lastTerminal=id;stop();if(!first(shot.id)||document.hidden)return;
-      shot.skin=party?member.skin:s.load.skins[seat];shot.colors=colors[shot.skin].slice(1,4);
+      lastTerminal=passenger;stop();if(!first(shot.id)||document.hidden)return;
+      shot.ship=page==='ai';shot.skin=party?member.skin:s.load.skins[seat];shot.colors=colors[shot.skin].slice(1,4);
       play(shot);
     }catch{stop()}
   };

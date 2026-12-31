@@ -47,7 +47,35 @@ function drawBunnyFlight(c,shot,progress,actor){
   }
   // 获胜：穿环、起跳、落在舱沿。战败：护盾开裂、失速翻身、缓冲舱接住再回弹。
   const bounce=Math.sin(15*ramp(.56,1))*Math.exp(-6*ramp(.56,1));
-  const x=won?-555+412*fly:-116-34*crash,y=won?178-68*fly:310-176*ease(.19,.56)+22*bounce;
+  const impact=Math.sin(Math.PI*ramp(.51,.69)),breath=ease(.71,.92);
+  // 耳尖在落舱后才垂下，双手抓住安全带，最后慢慢睁眼。头饰仍取本人皮肤。
+  function rescued(){
+    const fur=band(-60,106,white,'#e4edff','#bad0f1'),edge='#241d59';
+    oval(0,43,46,44,band(0,84,accent,glass,shade),edge,5);
+    for(const side of [-1,1])move(side*26,-52,side*(.29+1.84*ease(.18,.62)+.39*bounce),1,()=>{
+      oval(0,-37,21,53,fur,edge,5);oval(0,-42,11,36,'#ffadc0');oval(-3,-65,4,9,'#ffdfec');
+    });
+    move(0,-9+10*impact-6*breath,.13*(1-breath),1,()=>{
+      oval(0,-6,75,58,band(-65,114,white,accent,shade),edge,5);
+      oval(0,-5,66,51,band(-56,83,'#7978d6','#252653'),edge,3);
+      oval(6,-3,56,44,fur,edge,3);
+      for(const d of [-1,1]){
+        oval(6+d*33,12,10,5,'#ffa2b5');
+        move(6+d*21,-1,-d*.13,1,()=>{
+          if(breath<.22)path('M-8 -1 Q0 6 8 -1',null,edge,4);
+          else{oval(0,0,6.7,breath*8,edge);oval(2,-3,2,2,white)}
+          path(`M${d*-8} -15 q${d*5} 6 ${d*15} 5`,null,edge,3);
+        });
+      }
+      oval(6,8,3.5,2,'#ed7797');path('M-2 20 Q6 12 14 20',null,edge,3);
+      oval(-63,0,14,22,glass,edge,4);oval(-65,-3,7,15,accent);
+      c.save();c.translate(0,8);actor(c,skin,t*4,false,0);c.restore();
+    });
+    for(const d of [-1,1])move(0,0,0,1,()=>{
+      c.scale(d,1);path('M49 29L4 63L12 74L55 39Z',amber,edge,3);oval(37,47,15,14,fur,edge,4);
+    });
+  }
+  const x=won?-555+412*fly:-116-34*crash,y=won?178-68*fly:310-176*ease(.19,.56)+34*bounce;
   const k=won?.39+.61*fly:.77+.23*crash;
   move(x,y,won?-.31*(1-fly):.09*bounce,k,()=>{
     for(const d of [-1,1]){
@@ -60,10 +88,10 @@ function drawBunnyFlight(c,shot,progress,actor){
     oval(0,10,121,65,band(-57,92,white,'#6978a3'),ink,6);oval(0,-3,105,54,'#162847',ink,5);
     if(!won){oval(0,4,98,49,null,amber,6);flare(0,-39,88,'#f4995d')}
   });
-  const ax=won?x+25*jump:-116-34*crash,ay=won?y-72-98*jump:-91+168*crash+22*bounce;
+  const ax=won?x+25*jump:-116-34*crash,ay=won?y-72-98*jump:-91+165*crash+39*bounce+17*impact-7*breath;
   move(ax,ay,won?-.13-.35*jump:.47*(1-crash)+.14*bounce,won?k*.92:.84,()=>{
-    c.scale(1+(won?.07*jump:0),1+(won?.10*jump:-.13*bounce));
-    actor(c,skin,t*4,won,jump);
+    c.scale(1+(won?.07*jump:.15*impact),1+(won?.10*jump:-.19*impact-.09*bounce));
+    if(won||shot.ship)actor(c,skin,t*4,won,jump);else rescued();
   });
   move(x,y,won?-.31*(1-fly):.09*bounce,k,()=>{
     path('M-115 -18Q0 29 115 -18L101 55Q91 85 0 87Q-88 85 -101 55Z',band(-10,110,'#fffefc','#a7c3e4','#67749f'),ink,6);
@@ -80,6 +108,11 @@ function drawBunnyFlight(c,shot,progress,actor){
       star(xx,yy,4+i%5*3,[white,mint,amber,accent][i%4],t*3+i);
     }c.restore();
   }else{
+    if(impact>0){
+      c.save();c.globalAlpha=impact;
+      for(let j=0;j<3;j++)oval(x,y+78+j*12,145+58*ramp(.51,.69)-j*24,14+j*2,null,'#ffdfa2',4-j);
+      c.restore();
+    }
     for(let i=0;i<4;i++)star(-306+Math.cos(i*1.4+t*8)*29,-118+Math.sin(i*1.4+t*8)*15,5+i%2*4,amber);
   }
   move(211+73*(1-ease(.33,.61)),-29,0,1,()=>{

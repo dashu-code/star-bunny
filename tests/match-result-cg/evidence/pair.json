@@ -78,18 +78,18 @@
     {
       "width": 1080,
       "height": 608,
-      "duration": 17727,
-      "frames": 201,
-      "maxGap": 283,
-      "bytes": 2621160
+      "duration": 18316,
+      "frames": 189,
+      "maxGap": 450,
+      "bytes": 2685181
     },
     {
       "width": 844,
       "height": 390,
-      "duration": 17714,
-      "frames": 201,
-      "maxGap": 350,
-      "bytes": 1997922
+      "duration": 18260,
+      "frames": 195,
+      "maxGap": 617,
+      "bytes": 1854648
     }
   ],
   "sweep": [

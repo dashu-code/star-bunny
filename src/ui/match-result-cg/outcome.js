@@ -1,3 +1,17 @@
+// 远征的 match 标识房间内整场，点「新航程」并不会重建 match。
+// 每一趟的种子和深潜层在选枪、战斗、过站、签收期间不变；不能用 turn 或 stage。
+function bunnyPartyTrip(s){
+  if(!s?.match)return '';
+  if(s.mode!==8)return `party:${s.match}`;
+  const seed=s.v?.seed,lap=s.fight?.run?.lap;
+  if(!Number.isSafeInteger(seed)||seed<0||!Number.isSafeInteger(lap)||lap<0)return '';
+  return `party:${s.match}:rift:${seed}:${lap}`;
+}
+function bunnyPassenger(s,seat,trip){
+  if(!trip||!Number.isInteger(seat)||seat<0)return '';
+  const p=s.p?.find(a=>a.i===seat);
+  return p?.id&&s.roster?.[seat]===p.id?`${trip}:${seat}:${p.id}`:'';
+}
 // 只读协议适配：分数入账与演出彼此独立。没有明确输赢时宁可不播。
 function bunnyResult(s, seat, page, connected, participated, cooperative=false) {
   if(!s || !connected || !participated || s.paused || s.draw || !Number.isInteger(seat) || seat<0)return null;
@@ -8,8 +22,7 @@ function bunnyResult(s, seat, page, connected, participated, cooperative=false) 
     return {id:`${page}:${s.matchId}`,seat,won:s.winner===seat};
   }
   if(page!=='party'||!s.match||!Array.isArray(s.p))return null;
-  const p=s.p.find(a=>a.i===seat);
-  if(!p?.id||s.roster?.[seat]!==p.id)return null;
+  const id=bunnyPartyTrip(s);if(!bunnyPassenger(s,seat,id))return null;
   let won;
   if(s.phase==='end'&&[0,1,2,3,4,5].includes(s.mode)){
     if(!Array.isArray(s.winners)||s.winners.some(i=>!s.p.some(a=>a.i===i)))return null;
@@ -18,11 +31,11 @@ function bunnyResult(s, seat, page, connected, participated, cooperative=false) 
     if(s.mode===0||s.mode>=3){if(s.winners.length&& !s.p.every(a=>s.winners.includes(a.i)))return null;won=s.winners.length>0;}
     else {if(!s.winners.length)return null;won=s.winners.includes(seat);}
   }else if(s.phase==='dock'){
-    if(s.mode===8 && s.deck==='receipt')won=!s.failed;
+    if(s.mode===8 && s.deck==='receipt' && typeof s.failed==='string')won=!s.failed;
     else if((s.mode===6||s.mode===7)&&s.deck==='final'&&!s.failed)won=true;
     else return null; // 旧长篇单站失败可重试；不是整趟失败。
   }else return null;
-  return {id:`party:${s.match}`,seat,won};
+  return {id,seat,won};
 }
 function bunnyResultHistory(storage){
   const key='starBunny.ui.matchResult.v1',seen=new Set();

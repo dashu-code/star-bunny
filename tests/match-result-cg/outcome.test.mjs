@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const [read,history]=Function(readFileSync(new URL('../../src/ui/match-result-cg/outcome.js',import.meta.url),'utf8')+'; return [bunnyResult,bunnyResultHistory]')();
 const base={mode:'result',matchId:'dogstar',wins:[2,1],need:2,winner:0};
-const squad={phase:'end',match:'moon',mode:0,roster:[1,9,0],p:[{i:0,id:1},{i:1,id:9},{i:2,id:0}],winners:[0,1,2]};
+const squad={v:{seed:0},fight:{run:{lap:0}},phase:'end',match:'moon',mode:0,roster:[1,9,0],p:[{i:0,id:1},{i:1,id:9},{i:2,id:0}],winners:[0,1,2]};
 for(const page of ['ai','duel'])for(const [a,b,n] of [[1,0,1],[2,0,2],[2,1,2],[4,3,4]])test(page+' '+a+':'+b,()=>{
  for(const who of [0,1]){
   const s=Object.freeze({...base,winner:who,wins:who?[b,a]:[a,b],need:n});
@@ -32,4 +32,21 @@ test('重复快照、同页重连、刷新、下一场；存储出错独立降�
   const first=history(target);assert.ok(first('ai:1'));assert.ok(!first('ai:1'));assert.ok(first('ai:2'));assert.ok(!first('ai:1'));
  }
  assert.ok(!history(store)('ai:1'));assert.ok(history(store)('ai:3'));
+});
+
+test('同房每趟只播一次，新航程及深潜独立；重连、换房间和开箱不能制造新结果',()=>{
+ const s={...squad,mode:8,phase:'dock',deck:'receipt',failed:'全队倒下'};
+ const trip=patch=>read({...s,...patch},0,'party',true,true)?.id;
+ const first=history();const id=trip({});assert.ok(first(id));
+ assert.equal(trip({stage:5,turn:98,failed:''}),id);assert.ok(!first(trip({})));
+ assert.ok(first(trip({v:{seed:55}})));assert.ok(first(trip({fight:{run:{lap:1}}})));
+ for(const patch of [{v:undefined},{v:{seed:'0'}},{fight:{}},{fight:{run:{lap:-1}}},{failed:null},{roster:[0,9,0]}])assert.equal(trip(patch),undefined);
+ for(const deck of ['loot','fork','armory','chest','map','port'])assert.equal(trip({deck}),undefined);
+});
+test('同房换趟、换席、原席换人均不能沿用上一人的参战资格',()=>{
+ const observer=Function(readFileSync(new URL('../../src/ui/match-result-cg/outcome.js',import.meta.url),'utf8')+'; return (s,i)=>bunnyPassenger(s,i,bunnyPartyTrip(s))')();
+ const s={...squad,mode:8};const a=observer(s,0);assert.ok(a);
+ assert.equal(observer(s,2),'');assert.notEqual(observer(s,1),a);
+ assert.notEqual(observer({...s,v:{seed:55}},0),a);assert.notEqual(observer({...s,p:[{i:0,id:3}],roster:[3]},0),a);
+ assert.equal(observer({...s,stage:2,turn:333},0),a);
 });
