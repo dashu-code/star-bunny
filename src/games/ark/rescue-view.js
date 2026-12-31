@@ -14,7 +14,7 @@ function arkDeck(r,t,self){
    for(const sign of [-1,1])for(const v of [-1,1]){line(sign*149,v*83,sign*131,v*96,'#6a89a3',5);disk(sign*145,v*84,3,ink)}
    if(cold||hot>40)rr(-162,-100,324,200,16,c+(pulse>.5?'1e':'12'));
    text(arkRescue.names[j],-133,-77,23,'#edf8ff','left');text(Math.ceil(air)+'%',136,-77,20,c,'right');meter(28,-81,48,8,air/100,c);
-   const ax=-66;local(ax,6,0,1,()=>{
+   const ax=-87;local(ax,6,0,1,()=>{
     oval(0,29,62,17,'#040b2091');glow(0,1,65,c+'38');
     if(j===0){
      disk(0,0,44,steel,ink,4);disk(0,0,34,'#062944',c,4);oval(-8,-15,19,5,'#55d6ff63',null,1,-.4);
@@ -42,11 +42,11 @@ function arkDeck(r,t,self){
     }
    });
    const job=[r.leak?'补裂口':'气密正常',r.power===3?'双路供电':r.power===1?'水泵供电':'引擎供电',r.load?'升压 '+Math.floor(r.charge)+'%':'装件 '+r.engine+'/2','库存 '+r.stock,lit?'注水 +12':'等待供电',r.fuse?'已接通':'冷却复位'][j];
-   text(job,65,22,22,c);
-   if(!r.done&&j===goal&&p){
-    rr(-151,62,302,17,8,'#051a31');rr(-146,68,292,5,3,amber);
-    local(0,63+4*pulse,0,1,()=>path('M-15 -14L0 0 15 -14',null,'#ffe998',6));
-   }
+   // 设备状态置于独立的舱底铭牌；四人聚在机台前也能读到供电和进度。
+   const active=!r.done&&j===goal&&p;
+   rr(-120,49,240,39,12,active?'#44313a':'#09182c',active?amber:steel,active?3:2);
+   text(job,0,68,23,active?'#fff1b9':lit?c:'#bfd0e7');
+   if(active)for(const side of [-1,1])local((94-6*pulse)*side,68,0,side,()=>path('M5 -10L-6 0 5 10',null,'#ffe998',5));
    if(hot>0){
     for(let i=0;i<4;i++)local(10+i*21,-3,0,.5+hot/185+.06*Math.sin(t*8+i),()=>{
      path('M0 0C-38 -6 -15 -25 -23 -36L-8 -28Q-1 -45 -2 -59Q32 -24 17 -7Z','#ff6845');path('M2 0Q-13 -6 0 -32Q20 -2 2 0','#ffed8a');
@@ -67,13 +67,15 @@ function arkDeck(r,t,self){
   const player=s.p[i],color=inks[player.i];
   // 多人同时接触机台时只扇开头像，脚底锚点仍在真实操作位置；不改变判定。
   const group=r.crew.filter(o=>Math.hypot(o.x-q.x,o.y-q.y)<54);
-  const x=q.x+(group.indexOf(q)-(group.length-1)/2)*58,y=q.y;
+    const center=pos(room(q.x,q.y))[0],spread=(group.length-1)*32;
+  const anchor=group.length>1?Math.max(center-126+spread,Math.min(center+126-spread,q.x)):q.x;
+  const x=anchor+group.indexOf(q)*64-spread,y=q.y;
   if(Math.abs(x-q.x)>2){line(q.x,q.y+27,x,y+21,color,3);disk(q.x,q.y+27,5,color)}
   oval(x,y+20,32,11,'#051732a0',color,i===self?4:2);
   if(q.flash>0)disk(x,y,35+(1-q.flash/.6)*32,null,color+'99',3);
   rabbit(player.i,x,y-.5+Math.sin(t*4+i)*2,.4,1,0,t,true,player.skin);
   if(q.part){rr(x+10,y+4,27,22,4,'#faab56',ink,3);rr(x+20,y+4,6,22,1,'#ffe9a9')}
-  const y0=y<169?y+37:y-63;rr(x-28,y0-11,56,23,8,'#071325e8');text((player.i+1)+'P'+(i===self?' 你':q.bot?' AI':''),x,y0,17,color);
+  const y0=y<169?y+37:y-57;rr(x-28,y0-11,56,23,8,'#071325e8');text((player.i+1)+'P'+(i===self?' 你':q.bot?' AI':''),x,y0,17,color);
  }
  rr(0,0,W,90,0,ink);text('方舟抢修',68,44,32,'#fff','left');
  text('氧气',326,45,23,sky);meter(364,37,157,15,r.air/100,r.air<30?warning:mint);
