@@ -1,0 +1,119 @@
+{
+  "fixture": "original match, finish(i) only for round outcome",
+  "rounds": [
+    [
+      {
+        "mode": "break",
+        "wins": [
+          1,
+          0
+        ],
+        "seat": 0,
+        "outcome": "",
+        "rows": 0,
+        "skin": 0
+      },
+      {
+        "mode": "break",
+        "wins": [
+          1,
+          0
+        ],
+        "seat": 1,
+        "outcome": "",
+        "rows": 0,
+        "skin": 1
+      }
+    ],
+    [
+      {
+        "mode": "break",
+        "wins": [
+          1,
+          1
+        ],
+        "seat": 0,
+        "outcome": "",
+        "rows": 0,
+        "skin": 0
+      },
+      {
+        "mode": "break",
+        "wins": [
+          1,
+          1
+        ],
+        "seat": 1,
+        "outcome": "",
+        "rows": 0,
+        "skin": 1
+      }
+    ],
+    [
+      {
+        "mode": "result",
+        "wins": [
+          2,
+          1
+        ],
+        "seat": 0,
+        "outcome": "won",
+        "rows": 1,
+        "skin": 0
+      },
+      {
+        "mode": "result",
+        "wins": [
+          2,
+          1
+        ],
+        "seat": 1,
+        "outcome": "lost",
+        "rows": 1,
+        "skin": 1
+      }
+    ]
+  ],
+  "films": [
+    {
+      "width": 1080,
+      "height": 608,
+      "duration": 17727,
+      "frames": 201,
+      "maxGap": 283,
+      "bytes": 2621160
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 17714,
+      "frames": 201,
+      "maxGap": 350,
+      "bytes": 1997922
+    }
+  ],
+  "sweep": [
+    {
+      "mode": "result",
+      "wins": [
+        0,
+        2
+      ],
+      "seat": 0,
+      "outcome": "lost",
+      "rows": 2,
+      "skin": 0
+    },
+    {
+      "mode": "result",
+      "wins": [
+        0,
+        2
+      ],
+      "seat": 1,
+      "outcome": "won",
+      "rows": 2,
+      "skin": 1
+    }
+  ]
+}
