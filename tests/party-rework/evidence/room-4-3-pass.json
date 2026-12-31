@@ -1,0 +1,160 @@
+{
+  "id": 3,
+  "grade": 1,
+  "match": "e5b91c2b2f3cb8b80f528454",
+  "maps": [
+    {
+      "level": 4,
+      "path": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "level": 5,
+      "path": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "level": 6,
+      "path": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "outcome": [
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "两船安全到达，三段航线已贯通",
+      "points": [
+        330,
+        330,
+        330,
+        330
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "e5b91c2b2f3cb8b80f528454",
+          "seat": 0,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "e5b91c2b2f3cb8b80f528454",
+          "seat": 1,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "e5b91c2b2f3cb8b80f528454",
+          "seat": 2,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "e5b91c2b2f3cb8b80f528454",
+          "seat": 3,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "两船安全到达，三段航线已贯通",
+      "points": [
+        330,
+        330,
+        330,
+        330
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "e5b91c2b2f3cb8b80f528454",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "两船安全到达，三段航线已贯通",
+      "points": [
+        330,
+        330,
+        330,
+        330
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "e5b91c2b2f3cb8b80f528454",
+          "seat": 2,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "两船安全到达，三段航线已贯通",
+      "points": [
+        330,
+        330,
+        330,
+        330
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "e5b91c2b2f3cb8b80f528454",
+          "seat": 3,
+          "result": "won"
+        }
+      ]
+    }
+  ],
+  "maxPacket": 2469,
+  "movies": []
+}

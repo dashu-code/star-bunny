@@ -1,0 +1,347 @@
+{
+  "count": 2,
+  "real": true,
+  "rounds": [
+    {
+      "id": 0,
+      "grade": 2,
+      "match": "6c783a00587a1229f182ed89",
+      "outcome": [
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "引擎满压，方舟脱险",
+          "points": [
+            30,
+            30
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 0,
+              "match": "6c783a00587a1229f182ed89",
+              "seat": 0,
+              "result": "won"
+            },
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 0,
+              "match": "6c783a00587a1229f182ed89",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        },
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "引擎满压，方舟脱险",
+          "points": [
+            30,
+            30
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 0,
+              "match": "6c783a00587a1229f182ed89",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        }
+      ],
+      "maxPacket": 1787,
+      "movies": []
+    },
+    {
+      "id": 3,
+      "grade": 2,
+      "match": "25a6c33d8966efa03e9d35e9",
+      "maps": [
+        {
+          "level": 11,
+          "path": [
+            0,
+            2,
+            3,
+            5,
+            7
+          ]
+        },
+        {
+          "level": 8,
+          "path": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6
+          ]
+        },
+        {
+          "level": 9,
+          "path": [
+            0,
+            3,
+            5,
+            6
+          ]
+        }
+      ],
+      "outcome": [
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "两船安全到达，三段航线已贯通",
+          "points": [
+            300,
+            300
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "25a6c33d8966efa03e9d35e9",
+              "seat": 0,
+              "result": "won"
+            },
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "25a6c33d8966efa03e9d35e9",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        },
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "两船安全到达，三段航线已贯通",
+          "points": [
+            300,
+            300
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "25a6c33d8966efa03e9d35e9",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        }
+      ],
+      "maxPacket": 1721,
+      "movies": []
+    },
+    {
+      "id": 4,
+      "grade": 2,
+      "match": "0857c5dc4b8a7fbf023292ee",
+      "orders": [
+        {
+          "seat": 0,
+          "move": 1,
+          "stars": 0,
+          "water": 7
+        },
+        {
+          "seat": 1,
+          "move": 2,
+          "stars": 0,
+          "water": 3
+        },
+        {
+          "seat": 0,
+          "move": 3,
+          "stars": 1,
+          "water": 6
+        },
+        {
+          "seat": 1,
+          "move": 4,
+          "stars": 3,
+          "water": 8
+        },
+        {
+          "seat": 0,
+          "move": 5,
+          "stars": 3,
+          "water": 5
+        },
+        {
+          "seat": 1,
+          "move": 6,
+          "stars": 3,
+          "water": 2
+        },
+        {
+          "seat": 0,
+          "move": 7,
+          "stars": 6,
+          "water": 5
+        },
+        {
+          "seat": 1,
+          "move": 8,
+          "stars": 7,
+          "water": 11
+        },
+        {
+          "seat": 0,
+          "move": 9,
+          "stars": 7,
+          "water": 10
+        },
+        {
+          "seat": 1,
+          "move": 10,
+          "stars": 7,
+          "water": 9
+        },
+        {
+          "seat": 0,
+          "move": 11,
+          "stars": 7,
+          "water": 7
+        },
+        {
+          "seat": 1,
+          "move": 12,
+          "stars": 13,
+          "water": 5
+        }
+      ],
+      "outcome": [
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "花市订单完成 · 13 / 11 星",
+          "points": [
+            158,
+            222
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "0857c5dc4b8a7fbf023292ee",
+              "seat": 0,
+              "result": "won"
+            },
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "0857c5dc4b8a7fbf023292ee",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        },
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "花市订单完成 · 13 / 11 星",
+          "points": [
+            158,
+            222
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "0857c5dc4b8a7fbf023292ee",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        }
+      ],
+      "maxPacket": 2460,
+      "movies": []
+    },
+    {
+      "id": 5,
+      "grade": 2,
+      "match": "00b84e51085c8d847487c72d",
+      "beats": {
+        "hits": 99,
+        "count": 99,
+        "passes": 15,
+        "noise": 0,
+        "holds": 8,
+        "ages": [
+          0,
+          70
+        ]
+      },
+      "outcome": [
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "合奏达成 · 命中 99 / 99 · 交接 15 · 最大连击 99",
+          "points": [
+            572,
+            487
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 5,
+              "match": "00b84e51085c8d847487c72d",
+              "seat": 0,
+              "result": "won"
+            },
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 5,
+              "match": "00b84e51085c8d847487c72d",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        },
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "合奏达成 · 命中 99 / 99 · 交接 15 · 最大连击 99",
+          "points": [
+            572,
+            487
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 5,
+              "match": "00b84e51085c8d847487c72d",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        }
+      ],
+      "maxPacket": 1949,
+      "movies": []
+    }
+  ]
+}

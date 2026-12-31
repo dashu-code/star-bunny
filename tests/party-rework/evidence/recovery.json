@@ -1,0 +1,31 @@
+{
+  "fixture": "shorten the remaining timer for loss; reconnect through real room.cs; no game state edits for actions",
+  "modes": [
+    {
+      "mode": 5,
+      "match": "1c6d088696dc5ba3aeb6263c",
+      "again": "8515f1d9f90099f5864bd12c",
+      "epoch": 1
+    },
+    {
+      "mode": 4,
+      "match": "e341867fa836b54653798b19",
+      "again": "da9bf9125b4e1f5f44a2fcfd",
+      "epoch": 1
+    },
+    {
+      "mode": 3,
+      "match": "3f67286ef8d1c1f59d48024f",
+      "again": "6e099d99f7d44a702e357e62",
+      "epoch": 1
+    },
+    {
+      "mode": 0,
+      "match": "f97987f67f32802788cd110c",
+      "again": "ff0a6b57b5fd4afcc5325597",
+      "epoch": 1
+    }
+  ],
+  "calibration": "节奏校准 47 ms",
+  "measuredAgeMs": 188
+}

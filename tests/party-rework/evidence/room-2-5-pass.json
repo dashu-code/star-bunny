@@ -1,0 +1,84 @@
+{
+  "id": 5,
+  "grade": 1,
+  "match": "fc35398eeaeee2c97151aad3",
+  "beats": {
+    "hits": 75,
+    "count": 75,
+    "passes": 7,
+    "noise": 0,
+    "holds": 8,
+    "ages": [
+      0,
+      55
+    ]
+  },
+  "outcome": [
+    {
+      "winners": [
+        0,
+        1
+      ],
+      "reason": "合奏达成 · 命中 75 / 75 · 交接 7 · 最大连击 75",
+      "points": [
+        365,
+        420
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "fc35398eeaeee2c97151aad3",
+          "seat": 0,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "fc35398eeaeee2c97151aad3",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1
+      ],
+      "reason": "合奏达成 · 命中 75 / 75 · 交接 7 · 最大连击 75",
+      "points": [
+        365,
+        420
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "fc35398eeaeee2c97151aad3",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    }
+  ],
+  "maxPacket": 1922,
+  "movies": [
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 42274,
+      "frames": 500,
+      "maxGap": 512,
+      "bytes": 7603428
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 42274,
+      "frames": 475,
+      "maxGap": 683,
+      "bytes": 7247348
+    }
+  ]
+}

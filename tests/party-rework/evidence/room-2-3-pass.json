@@ -1,0 +1,105 @@
+{
+  "id": 3,
+  "grade": 1,
+  "match": "a21acc638f48ca2e8a72ce6f",
+  "maps": [
+    {
+      "level": 4,
+      "path": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "level": 5,
+      "path": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "level": 6,
+      "path": [
+        0,
+        3,
+        5,
+        6
+      ]
+    }
+  ],
+  "outcome": [
+    {
+      "winners": [
+        0,
+        1
+      ],
+      "reason": "两船安全到达，三段航线已贯通",
+      "points": [
+        330,
+        330
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "a21acc638f48ca2e8a72ce6f",
+          "seat": 0,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "a21acc638f48ca2e8a72ce6f",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1
+      ],
+      "reason": "两船安全到达，三段航线已贯通",
+      "points": [
+        330,
+        330
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "a21acc638f48ca2e8a72ce6f",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    }
+  ],
+  "maxPacket": 1629,
+  "movies": [
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 19558,
+      "frames": 225,
+      "maxGap": 516,
+      "bytes": 1688556
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 19557,
+      "frames": 207,
+      "maxGap": 583,
+      "bytes": 1726530
+    }
+  ]
+}

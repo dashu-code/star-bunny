@@ -1,0 +1,139 @@
+{
+  "id": 5,
+  "grade": 1,
+  "match": "66c76a842fbaa98faacf075c",
+  "beats": {
+    "hits": 77,
+    "count": 77,
+    "passes": 7,
+    "noise": 0,
+    "holds": 8,
+    "ages": [
+      0,
+      104,
+      88,
+      103
+    ]
+  },
+  "outcome": [
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "合奏达成 · 命中 77 / 77 · 交接 7 · 最大连击 77",
+      "points": [
+        205,
+        200,
+        225,
+        175
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "66c76a842fbaa98faacf075c",
+          "seat": 0,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "66c76a842fbaa98faacf075c",
+          "seat": 1,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "66c76a842fbaa98faacf075c",
+          "seat": 2,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "66c76a842fbaa98faacf075c",
+          "seat": 3,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "合奏达成 · 命中 77 / 77 · 交接 7 · 最大连击 77",
+      "points": [
+        205,
+        200,
+        225,
+        175
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "66c76a842fbaa98faacf075c",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "合奏达成 · 命中 77 / 77 · 交接 7 · 最大连击 77",
+      "points": [
+        205,
+        200,
+        225,
+        175
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "66c76a842fbaa98faacf075c",
+          "seat": 2,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "合奏达成 · 命中 77 / 77 · 交接 7 · 最大连击 77",
+      "points": [
+        205,
+        200,
+        225,
+        175
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 5,
+          "match": "66c76a842fbaa98faacf075c",
+          "seat": 3,
+          "result": "won"
+        }
+      ]
+    }
+  ],
+  "maxPacket": 2923,
+  "movies": []
+}
