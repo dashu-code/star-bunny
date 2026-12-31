@@ -1,0 +1,69 @@
+{
+  "hash": {
+    "before": "b352ca894d663cf2abeda216dcadd8394717a1d0a7c18906bb8aac8b25f82608",
+    "after": "6836c59837a9a7218c39a2c43006b76f6c06d86a8baae363e6c26582b1651425"
+  },
+  "viewport": [
+    844,
+    390
+  ],
+  "method": "Edge headless SwiftShader, mobile emulation, DPR 1. Active RAF gaps in ms. No film.",
+  "runs": [
+    {
+      "name": "before",
+      "mode": 2,
+      "times": [
+        5649,
+        5479,
+        5611,
+        5474
+      ],
+      "count": 231,
+      "p50": 96.8,
+      "p95": 143,
+      "over50": 226
+    },
+    {
+      "name": "after",
+      "mode": 2,
+      "times": [
+        6898,
+        7070,
+        6760,
+        3575
+      ],
+      "count": 253,
+      "p50": 106.7,
+      "p95": 150.9,
+      "over50": 181
+    },
+    {
+      "name": "after",
+      "mode": 3,
+      "times": [
+        6865,
+        6823,
+        6912,
+        6797
+      ],
+      "count": 230,
+      "p50": 121.3,
+      "p95": 131.8,
+      "over50": 229
+    },
+    {
+      "name": "before",
+      "mode": 3,
+      "times": [
+        6450,
+        6423,
+        6450,
+        6433
+      ],
+      "count": 231,
+      "p50": 112.7,
+      "p95": 157.8,
+      "over50": 227
+    }
+  ]
+}

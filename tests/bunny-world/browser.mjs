@@ -24,8 +24,11 @@ async function browser(url,width,height,mobile) {
     tab=list.find(o=>o.type==='page'&&o.url.startsWith('file:'));await wait(100);
   }
   const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise((ok,fail)=>{ws.onopen=ok;ws.onerror=fail;});
-  const dialogs=[];let id=0;const calls=new Map();ws.onmessage=e=>{
+  const dialogs=[];let id=0,frame;const calls=new Map();ws.onmessage=e=>{
     const msg=JSON.parse(e.data);
+    if(msg.method==='Page.screencastFrame'){
+      void cdp('Page.screencastFrameAck',{sessionId:msg.params.sessionId});frame?.(msg.params);
+    }
     if(msg.method==='Page.javascriptDialogOpening'){
       const accept=dialogs.shift();if(msg.params.type!=='confirm'||accept===undefined)errors.push('意外弹窗');
       void cdp('Page.handleJavaScriptDialog',{accept:accept===true});
@@ -66,7 +69,7 @@ async function browser(url,width,height,mobile) {
     }
     if(selector.includes('data-go'))await arrived();
   };
-  return {run,click,until,snap,cdp,tap,arrived,dialogs};
+  return {run,click,until,snap,cdp,tap,arrived,dialogs,onFrame(fn){frame=fn;}};
 }
 const url=pathToFileURL(join(process.cwd(),'dist/play/兔兔对战/星际兔兔快递.html')).href+'#game/bunny-world';
 const home=`JSON.parse(localStorage.getItem('starBunny.game.v1.bunny-world.home'))`;

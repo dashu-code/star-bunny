@@ -1,0 +1,57 @@
+{
+  "previous": "db7c71bdb10737bd481b768075c32ece816a016d",
+  "results": [
+    {
+      "spacing": 0.05,
+      "mask": false,
+      "before": {
+        "area": 138.93,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 220.76,
+        "isolated": 1.05
+      },
+      "ratio": 1.589
+    },
+    {
+      "spacing": 0.05,
+      "mask": true,
+      "before": {
+        "area": 138.29,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 210.3625,
+        "isolated": 1.05
+      },
+      "ratio": 1.5212
+    },
+    {
+      "spacing": 0.025,
+      "mask": false,
+      "before": {
+        "area": 139.030625,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 220.665,
+        "isolated": 1.05
+      },
+      "ratio": 1.5872
+    },
+    {
+      "spacing": 0.025,
+      "mask": true,
+      "before": {
+        "area": 138.390625,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 210.433125,
+        "isolated": 1.05
+      },
+      "ratio": 1.5206
+    }
+  ]
+}

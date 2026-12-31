@@ -35,9 +35,9 @@ async function life(b,mobile){
   for(const [x,z] of [[1.31,-1.49],[.68,-.51],[2,-.47]])await ground(x,z);
   const sky=(await read()).stars;assert.deepEqual(sky,[4,3,5]);await wait(280);assert.deepEqual((await read()).stars,sky);
   await step('stars',true);await ground(.68,-.51);assert.deepEqual((await read()).stars,[4,5]);await click('.undo');assert.deepEqual((await read()).stars,sky);
-  await go(1);await walk(0);await act('sit');assert.equal((await read()).rest,0);await step('couch',true);
+  await go(1);assert.ok(await b.run(`!document.querySelector(".context [data-walk]")`));await ground(5.27,-3.24,.53);assert.ok(nearby(await read(),0));await act('sit');assert.equal((await read()).rest,0);await step('couch',true);
   await mode(mobile?2:3);await step('couch-flip',!mobile);await act('rise');assert.equal((await read()).rest,-1);
-  await go(1);await walk(1);await act('sleep');assert.equal((await read()).rest,1);await step('sleep',true);await act('rise');
+  await go(1);assert.ok(await b.run(`!document.querySelector(".context [data-walk]")`));await ground(8.77,-3.49,.43);assert.ok(nearby(await read(),1));await act('sleep');assert.equal((await read()).rest,1);await step('sleep',true);await act('rise');
   await go(1);await act('plan');await act('furn',2);
   await ground(7,-1.39,.15);assert.ok(await b.run(`document.querySelector('[data-act="apply"]').disabled`));
   await ground(5.78,-1.79,.15);await act('spin');await step('preview',!mobile);await act('apply');
