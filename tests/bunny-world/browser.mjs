@@ -46,7 +46,12 @@ async function browser(url,width,height,mobile) {
     throw Error('界面未到达目标：'+exp+' / '+await run('document.body.innerText.slice(0,300)'));
   };
   const arrived=async()=>until('!document.querySelector(".bw [data-going]")');
+  async function reveal(selector,touch){
+    if(!['.clear','.undo','.reset'].includes(selector))return;
+    if(await run(`!!document.querySelector('.more')?.getClientRects().length&&!document.querySelector('${selector}').getClientRects().length`))await (touch?tap:click)('.more');
+  }
   const click=async selector=>{
+    await reveal(selector,false);
     const el=`document.querySelector(${JSON.stringify(selector)})`;await until(`!!${el}`);
     await run(`${el}.click()`);if(selector.includes("data-go"))await arrived();await wait(180);
   };
@@ -62,6 +67,7 @@ async function browser(url,width,height,mobile) {
   if(mobile) await cdp('Emulation.setTouchEmulationEnabled',{enabled:true});
   await until('!!document.querySelector(".bw .ink")');
   const tap=async(selector,other=selector)=>{
+    await reveal(selector,true);
     const point=async sel=>run(`(()=>{const el=document.querySelector('${sel}');el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})()`);
     const a=await point(selector),b=await point(other);
     for(const [type,touchPoints] of [['touchStart',[a]],['touchMove',[b]],['touchEnd',[]]]){

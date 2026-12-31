@@ -459,7 +459,14 @@ export default function mount({root,store}) {
     .bw .swatch[aria-pressed=true]:after{content:'✦';color:#161734;font-size:18px}.bw .swatch:focus-visible{box-shadow:0 0 0 3px #ffda84}
     .bw .plots{position:absolute;bottom:calc(100% + 6px);right:8px;display:grid;grid-template-columns:repeat(5,39px);touch-action:none;gap:4px;background:#101e35f2;border:1px solid #517899;padding:8px;border-radius:14px;box-shadow:0 8px 24px #12214550}
     .bw .plots button{font-size:21px;padding:0;line-height:1;color:var(--tone);touch-action:none}.bw .plots button.current{border-color:#fff5a3}
-    .bw .clear{color:#ffc2ae}
+    .bw .clear{color:#ffc2ae}.bw .more{display:none}
+    @media(max-height:510px) and (orientation:landscape){
+      .bw .actions{flex:none;flex-wrap:nowrap}.bw .actions .more{display:block;min-width:46px}
+      .bw .actions .manage{position:absolute;right:5px;bottom:calc(100% + 5px);padding:6px;gap:5px;flex-wrap:nowrap;z-index:6;background:#101e35fa;border:1px solid #698aa8;border-radius:16px;box-shadow:0 6px 20px #0814306b}
+      .bw .more[aria-expanded=false]+.manage{display:none}
+      .bw .actions .manage button{padding:6px 11px;min-height:44px;font-size:13px}
+      .bw .actions .more[aria-expanded=true]{background:#9cf2df;color:#122d39}
+    }
     .bw .context{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%}
     .bw .context .print{position:static;width:70px;height:42px;border:2px solid #ffe9bb;border-radius:5px;transform:rotate(-3deg);margin:0 5px 0 2px;box-shadow:0 3px 7px #081430}
     .bw .context b,.bw .verse{font-size:14px;color:#ffe8b6}.bw .way{background:#192f4b;color:#baf2f1}.bw .way:before{content:'↗ ';color:#88decf}
@@ -499,18 +506,32 @@ export default function mount({root,store}) {
     }
     @media(max-width:630px){.bw .atlas{right:121px;top:9px}.bw .tag{padding:7px 9px}.bw .bar{flex-wrap:nowrap}}
     @media(max-height:510px) and (orientation:landscape){
-      main:has(>.bw){position:relative}
+      main:has(>#localRoot.bw){position:relative;margin:3px auto}
       main:has(>.bw)>header{position:absolute;left:7px;top:5px;z-index:4}
       main:has(>.bw)>header h1{display:none}
       main:has(>.bw)>header a{display:grid;place-items:center;min-height:44px;padding:4px 11px;font-size:13px}
-      .bw .tag{margin-left:78px}
+      .bw .tag{margin-left:110px}
       .bw .atlas{right:122px;top:9px}.bw .zoom{top:63px;grid-template-columns:44px 44px;opacity:.9}
-      .bw .view{height:calc(100svh - 132px);min-height:174px}.bw .modes,.bw .walk{padding:1px;gap:2px}
+      .bw .view{height:calc(100svh - 132px - var(--bw-head,0px));min-height:138px}.bw .modes,.bw .walk{padding:1px;gap:2px}
       .bw .walk button{padding:3px 7px}.bw .strip{min-height:44px}.bw .line{font-size:11px}
       .bw .help{line-height:16px}.bw .pocket{font-size:12px}.bw .garden{gap:3px}.bw .actions{margin-left:auto}
       .bw .tools{gap:3px}.bw .colors{padding:0}.bw .zoom button{padding:2px}.bw .actions .reset{padding:5px}
     }
 
+    @media(max-height:510px) and (orientation:landscape){
+      .bw .line{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px}
+      .bw .walk{grid-area:auto;justify-self:center}.bw .context{width:auto;gap:4px}
+      .bw .save,.bw .pocket,.bw .help{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+      .bw .help{min-height:16px}.bw .dock{padding:3px 5px;gap:2px}
+      .bw .strip{gap:3px;align-items:center}.bw .zoom{top:54px;gap:2px}
+    }
+    @media(max-height:510px) and (orientation:landscape) and (max-width:735px){
+      .bw .line{font-size:10px}.bw .pocket{font-size:11px}.bw .actions,.bw .tools,.bw .strip,.bw .garden{gap:1px}
+      .bw .actions button,.bw .garden button,.bw .context button,.bw .actions .reset{padding:3px;font-size:11px}
+      .bw .garden,.bw .strip,.bw .context{flex-wrap:nowrap;min-width:0}.bw .garden{justify-content:start}.bw .garden>.tools{flex-wrap:nowrap}
+      .bw .garden>.tools{flex-shrink:0}.bw .context{overflow-x:auto;justify-content:start}.bw .context>*{flex:none}
+      .bw .strip{min-height:44px}.bw .walk button{padding:3px 5px}.bw .zoom{top:51px}
+    }
   </style>
   <div class="view"><canvas class="sky"></canvas><canvas class="space" hidden></canvas><canvas class="ink" tabindex="0" aria-label="月港小径，点地面移动，进入花园按 G 定位画笔"></canvas>
     <div class="bar"><span class="tag"><b>✦</b> <span class="place"></span></span><div class="modes"><button data-mode="2">2D</button><button data-mode="3">3D</button></div></div>
@@ -528,7 +549,8 @@ export default function mount({root,store}) {
         <div class="plots" hidden>${beds.map((_,i)=>`<button data-bed="${i}" aria-label="花格 ${i+1}"></button>`).join('')}</div>
       </div>
       <div class="context"></div>
-      <div class="tools actions"><button class="go vase" hidden></button><button class="undo">撤销</button><button class="clear" hidden>清空花圃</button><button class="reset">重置家园</button></div>
+      <div class="tools actions"><button class="go vase" hidden></button><button class="more" aria-expanded="false" aria-controls="bw-management">更多</button>
+        <div class="tools manage" id="bw-management" role="group" aria-label="家园管理"><button class="undo">撤销</button><button class="clear" hidden>清空花圃</button><button class="reset">重置家园</button></div></div>
     </div>
     <span class="help" aria-live="polite"></span>
   </div>`;
@@ -800,9 +822,20 @@ export default function mount({root,store}) {
   function rotate(delta){s.yaw=(s.yaw+delta)%tau;dirty=true;queueSave();}
   function zoom(delta){s.zoom=clamp(s.zoom+delta,.75,1.6);dirty=true;queueSave();}
   function choose(n){s.shade=n;tool='grow';flash='';update();save();}
+  const more=$('.more'),manage=$('.manage');
+  function manageMenu(open,refocus=false){
+    more.setAttribute('aria-expanded',String(open));
+    if(open)showGrid(false);
+    if(refocus&&more.getClientRects().length)more.focus({preventScroll:true});
+  }
+  on(document,'pointerdown',e=>{if(!e.target.closest('.bw .actions'))manageMenu(false);});
+  on(root,'focusin',e=>{if(!e.target.closest('.actions'))manageMenu(false);});
+  on(window,'resize',()=>manageMenu(false));
   on(root,'click',e=>{
     const b=e.target.closest('button');if(!b||drag)return;const d=b.dataset;
     finish();
+    if(b===more){manageMenu(more.getAttribute('aria-expanded')==='false');return;}
+    manageMenu(false,manage.contains(b));
     if(b.matches('.atlas')){
       const next=!chart;held.clear();walkTo(null);tool='walk';chart=next;update();return;
     }
@@ -955,6 +988,10 @@ export default function mount({root,store}) {
   on(window,'keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||drag)return;
     const k=e.key.toLowerCase(),garden=inGarden(s);
+    if(more.getAttribute('aria-expanded')==='true'){
+      if(k==='escape'){e.preventDefault();manageMenu(false,true);return;}
+      if(['a','w','s','d','arrowup','arrowdown','arrowleft','arrowright','g','m','f'].includes(k))manageMenu(false);
+    }
     if(chart&&!['escape','a','w','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return;
     if(garden&&['g','m','1','2','3','4','5'].includes(k)){
       e.preventDefault();if(e.repeat)return;
@@ -1092,10 +1129,30 @@ export default function mount({root,store}) {
     }
     if(!stopped)raf=requestAnimationFrame(frame);
   }
+  // 合版页头可能在 main 之外；只测自身起点，不猜测也不改动共享导航。
+  let layoutFrame=0;
+  function fitStage(){
+    layoutFrame=0;
+    const top=Math.max(0,Math.ceil(root.getBoundingClientRect().top+window.scrollY)-3);
+    if(root.style.getPropertyValue('--bw-head')!==top+'px')root.style.setProperty('--bw-head',top+'px');
+  }
+  const fitSoon=()=>{if(!layoutFrame)layoutFrame=requestAnimationFrame(fitStage);};
+  const shell=new ResizeObserver(fitSoon);shell.observe(document.body);
+  // 页头折叠和边距变化只移动根节点，未必改变 body 的内容尺寸。
+  const shifts=new MutationObserver(()=>{
+    // 外壳只改 margin 时，不能等一个被后台节流的绘制帧再补高度。
+    if(layoutFrame)cancelAnimationFrame(layoutFrame);fitStage();
+  });
+  for(let el=root.parentElement;el;el=el.parentElement){
+    shell.observe(el);
+    shifts.observe(el,{attributes:true,attributeFilter:['class','style','hidden'],childList:true});
+    for(const sibling of el.children)if(!sibling.contains(root))shell.observe(sibling);
+  }
+  on(window,'resize',fitSoon);fitStage();
   const watcher=new ResizeObserver(resize);watcher.observe(view);resize();mode(s.mode);
   if(protectedSave)save();else $('.save').textContent=restored?'已恢复本机家园':'此浏览器保存';
   raf=requestAnimationFrame(frame);
-  return ()=>{stopped=true;finish();events.abort();watcher.disconnect();cancelAnimationFrame(raf);if(saveTimer)save();island=canopy=null;gl?.close();};
+  return ()=>{stopped=true;finish();events.abort();watcher.disconnect();shell.disconnect();shifts.disconnect();cancelAnimationFrame(layoutFrame);root.style.removeProperty('--bw-head');cancelAnimationFrame(raf);if(saveTimer)save();island=canopy=null;gl?.close();};
 }
 
 // 星海只在尺寸变化时重绘，两版在同一片天空下。
