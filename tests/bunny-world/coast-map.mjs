@@ -12,7 +12,7 @@ try{
    const start=text.indexOf('function drawFlat('),end=text.indexOf('\n  }',start);assert.ok(start>0&&end>start);
    const image=await b.run(`(()=>{
      ${text.replace('export default function','function')}
-     const c=document.createElement('canvas'),ctx=c.getContext('2d'),width=c.width=1364,height=c.height=792;
+     const c=document.createElement('canvas'),ctx=c.getContext('2d'),width=c.width=1364,height=c.height=928;
      let island=null,canopy=null;const s=blank(),pixel=1;
      ${text.slice(start,end+4)}
      // 补回 .view 的 CSS 天空，避免透明画布写 JPEG 时变黑。
@@ -24,5 +24,5 @@ try{
    })()`);
    writeFileSync(new URL(`map-${name}.jpg`,out),Buffer.from(image,'base64'));
  }
- assert.deepEqual(errors,[]);console.log('OK 1364×792 同原点 (682,355)，X 44、Z 28.16 px/单位');
+ assert.deepEqual(errors,[]);console.log('OK 1364×928 同原点 (682,355)，X 44、Z 28.16 px/单位');
 }finally{await shutdown();}

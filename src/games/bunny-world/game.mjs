@@ -21,12 +21,13 @@ const letters=['把今晚的星星，藏在你的信封里。','不赶路的时�
 const lights=[[-1.72,-.47],[-.99,-1.23],[-.61,-.12],[.68,-.51],[1.31,-1.49],[2,-.47],[2.07,-2.52]];
 const fixedObjects={counter:[0,-3.79,2.88,.94],post:[-2.04,-2.39,.72,.69],vase:[7,-4.03,1.51,.72],mail:[8.93,-1.02,.79,.67]};
 const stops={counter:[0,-2.59],post:[-1.83,-1.46],vase:[7,-2.82],mail:[7.95,-1.08]};
-const extras=()=>({tide:tideBlank(),furn:[[5.27,-3.24,0],[8.77,-3.49,0],null,[4.76,-1.04,0]],rest:-1,
+const extras=()=>({tide:tideBlank(),works:emptyWorks(),furn:[[5.27,-3.24,0],[8.77,-3.49,0],null,[4.76,-1.04,0]],rest:-1,
   paper:0,ink:0,letter:-1,post:[],album:[],exhibit:-1,stars:[]});
 const validCard=i=>Number.isInteger(i)&&i>=0&&i<cards.length*seals.length;
 function bounds(i,p){const [x,z,r]=p,[,w,d]=furniture[i];return r%2?[x,z,d,w]:[x,z,w,d];}
-function obstacles(s){
+function obstacles(s,high=false){
   const list=[...Object.values(fixedObjects),...offshore];
+  if(high)list.high=true;
   s.furn.forEach((p,i)=>{if(p)list.push(bounds(i,p));});return list;
 }
 const overlaps=([x,z,w,d],[a,b,l,h],gap)=>Math.abs(x-a)<(w+l)/2+gap&&Math.abs(z-b)<(d+h)/2+gap;
@@ -59,12 +60,33 @@ function loadExtras(s,d){
 // 潮花环线。坐标与旧地图共用，矩形是扣除岸边留白后的脚底范围，水面不参与寻路。
 const piers=[-7,0,7], islands=[[-10.1,-4.29,6.15,10.91],[-2.96,2.96,6.34,11.29],[4.29,10.1,6.15,10.91]];
 const decks=[...islands,...piers.map(x=>[x-1.03,x+1.03,3.48,6.83]),[-4.55,-2.68,8.01,9.57],[2.68,4.55,8.01,9.57]];
-const onDeck=(x,z)=>decks.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d);
+// 海螺水族馆与星云画坊伸向南侧。涨潮只淹浅石，长桥从不封路。
+const shores=[[-7.4,13.04],[7.4,13.04]], tidePeriod=24;
+const wings=[[-10.68,-4.12,12.54,17.44],[4.12,10.68,12.54,17.44]];
+const ramps=[[-9.14,-7.86,10.64,12.84],[9.32,10.05,10.64,12.84]];
+const shallow=[-1,1].flatMap(sign=>[[2.76,3.99,10.22,11.15],[3.08,3.99,10.88,13.41],[3.45,4.78,12.58,13.41]]
+  .map(([a,b,c,d])=>sign>0?[a,b,c,d]:[-b,-a,c,d]));
+const floors=[...decks,...wings,...ramps],lowFloors=[...floors,...shallow];
+const contains=([a,b,c,d],x,z)=>x>=a&&x<=b&&z>=c&&z<=d;
+const onDeck=(x,z,high=false)=>(high?floors:lowFloors).some(r=>contains(r,x,z));
+const onShoal=s=>s.z>=10.22&&s.z<=13.41&&!onDeck(s.x,s.z,true)&&onDeck(s.x,s.z);
+const studioAt=s=>wings.findIndex(r=>contains(r,s.x,s.z));
+function seaPhase(seconds,s){
+  const time=seconds%tidePeriod,high=time>=14,grace=high&&onShoal(s);
+  return {high,grace,closed:high&&!grace,remaining:Math.ceil((high?tidePeriod:14)-time)};
+}
+function seaLabel(phase){
+  return phase.grace?'护航中 · 走到岸边再涨潮':phase.high?'涨潮 · '+phase.remaining+' 秒退潮 · 可走木桥':'浅滩开放 · '+phase.remaining+' 秒涨潮';
+}
+const poolZ=15.12,basins=shores.map(([x])=>[x,poolZ,4.96,2.94]);
+const pools=shores.map(([x])=>[x,poolZ]);
+const seaMarkers=[...shores,[-8.5,10.54],[-8.5,12.89],[9.69,10.54],[9.69,12.89],
+  ...[-1,1].flatMap(d=>[[2.6*d,10.67],[3.5*d,10.67],[3.12*d,11.12],[3.94*d,12.62],[3.5*d,12.99],[4.61*d,12.99],[7.4*d,17.06]])];
 const shore=x=>Math.min(5.1,5.75-.019*x*x);
 const beacons=[[-1.86,8.88],[0,7.69],[1.86,8.88]];
 const sockets=[[5.16,10.23],[7,10.23],[8.84,10.23]];
 const scenery={nursery:[-8.25,7.18,2.12,1.12],workshop:[8.31,7.24,2.04,1.03],tower:[-2.24,6.99,1.01,.88]};
-const offshore=[...Object.values(scenery),[-9.64,9.14,.45,1.26],[-6.31,10.49,1.64,.42],
+const offshore=[...basins,...Object.values(scenery),[-9.64,9.14,.45,1.26],[-6.31,10.49,1.64,.42],
   ...sockets.map(([x,z])=>[x,z,.34,.34])];
 const calls={nursery:[-7.85,8.36],workshop:[7.94,8.39],ferry:[0,10.46]};
 const tideBlank=()=>({pair:[0,3],visitor:-1,signal:[],wick:-1,lantern:-1,hung:[-1,-1,-1]});
@@ -123,7 +145,7 @@ function clipFloor(a,b,[x0,x1,z0,z1]){
   }
   return [lo,hi];
 }
-function deckLine(a,b){
+function deckLine(a,b,high=false){
   const [p,q]=a[1]<b[1]?[a,b]:[b,a];
   if(p[1]<.6)return false;
   let end=0;
@@ -134,7 +156,7 @@ function deckLine(a,b){
       const m=(hi+end)/2;if(p[1]+m*(q[1]-p[1])<=shore(p[0]+m*(q[0]-p[0])))end=m;else hi=m;
     }
   }
-  const ranges=decks.map(r=>clipFloor(p,q,r)).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+  const ranges=(high?floors:lowFloors).map(r=>clipFloor(p,q,r)).filter(Boolean).sort((a,b)=>a[0]-b[0]);
   // 若从低处的栈桥斜向走回主岛，也要把后段大道纳入。
   if(q[1]<=shore(q[0])){
     let lo=0,hi=1;
@@ -146,12 +168,12 @@ function deckLine(a,b){
   for(const [u,v] of ranges){if(u>end+1e-7)return false;end=Math.max(end,v);if(end>=1)return true;}
   return false;
 }
-const pathMarkers=[...piers.flatMap(x=>[[x,3.95],[x,6.69],[x,8.82],[x,9.47]]),
+const pathMarkers=[...seaMarkers,...piers.flatMap(x=>[[x,3.95],[x,6.69],[x,8.82],[x,9.47]]),
   [-6.36,7.71],[6.36,7.71],[-4.58,8.76],[4.58,8.76],[-2.67,8.76],[2.67,8.76],...Object.values(calls)];
-function shoreGoal(p){
+function shoreGoal(p,high=false){
   const [x,z]=p,land=stroll(x,z);if(z<3.48||distance(land,p)<1e-8)return land;
   let best=land;
-  for(const [a,b,c,d] of decks){const q=[clamp(x,a,b),clamp(z,c,d)];if(distance(p,q)<distance(p,best))best=q;}
+  for(const [a,b,c,d] of high?floors:lowFloors){const q=[clamp(x,a,b),clamp(z,c,d)];if(distance(p,q)<distance(p,best))best=q;}
   return best;
 }
 
@@ -162,7 +184,7 @@ function stroll(x,z){
   return [x,clamp(z,edge,bottom)];
 }
 function openFloor(x,z,boxes){
-  const [u,v]=stroll(x,z);if((x!==u||z!==v)&&!onDeck(x,z))return false;
+  const [u,v]=stroll(x,z);if((x!==u||z!==v)&&!onDeck(x,z,boxes.high))return false;
   if(z>=.6&&z<5.5)return true;
   if(x>4&&z>-.5&&z<.6&&Math.abs(x-7)>.74)return false;
   return !boxes.some(([a,b,w,d])=>Math.abs(a-x)<w/2+.23&&Math.abs(b-z)<d/2+.23);
@@ -183,7 +205,7 @@ function lineOpen(a,b,boxes){
   // 大道是凸区域。穿出支路时检查交点，不靠离散采样猜测有没有擦过墙角。
   const [p,q]=a[1]<=b[1]?[a,b]:[b,a],dx=q[0]-p[0],dz=q[1]-p[1];
   if(p[1]>shore(p[0])||q[1]>shore(q[0])){
-    if(!deckLine(p,q))return false;
+    if(!deckLine(p,q,boxes.high))return false;
     return !offshore.some(([x,z,w,d])=>clipFloor(p,q,[x-w/2-.229999,x+w/2+.229999,z-d/2-.229999,z+d/2+.229999]));
   }
   if(p[1]>=.6)return true;
@@ -206,7 +228,7 @@ function lineOpen(a,b,boxes){
 }
 // 点按时才建立由门槛、街口、家具四角组成的小型可见性图，不在逐帧循环搜索地图。
 function route(s,goal,boxes=obstacles(s)){
-  const start=[s.x,s.z];let end=shoreGoal(goal);
+  const start=[s.x,s.z];let end=shoreGoal(goal,boxes.high);
   if(!openFloor(...end,boxes)){
     let found;
     for(let r=.1;r<1.75&&!found;r+=.12)for(let j=0;j<24;j++){
@@ -252,7 +274,7 @@ function localAction(s,op,arg){
   if(op==='unseal'&&nearby(s,'counter')&&s.letter>=0){s.letter=-1;return true;}
   if(op==='send'&&nearby(s,'post')&&s.letter>=0&&s.post.length<9){s.post.push(s.letter);s.letter=-1;return true;}
   if(op==='collect'&&nearby(s,'mail')&&s.post.length&&s.album.length<9){s.album.push(s.post.shift());return true;}
-  if(op==='show'&&nearby(s,'mail')&&Number.isInteger(arg)&&finite(arg,-1,s.album.length-1)&&arg!==s.exhibit){s.exhibit=arg;return true;}
+  if(op==='show'&&nearby(s,'mail')&&Number.isInteger(arg)&&finite(arg,-1,s.album.length-1)&&arg!==s.exhibit){s.exhibit=arg;s.works.wall=false;return true;}
   if(op==='repost'&&nearby(s,'mail')&&s.album.length&&s.letter<0&&Number.isInteger(arg)&&finite(arg,0,s.album.length-1)){
     s.letter=s.album.splice(arg,1)[0];s.paper=Math.floor(s.letter/3);s.ink=s.letter%3;
     if(s.exhibit===arg)s.exhibit=-1;else if(s.exhibit>arg)s.exhibit--;return true;
@@ -270,11 +292,93 @@ function localAction(s,op,arg){
   }
   return false;
 }
+// 画面和声音只存作品。位置是小整数；动画、投食、练习游标不进入 home。
+const emptyWorks=()=>({v:1,lines:[],reef:[[0,57,76],[1,175,49],[2,151,115]],wall:false});
+const boardPoint=(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&finite(x,0,240)&&finite(z,0,140);
+const validStroke=a=>Array.isArray(a)&&a.length>=4&&a.length<=98&&!(a.length%2)&&colorId(a[0])&&[0,1,2].includes(a[1])&&
+  a.every((x,i)=>i<2||i%2||boardPoint(x,a[i+1]));
+function readWorks(w){
+  if(!w||w.v!==1||Object.keys(w).some(k=>!Object.hasOwn(emptyWorks(),k))||typeof w.wall!=='boolean'||
+    !Array.isArray(w.lines)||w.lines.length>12||!w.lines.every(validStroke)||(!w.lines.length&&w.wall)||
+    !Array.isArray(w.reef)||w.reef.length>12||!w.reef.every(r=>Array.isArray(r)&&r.length===3&&[0,1,2].includes(r[0])&&boardPoint(r[1],r[2])))return null;
+  return {...w,lines:w.lines.map(a=>a.slice()),reef:w.reef.map(a=>a.slice())};
+}
+function artAction(s,op,arg){
+  const site=studioAt(s),w=s.works;
+  if(site===1){
+    if(op==='stroke'&&w.lines.length<12&&validStroke(arg)){w.lines.push(arg.slice());return true;}
+    if(op==='erase'&&w.lines.length){w.lines=[];w.wall=false;return true;}
+    if(op==='frame'&&w.lines.length){w.wall=!w.wall;return true;}
+  }
+  if(site===0&&op==='plant'&&Array.isArray(arg)&&arg.length===3&&[-1,0,1,2].includes(arg[0])&&boardPoint(arg[1],arg[2])){
+    const [id,x,z]=arg,i=w.reef.findIndex(([,a,b])=>Math.hypot(a-x,b-z)<23);
+    if(id===-1){if(i<0)return false;w.reef.splice(i,1);return true;}
+    if(i>=0)w.reef[i]=arg.slice();else if(w.reef.length<12)w.reef.push(arg.slice());else return false;
+    return true;
+  }
+  return false;
+}
+const toSea=(site,x,z)=>[pools[site][0]+(x-120)/50,poolZ+(z-70)/50];
+const fromSea=(site,x,z)=>[Math.round((x-pools[site][0])*50+120)+0,Math.round((z-poolZ)*50+70)+0];
+// 以实际笔程而非触屏采样频率安排回放，折线越长，跟飞越久。
+function journey(lines){
+  const points=[];let length=0;
+  for(const line of lines)for(let i=2;i<line.length;i+=2){
+    const x=line[i],z=line[i+1],prev=points.at(-1);
+    length+=prev?Math.max(1,Math.hypot(prev.x-x,prev.z-z)):0;
+    points.push({x,z,length,color:line[0],lift:i===2});
+  }
+  return {points,length};
+}
+function fly(path,dist){
+  const pts=path.points;if(!pts.length)return null;
+  let n=0;while(n+1<pts.length&&pts[n+1].length<dist)n++;
+  const a=pts[n],b=pts[n+1]||a,k=clamp((dist-a.length)/(b.length-a.length||1),0,1);
+  return {x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,face:Math.atan2(b.x-a.x,b.z-a.z),color:b.color,lift:b.lift};
+}
+function shoal(){
+  return {fish:Array.from({length:9},(_,i)=>({x:15+23*i,z:18+(i*38)%112,dx:i%2?1:-1,dz:0,glow:0})),food:[],diver:[118,46],ate:0};
+}
+function feed(school,x,z,reef){
+  if(!boardPoint(x,z))return false;
+  if(reef.some(([id,a,b])=>id===1&&Math.hypot(x-a,z-b)<16))return false;
+  const last=school.food.at(-1);if(last&&Math.hypot(x-last.x,z-last.z)<9)return false;
+  if(school.food.length===10)school.food.shift();school.food.push({x,z,ttl:9});return true;
+}
+function swim(q,reef,time,dt){
+  for(let i=q.food.length-1;i>=0;i--)if((q.food[i].ttl-=dt)<=0)q.food.splice(i,1);
+  const next=q.food[0];if(next){const f=1-Math.exp(-dt*2.9);q.diver[0]+=(next.x-q.diver[0])*f;q.diver[1]+=(next.z-q.diver[1])*f;}
+  for(let i=0;i<q.fish.length;i++){
+    const f=q.fish[i];f.glow=Math.max(0,f.glow-dt);
+    let tx=120+94*Math.sin(time*.45+i*3.72),tz=70+48*Math.cos(time*.62+i*2.31),d=Infinity,index=-1;
+    for(let j=0;j<q.food.length;j++){
+      const a=q.food[j],r=Math.hypot(a.x-f.x,a.z-f.z);if(r<d){tx=a.x;tz=a.z;d=r;index=j;}
+    }
+    if(d<6){q.food.splice(index,1);f.glow=.66;q.ate++;}
+    const speed=index>=0?57+i:18+i*.9,n=Math.max(1,Math.hypot(tx-f.x,tz-f.z));
+    let dx=(tx-f.x)/n,dz=(tz-f.z)/n;
+    for(const g of q.fish)if(g!==f){const r=Math.hypot(f.x-g.x,f.z-g.z);if(r>0&&r<17){dx+=(f.x-g.x)*(17-r)/r*.058;dz+=(f.z-g.z)*(17-r)/r*.058;}}
+    for(const [id,a,b] of reef){
+      if(id===0)continue;
+      const x=f.x-a,z=f.z-b,r=Math.hypot(x,z)||1,guard=id===1?26:18;
+      if(r>=guard)continue;
+      const push=(guard-r)*.092,side=dx*z-dz*x>0?1:-1;
+      dx+=(x*push+z*side*.79)/r;dz+=(z*push-x*side*.79)/r;
+    }
+    const k=1-Math.exp(-dt*8),len=Math.max(1,Math.hypot(dx,dz));
+    f.dx+=(dx/len-f.dx)*k;f.dz+=(dz/len-f.dz)*k;f.x+=speed*f.dx*dt;f.z+=speed*f.dz*dt;
+    for(const [kind,a,b] of reef)if(kind===1){
+      const r=Math.hypot(f.x-a,f.z-b);if(r<15){f.x=a+15*(r?(f.x-a)/r:1);f.z=b+15*(r?(f.z-b)/r:0);}
+    }
+    f.x=clamp(f.x,5,235);f.z=clamp(f.z,5,135);
+  }
+}
 function restore(d) {
   if(!d||d.version!==1||!Array.isArray(d.flowers)||d.flowers.length!==15||!d.flowers.every(n=>n===-1||colorId(n))||
     !Array.isArray(d.vase)||d.vase.length>3||!d.vase.every(colorId)||!(d.carry===-1||colorId(d.carry)))return null;
   const s=blank();
-  for(const [k,a,b] of [['x',-10.8,10.8],['z',-4.58,d.tide?11.29:5.1],['face',-Math.PI,Math.PI],['yaw',-7,7],['zoom',.75,1.6]])if(finite(d[k],a,b))s[k]=d[k];
+  for(const [k,a,b] of [['x',-10.8,10.8],['z',-4.58,d.tide?17.44:5.1],['face',-Math.PI,Math.PI],['yaw',-7,7],['zoom',.75,1.6]])if(finite(d[k],a,b))s[k]=d[k];
+  if(d.works!==undefined){s.works=readWorks(d.works);if(!s.works)return null;}
   if(!loadExtras(s,d))return null;
   if(d.tide!==undefined){s.tide=readTide(d.tide);if(!s.tide)return null;}
   if(!onDeck(s.x,s.z))[s.x,s.z]=stroll(s.x,s.z);
@@ -313,7 +417,7 @@ function trail(a,b,plant){
   const dx=b[0]-a[0],dz=b[1]-a[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.16));
   for(let i=1;i<=n;i++)plant(point(a[0]+dx*i/n,a[1]+dz*i/n));
 }
-function arrangement(s){return {tide:readTide(s.tide),furn:s.furn.slice(),paper:s.paper,ink:s.ink,letter:s.letter,post:s.post.slice(),album:s.album.slice(),exhibit:s.exhibit,stars:s.stars.slice(),flowers:s.flowers.slice(),meadow:s.meadow.slice(),carry:s.carry,vase:s.vase.slice()};}
+function arrangement(s){return {works:readWorks(s.works),tide:readTide(s.tide),furn:s.furn.slice(),paper:s.paper,ink:s.ink,letter:s.letter,post:s.post.slice(),album:s.album.slice(),exhibit:s.exhibit,stars:s.stars.slice(),flowers:s.flowers.slice(),meadow:s.meadow.slice(),carry:s.carry,vase:s.vase.slice()};}
 function arrange(s,op,i) {
   if(op==='reset') {
     const walls=obstacles(extras());if(!openFloor(s.x,s.z,walls)||!route(s,[0,2],walls).length)return false;
@@ -323,7 +427,7 @@ function arrange(s,op,i) {
     else {s.vase.push(s.carry);s.carry=s.vase.length>3?s.vase.shift():-1;}
     return true;
   }
-  if(!['grow','move','clear'].includes(op))return localAction(s,op,i)||tideAction(s,op,i);
+  if(!['grow','move','clear'].includes(op))return localAction(s,op,i)||tideAction(s,op,i)||artAction(s,op,i);
   if(!inGarden(s))return false;
   if(op==='clear'){s.flowers.fill(-1);s.meadow=[];return true;}
   if(op!=='move'&&op!=='grow')return false;
@@ -360,7 +464,7 @@ function stepLens(lens,s,delta,reduced=false){
   if(!lens.amount&&!lens.enter)lens.site=null;
   return lens.amount!==before;
 }
-function camera(s,w,h,lens) {
+function camera(s,w,h,lens,ocean) {
   // 无帧状态时供路径工具连续采样；局内投影和指针始终传同一个真实镜头。
   const spot=lens?lens.site:Math.round(s.x/7),center=7*(spot??0);
   const zoomIn=lens?smooth(lens.amount):smooth((.6-s.z)/2.1)*smooth((3.1-Math.abs(s.x-center))/.43);
@@ -372,13 +476,16 @@ function camera(s,w,h,lens) {
   // 走下南岸时把前方水面留给视野，人物尺度不缩小。原三地入口保持原镜头。
   const bay=smooth((s.z-2)/2.25);
   cx+=(s.x-cx)*bay;cz+=(s.z-.86-cz)*bay;
-  const pitch=blend(.735,.86), sp=Math.sin(pitch), cp=Math.cos(pitch), sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
+  const detail=smooth(ocean?.amount||0),yaw=s.yaw%tau;
+  const azimuth=(1-detail)*Math.atan2(Math.sin(yaw),Math.cos(yaw));
+  const pitch=blend(.735,.86)*(1-detail)+detail*1.13,sp=Math.sin(pitch),cp=Math.cos(pitch),sn=Math.sin(azimuth),cs=Math.cos(azimuth);
   const street=Math.min(h/10.9,w/Math.min(22,Math.max(9,w/h*11)))*(1+.48*near+deep*(cabin+court)*(w<h?.32:.74)+(.46-.46*near)*bay);
   // 房间横向保留可走的两翼，竖向随人移动。收窄视锥而非把近侧家具推到相机后面。
-  const close=Math.min(w/6.28,h*(spot===1?(s.mode===3?.27:.33):spot===0?.283:.291)),scale=blend(street,close);
-  const ratio=blend(s.zoom,1+(s.zoom-1)*.43),focus=h*blend(1.17,2.26),dist=focus/(scale*ratio),mid=h*.55;
+  const gallery=spot===1&&s.works?.wall?smooth((-s.z-1.47)/1.33)*smooth((w/h-1.22)/.7):0;
+  const close=Math.min(w/6.28,h*(spot===1?(s.mode===3?.27-.07*gallery:.33-.125*gallery):spot===0?.283:.291)),scale=blend(street,close)*(1-detail)+detail*Math.min(w/6.75,(h-44)/(s.mode===3?3.49:2.51));
+  const ratio=blend(s.zoom,1+(s.zoom-1)*.43)*(1-detail)+detail,focus=h*(blend(1.17,2.26)+detail*1.61),dist=focus/(scale*ratio),mid=h*.55+detail*(21-.05*h);
   cx=blend(cx,center+(s.x-center)*(w<h?.16:.32));
-  const look=spot===1?(s.mode===3?.04:.43):spot===0?.19:.33;
+  const look=spot===1?(s.mode===3?.04+1.26*gallery:.43+1.29*gallery):spot===0?.19:.33;
   cz=blend(cz,s.z-look);
   if(zoomIn&&spot!==1){const at=spot===0?-2.59:-1.55;cz-=zoomIn*clamp((s.z-at)*.53,-.63,.88);}
   if(s.mode===3){
@@ -389,6 +496,7 @@ function camera(s,w,h,lens) {
     const margin=.304*w*(depth-along*cp)/focus,lateral=clamp(dx*cs-dz*sn,-margin,margin);
     cx=s.x-lateral*cs-along*sn;cz=s.z+lateral*sn-along*cs;
   }
+  if(detail){const [x,z]=pools[ocean.focus];cx+=(x-cx)*detail;cz+=(z-.13-cz)*detail;}
   const project=(x,z,y=0)=>{
     const a=x-cx,b=z-cz;
     if(s.mode===2)return [w/2+a*scale,mid+(b*.64-y)*scale];
@@ -402,7 +510,7 @@ function camera(s,w,h,lens) {
     const d=(b*(dist-y*sp)+y*cp)/den,r=(u-w/2)*(dist-d*cp-y*sp)/focus;
     return [cx+r*cs+d*sn,cz-r*sn+d*cs];
   }
-  return {w,h,cx,cz,sn,cs,sp,cp,scale,focus,dist,mid,project,ground,spot,zoomIn};
+  return {w,h,cx,cz,sn,cs,sp,cp,scale,focus,dist,mid,project,ground,spot,zoomIn,detail,ocean};
 }
 
 // 手绘邮片的图案在柜台预览、相册和屋内挂画中共用。
@@ -553,6 +661,8 @@ export default function mount({root,store}) {
       .bw .garden>.tools{flex-shrink:0}.bw .context{overflow-x:auto;justify-content:start}.bw .context>*{flex:none}
       .bw .strip{min-height:44px}.bw .walk button{padding:3px 5px}.bw .zoom{top:51px}
     }
+    .bw .level{font-size:12px;color:#a4f1f1;border-radius:8px;padding:6px 9px;background:#0c2439;font-variant-numeric:tabular-nums}
+    @media(max-width:630px){.bw .level{padding:3px;font-size:11px}.bw .context:has([data-act="nib"]) button{padding:3px 4px;font-size:11px}}
   </style>
   <div class="view"><canvas class="sky"></canvas><canvas class="space" hidden></canvas><canvas class="ink" tabindex="0" aria-label="月港小径，点地面移动，进入花园按 G 定位画笔"></canvas>
     <div class="bar"><span class="tag"><b>✦</b> <span class="place"></span></span><div class="modes"><button data-mode="2">2D</button><button data-mode="3">3D</button></div></div>
@@ -580,6 +690,108 @@ export default function mount({root,store}) {
   let width=0,height=0,pixel=1,gl=null,dirty=true,changed=true,stopped=false,raf=0,saveTimer=0;
   let chart=false,chartCam=null;
   const lens=lensAt(s);
+  // 本次出海的状态。玩家在浅石上时保留退路；从木桥下来不会把他锁在海面。
+  const ocean={seconds:0,phase:seaPhase(0,s),school:shoal(),site:-1,amount:0,focus:-1,tap:0,
+    ink:0,pen:0,material:-2,draft:null,flight:null,aim:[120,70],cursor:false};
+  const seaCam=()=>camera(s,width,height,lens,ocean);
+  function tideStep(elapsed){
+    if(document.hidden)return;
+    ocean.seconds+=elapsed;
+    const prev=ocean.phase,now=ocean.phase=seaPhase(ocean.seconds,s);
+    if(now.closed!==prev.closed){
+      boxes=obstacles(s,now.closed);
+      if(target&&now.closed){
+        const old=[[s.x,s.z],target,...path],goal=old.at(-1);
+        if(old.slice(1).some((p,i)=>!lineOpen(old[i],p,boxes))){
+          if(openFloor(...goal,boxes)){
+            const reroute=route(s,goal,boxes);target=reroute.shift();path=reroute;
+            if(!target)stopWalk();
+            say('浅石被海水淹没，改走不涨水的木桥。');
+          }else{stopWalk();say('浅滩涨潮了，沿木桥可以继续走。');}
+        }
+      }
+      if(s.z>3||chart)dirty=true;
+    }
+    if(now.remaining!==prev.remaining||now.grace!==prev.grace){
+      const el=$('.level');if(el)el.textContent=seaLabel(now);
+    }
+  }
+  function closeStudio(){
+    ocean.site=-1;ocean.flight=null;ocean.draft=null;ocean.cursor=false;
+  }
+  function startStudio(){
+    const site=studioAt(s);if(site===-1)return;
+    held.clear();stopWalk();ocean.focus=ocean.site=site;ocean.flight=null;ocean.cursor=false;
+    ocean.aim=[120,70];ocean.material=-2;flash='';dirty=true;update();
+  }
+  function brushPoint(x,z){
+    if(!boardPoint(x,z))return;
+    if(ocean.site===0){
+      if(ocean.material===-2)feed(ocean.school,x,z,s.works.reef);
+      else if(!edit('plant',[ocean.material,x,z]))say(ocean.material<0?'点珊瑚、海草或礁石收起。':'水族馆最多十二件，点原位可替换。');
+      dirty=true;return;
+    }
+    if(ocean.site!==1||!ocean.draft)return;
+    const a=ocean.draft;
+    if(a.length>2&&Math.hypot(x-a.at(-2),z-a.at(-1))<3)return;
+    // 长笔划保持起终点，等间隔压缩一次旧点，再继续跟手，不截断尾端。
+    if(a.length===98){const prev=a.splice(2);for(let i=0;i<prev.length;i+=4)a.push(prev[i],prev[i+1]);}
+    a.push(x,z);dirty=true;
+  }
+  function commitStroke(){
+    const draft=ocean.draft;ocean.draft=null;
+    if(draft?.length>2&&!edit('stroke',draft))say('十二笔已满，撤销或清纸再画。');
+    dirty=true;
+  }
+  function boardHit(e,first){
+    if(ocean.amount<1)return;
+    const {u,v,cam}=location(e),site=ocean.site;
+    const [x,z]=fromSea(site,...cam.ground(u,v,site===0?.25:.22));
+    if(!boardPoint(x,z))return;
+    if(first){ocean.flight=null;ocean.cursor=false;if(site===1)ocean.draft=[ocean.ink,ocean.pen];}
+    if(first||site===1||ocean.material===-2)brushPoint(x,z);
+  }
+  function studioAction(op){
+    if(op==='study'){startStudio();return true;}
+    if(op==='visitWest'||op==='visitEast'){walkTo(shores[op==='visitWest'?0:1]);return true;}
+    if(ocean.site<0)return false;
+    if(op==='shore'){closeStudio();flash='';update();return true;}
+    if(op==='feed')ocean.material=-2;
+    else if(op==='reef')ocean.material=(Math.max(-1,ocean.material)+1)%3;
+    else if(op==='net')ocean.material=-1;
+    else if(op==='dye')ocean.ink=(ocean.ink+1)%5;
+    else if(op==='nib')ocean.pen=(ocean.pen+1)%3;
+    else if(op==='fly')ocean.flight=ocean.flight?null:{path:journey(s.works.lines),dist:0};
+    else if(op==='frame'){if(edit('frame'))say(s.works.wall?'已挂上小屋窗边，原邮片保留在相册。':'已收起星轨画，原邮片恢复。');return true;}
+    else if(op==='erase'){
+      if(confirm('清空画坊作品和挂画？可撤销。')){ocean.flight=null;edit('erase');}return true;
+    }else return false;
+    flash='';update();return true;
+  }
+  function studioStep(dt){
+    const a=ocean.amount;
+    ocean.amount=reduced.matches?+(ocean.site>=0):clamp(a+dt*(ocean.site<0?-3.6:3.2),0,1);
+    if(ocean.amount!==a)dirty=true;
+    if(!ocean.amount)ocean.focus=-1;
+    if(ocean.flight){
+      ocean.flight.dist+=dt*97;
+      if(ocean.flight.dist>ocean.flight.path.length+54){ocean.flight=null;update();}
+      dirty=true;
+    }
+    if(s.z>6.5&&!chart&&s.x<3&&(!reduced.matches||ocean.school.food.length||ocean.site===0)){
+      swim(ocean.school,s.works.reef,ocean.seconds,dt);
+    }
+  }
+  function studioKey(k,e){
+    if(ocean.site<0||k==='escape')return false;
+    if(k==='f'){if(!e.repeat)interact();return true;}
+    const delta={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];
+    if(!delta&&k!==' ')return false;
+    e.preventDefault();ocean.cursor=true;ocean.flight=null;
+    if(delta){ocean.aim=ocean.aim.map((v,i)=>clamp(v+delta[i]*7,0,i?140:240));if(ocean.draft)brushPoint(...ocean.aim);}
+    else if(!e.repeat){if(ocean.site===1)ocean.draft=[ocean.ink,ocean.pen];brushPoint(...ocean.aim);}
+    dirty=true;return true;
+  }
   let target=null,drag=null,tool='walk',selected=7,previous=0,flash='',until=0,threeError=false;
   const undo=[],held=new Set(),events=new AbortController();
   const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal});
@@ -597,10 +809,10 @@ export default function mount({root,store}) {
   function update(){
     const zone=area(s),garden=inGarden(s),hasFlowers=s.meadow.length>0||s.flowers.some(colorId);
     const tide=s.tide;
-    $('.atlas').hidden=inside(s)||planner||keyboard;
+    $('.atlas').hidden=inside(s)||planner||keyboard||ocean.site>=0;
     $('.atlas').textContent=chart?'收起':'地图';$('.atlas').setAttribute('aria-pressed',String(chart));
     $('.atlas').setAttribute('aria-label',chart?'收起环岛图':'展开环岛图');
-    $('.place').textContent=chart?'月港环岛图':s.z>=5.1?(s.x<-3.6?'星露花溪':s.x>3.6?'小屋露台':'潮汐码头'):garden?'星露花园':inside(s)?'海边小屋':square(s)?'月港邮局广场':s.x>6.24&&s.x<7.76&&s.z<.6?'小屋门廊':'月港大道';
+    $('.place').textContent=chart?'月港环岛图':studioAt(s)>=0?(s.x<0?'海螺水族馆':'星云画坊'):onShoal(s)?'月牙浅滩':s.z>=5.1?(s.x<-3.6?'星露花溪':s.x>3.6?'小屋露台':'潮汐码头'):garden?'星露花园':inside(s)?'海边小屋':square(s)?'月港邮局广场':s.x>6.24&&s.x<7.76&&s.z<.6?'小屋门廊':'月港大道';
     $('.road').textContent=target?'停步':'大道';
     $('.garden').hidden=$('.clear').hidden=chart||!garden;$('.vase').hidden=planner||s.rest!==-1||!nearby(s,'vase');
     $('.vase').textContent=s.carry>=0?'插进花瓶':s.vase.length?'取出一枝':'花瓶 · 空';$('.vase').disabled=!s.vase.length&&s.carry<0;
@@ -618,34 +830,35 @@ export default function mount({root,store}) {
       b.style.setProperty('--tone',palette[id]||'#798fab');b.textContent=id===undefined?'·':'✿';
       b.setAttribute('aria-label',`花格 ${i+1} · ${names[id]||'空'}`);b.classList.toggle('current',i===selected);
     }
-    space.hidden=s.mode!==3||chart;$('.zoom').hidden=s.mode!==3||chart;
+    space.hidden=s.mode!==3||chart;$('.zoom').hidden=s.mode!==3||chart||ocean.site>=0;
     dirty=true;
   }
   // 一次拖划只入栈一次，抬手时统一刷新工具栏和持久化。花点采用不可变替换。
   function edit(op,i){
     const before=brush?.wrote ? null : arrangement(s);
     if(!arrange(s,op,i))return false;
-    if(op==='layout'||op==='reset'){stopWalk();boxes=obstacles(s);planner=false;preview=null;}
+    if(op==='layout'||op==='reset'){stopWalk();ocean.flight=null;boxes=obstacles(s,ocean.phase.closed);planner=false;preview=null;}
     if(before){undo.push(before);if(undo.length>32)undo.shift();}
     flash='';changed=dirty=true;
     if(brush){brush.wrote=true;if(brush.grid)update();}else{update();save();}
     return true;
   }
   function finish(){
+    if(ocean.draft){ocean.draft=null;dirty=true;}
     const wrote=brush?.wrote;brush=null;drag=null;
     if(wrote){update();save();}
   }
   // “去哪里”只产生步行路线；“做什么”必须在物件旁重新确认。
   let path=[],pending=-1,boxes=obstacles(s),onLight=-1,planner=false,chosen=0,preview=null,albumAt=0;
   const road=()=>[s.z>3.7?Math.round(s.x/7)*7:area(s)*7,2];
-  const here=()=>[s.z>=5.1,s.z>4.15,Math.abs(s.x)<3.6,shoreStop(s),area(s),square(s),inGarden(s),inside(s),...['counter','post','vase','mail',0,1,2,3].map(id=>nearby(s,id))].join(':');
+  const here=()=>[studioAt(s),onShoal(s),s.z>9.53&&s.z<13.55,s.z>=5.1,s.z>4.15,Math.abs(s.x)<3.6,shoreStop(s),area(s),square(s),inGarden(s),inside(s),...['counter','post','vase','mail',0,1,2,3].map(id=>nearby(s,id))].join(':');
   function stopWalk(){
     target=null;path=[];pending=-1;
     for(const b of all('[data-going]'))b.removeAttribute('data-going');
   }
   function rise(){if(s.rest!==-1){s.rest=-1;changed=true;queueSave();}}
   function walkTo(p,destination){
-    chart=false;stopWalk();keyboard=false;flash='';showGrid(false);
+    closeStudio();chart=false;stopWalk();keyboard=false;flash='';showGrid(false);
     if(p){
       held.clear();rise();planner=false;preview=null;
       // 跨街导航走广场中轴，不替玩家改掉两侧画好的星图。
@@ -692,6 +905,7 @@ export default function mount({root,store}) {
     say(note[op]||'');
   }
   function action(op,arg){
+    if(studioAction(op))return;
     if(op==='rise')rest(-1);
     if(s.rest!==-1)return;
     if(['pollen','bloom','relight','receive','weave','hang'].includes(op)){
@@ -720,7 +934,7 @@ export default function mount({root,store}) {
     if(button)button.click();else if(!planner&&nearby(s,'vase'))decorate('vase');
   }
   function context(){
-    const panel=$('.context');panel.replaceChildren();panel.hidden=inGarden(s);
+    const panel=$('.context');panel.replaceChildren();panel.hidden=!chart&&inGarden(s);
     const add=(tag,text,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;panel.append(el);return el;};
     const button=(title,op,primary=false,arg,disabled=false)=>{
       const b=add('button',title,primary?'go':'');b.dataset.act=op;b.disabled=disabled;
@@ -731,7 +945,33 @@ export default function mount({root,store}) {
       const art=add('canvas','','print');art.width=160;art.height=96;art.setAttribute('aria-label',cards[Math.floor(id/3)]+' · '+seals[id%3]);
       postcard(art.getContext('2d'),id,sealed);
     };
-    if(panel.hidden||chart)return '';
+    if(chart){
+      button('水族馆','visitWest');button('星云画坊','visitEast');
+      add('span',seaLabel(ocean.phase),'level');return '';
+    }
+    if(panel.hidden)return '';
+    const spot=studioAt(s);
+    if(spot!==-1){
+      if(ocean.site===-1){
+        button(spot?'画一道星轨':'潜入水族馆','study',true);
+        return spot?'点亮画板，画出一条能让兔兔飞过的星轨。':'玻璃下藏着鱼群，潜进去喂鱼、种水草、布置礁石。';
+      }
+      const active=(b,flag)=>{b.setAttribute('aria-pressed',String(flag));return b;};
+      if(spot===0){
+        active(button('投食','feed'),ocean.material===-2);
+        active(button(['海草','礁石','珊瑚'][ocean.material]||'布景','reef'),ocean.material>=0);
+        active(button('收起布景','net'),ocean.material===-1);
+        button('上岸','shore',true);
+        return ocean.material===-2?'在水中轻点或拖出一串鱼食，鱼会追食、绕礁。':'反复点布景键换种类，点水底放置。方向键移动光标，空格操作。';
+      }
+      const lineCount=s.works.lines.length;
+      const dye=button(names[ocean.ink],'dye');dye.classList.add('petal');dye.style.setProperty('--petal',palette[ocean.ink]);
+      button(['星沙','彗尾','双轨'][ocean.pen],'nib');button(ocean.flight?'停飞':'伴飞','fly',false,undefined,!lineCount);
+      button(s.works.wall?'摘画':'挂小屋','frame',false,undefined,!lineCount);
+      button('清纸','erase',false,undefined,!lineCount);button('收笔','shore',true);
+      return '拖动画星轨 · '+lineCount+' / 12 笔 · 点颜色和笔触可切换 · 按住空格配合方向键也能画。';
+    }
+    if(s.z>9.53&&s.z<13.55)add('span',seaLabel(ocean.phase),'level');
     const t=s.tide,where=shoreStop(s);
     if(where==='nursery'){
       for(const [i,id] of t.pair.entries()){
@@ -878,13 +1118,13 @@ export default function mount({root,store}) {
     }
     if(b.matches('.vase')&&!b.hidden)decorate('vase');
     if(b.matches('.undo')&&undo.length){
-      const was=undo.at(-1),rebuild=obstacles(was);
+      const was=undo.at(-1),rebuild=obstacles(was,ocean.phase.closed);
       if(!openFloor(s.x,s.z,rebuild)||!route(s,road(),rebuild).length)return say('先走到中间过道，给原家具留出位置。');
-      stopWalk();planner=false;preview=null;s.rest=-1;Object.assign(s,undo.pop());boxes=rebuild;
+      stopWalk();planner=false;preview=null;s.rest=-1;Object.assign(s,undo.pop());boxes=rebuild;ocean.flight=null;
       changed=true;say('已撤销上一步布置。');save();
     }
     if(b.matches('.clear')&&confirm('清空花圃？保留手中花和花瓶，清空仍可撤销。'))edit('clear');
-    if(b.matches('.reset')&&confirm('重置花园、花瓶、家具、邮片、星灯和花灯？仍可撤销。')&&!edit('reset'))say('先走到中间过道，再重置家具。');
+    if(b.matches('.reset')&&confirm('重置花园、花瓶、家具、邮片、星灯、花灯、画作和水族馆？仍可撤销。')&&!edit('reset'))say('先走到中间过道，再重置家具。');
   });
   function hit(e){
     const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-bed]');
@@ -906,7 +1146,7 @@ export default function mount({root,store}) {
   });
   function location(e){
     const r=canvas.getBoundingClientRect(),u=e.clientX-r.left,v=e.clientY-r.top;
-    return {u,v,cam:camera(s,width,height,lens)};
+    return {u,v,cam:seaCam()};
   }
   function gardenHit(cam,u,v){
     // 优先拾取眼前的花心；其余指针按泥土平面反投影，不能把 3D 屏幕坐标当成地图坐标。
@@ -927,6 +1167,7 @@ export default function mount({root,store}) {
     if(drag||e.button!==0)return;
     finish();canvas.setPointerCapture(e.pointerId);
     const {u,v,cam}=location(e);
+    if(ocean.site>=0){drag={id:e.pointerId,board:true};boardHit(e,true);return;}
     if(chart){drag={id:e.pointerId,x:e.clientX,y:e.clientY,chart:true};return;}
     const p=inGarden(s)&&tool!=='walk'?gardenHit(cam,u,v):null;
     held.clear();walkTo(null);
@@ -938,6 +1179,7 @@ export default function mount({root,store}) {
   });
   function movePointer(e){
     if(!drag||drag.grid||drag.id!==e.pointerId)return;
+    if(drag.board){boardHit(e,false);return;}
     if(brush){
       if(tool!=='grow')return;
       const {u,v,cam}=location(e),p=cam.ground(u+brush.dx,v+brush.dy,.1);
@@ -949,12 +1191,14 @@ export default function mount({root,store}) {
   on(canvas,'pointermove',movePointer);
   on(root,'pointerup',e=>{
     if(!drag||drag.id!==e.pointerId)return;
+    if(drag.board){if(ocean.site===1){boardHit(e,false);commitStroke();}finish();return;}
     movePointer(e);const tap=!drag.grid&&!drag.moved&&!brush,aim=drag.aim;finish();if(!tap)return;
     // 轻点命中按下时看见的地点。松手时镜头很可能已经移动；拖镜、绘画仍逐帧反投影。
     const {u,v,cam}=aim||location(e),p=cam.ground(u,v);
     if(chart){
       if(!chartCam)return;
-      const entry=chartCam.stops.find(a=>Math.abs(a.u-u)<=a.radius&&Math.abs(a.v-v)<=22);
+      const entry=chartCam.stops.filter(a=>Math.abs(a.u-u)<=a.radius&&Math.abs(a.v-v)<=22)
+        .sort((a,b)=>Math.hypot(a.u-u,a.v-v)-Math.hypot(b.u-u,b.v-v))[0];
       const goal=entry?.p||chartCam.ground(u,v);
       if(entry||openFloor(...goal,boxes))walkTo(goal);
       return;
@@ -969,6 +1213,10 @@ export default function mount({root,store}) {
       const [a,d]=cam.project(x,z,h),[u2,v2]=cam.project(x+r,z,h);
       return Math.hypot(u-a,v-d)<=Math.max(16,Math.hypot(a-u2,d-v2));
     };
+    if(s.z>8.65){
+      const which=pools.findIndex(([x,z])=>Math.abs(p[0]-x)<2.48&&Math.abs(p[1]-z)<1.47);
+      if(which!==-1){if(studioAt(s)===which)startStudio();else walkTo(shores[which]);return;}
+    }
     if(s.z>3.25){
       const lamp=beacons.findIndex(([x,z])=>hitPoint(x,z,.14,.42));
       if(lamp>=0){walkTo(beacons[lamp]);return;}
@@ -1010,10 +1258,11 @@ export default function mount({root,store}) {
     walkTo(p);
   });
   for(const type of ['pointercancel','lostpointercapture'])on(root,type,e=>{if(drag?.id===e.pointerId)finish();});
-  on(canvas,'wheel',e=>{if(s.mode===3){e.preventDefault();if(!drag)zoom(-Math.sign(e.deltaY)*.1);}});
+  on(canvas,'wheel',e=>{if(s.mode===3){e.preventDefault();if(!drag&&ocean.site<0)zoom(-Math.sign(e.deltaY)*.1);}});
   on(window,'keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||drag)return;
     const k=e.key.toLowerCase(),garden=inGarden(s);
+    if(studioKey(k,e))return;
     if(more.getAttribute('aria-expanded')==='true'){
       if(k==='escape'){e.preventDefault();manageMenu(false,true);return;}
       if(['a','w','s','d','arrowup','arrowdown','arrowleft','arrowright','g','m','f'].includes(k))manageMenu(false);
@@ -1043,7 +1292,7 @@ export default function mount({root,store}) {
       }
     }
   });
-  on(window,'keyup',e=>{held.delete(e.key.toLowerCase());if(e.key===' '&&!drag)finish();});
+  on(window,'keyup',e=>{held.delete(e.key.toLowerCase());if(e.key===' '&&!drag){if(ocean.draft)commitStroke();finish();}});
   on(canvas,'blur',()=>{if(keyboard){finish();keyboard=false;update();}});
   on(window,'blur',()=>{held.clear();finish();walkTo(null);});
   const axis=(a,b)=>Number(held.has(a)||held.has(b));
@@ -1073,11 +1322,11 @@ export default function mount({root,store}) {
     const water=ctx.createLinearGradient(0,z+3.45*cam.scale,0,z+11.4*cam.scale);
     for(const [p,col] of [[0,'#296f98'],[.23,'#18869e'],[.53,'#136387'],[.79,'#234b78'],[1,'#222e5e']])water.addColorStop(p,col);
     const seaStart=z+cam.scale*3.45;
-    ctx.fillStyle=water;ctx.fillRect(0,seaStart-.5,width,height+1);
+    ctx.fillStyle=water;ctx.fillRect(0,Math.max(-1,seaStart-.5),width,height+1);
     const mist=ctx.createLinearGradient(0,seaStart-cam.scale*1.93,0,seaStart);
     mist.addColorStop(0,'#89e0f200');mist.addColorStop(.74,'#38a6c2a8');mist.addColorStop(1,'#296f98');
     ctx.fillStyle=mist;ctx.fillRect(0,seaStart-1.94*cam.scale,width,1.94*cam.scale);
-    if(cam.zoomIn<1)ctx.drawImage(island,x-18*cam.scale,z-8*cam.scale,36*cam.scale,20*cam.scale);
+    if(cam.zoomIn!==1)ctx.drawImage(island,x-18*cam.scale,z-8*cam.scale,36*cam.scale,20*cam.scale);
     if(cam.zoomIn){
       // 近景独立按目标分辨率重画。只保留正在看的那一块，不把整座岛盲目放大。
       const u=Math.min(162,Math.ceil(pixel*Math.min(width/6.28,height*.33)*1.13));
@@ -1095,14 +1344,14 @@ export default function mount({root,store}) {
   }
   function overview(){
     const k=Math.min((width-18)/28.5,(height-57)/16.7),top=49+(height-49-16.7*k)/2;
-    const project=(x,z,y=0)=>[width/2+x*k,top+(7.2+.64*z-y)*k];
-    const map={scale:k,project,sail,ground:(x,y)=>[(x-width/2)/k,((y-top)/k-7.2)/.64],stops:[]};
+    const project=(x,z,y=0)=>[width/2+x*k,top+(5.39+.64*z-y)*k];
+    const map={scale:k,project,sail,ocean,ground:(x,y)=>[(x-width/2)/k,((y-top)/k-5.39)/.64],stops:[]};
     const g=ctx.createLinearGradient(0,0,0,height);g.addColorStop(0,'#27274e');g.addColorStop(1,'#136582');
     ctx.fillStyle=g;ctx.fillRect(0,0,width,height);drawFlat(map,0);
-    const stops=[...harbours,calls.nursery,[0,9.61],calls.workshop];
+    const stops=[...harbours,calls.nursery,[0,9.61],calls.workshop,...shores];
     for(const [i,p] of stops.entries()){
-      const [u,v]=project(p[0],i<3?-.39:9.15);
-      const font=Math.max(11,Math.min(15,k*.79)),text=['花园','月港广场','海边小屋','花溪','潮汐码头','露台'][i];
+      const [u,v]=project(p[0],i<3?-.39:i<6?10.55:15.42);
+      const font=Math.max(11,Math.min(15,k*.79)),text=['花园','月港广场','海边小屋','花溪','潮汐码头','露台','水族馆','画坊'][i];
       ctx.font='bold '+font+'px system-ui';const w=ctx.measureText(text).width+18;
       map.stops.push({u,v,p,radius:Math.max(w/2,22)});
       ctx.fillStyle='#102540ef';ctx.strokeStyle=i<3?'#a6fff6':'#ffdf84';ctx.lineWidth=1.25;
@@ -1115,6 +1364,7 @@ export default function mount({root,store}) {
   let lastWind=0,ship=s.tide.signal.length===3?1:0,sail=sailType(s.tide.signal);
   function frame(t){
     const elapsed=clamp((t-previous)/1000,0,.24),dt=Math.min(elapsed,.06);previous=t;
+    tideStep(elapsed);studioStep(dt);
     let dx=axis('d','arrowright')-axis('a','arrowleft'),dz=axis('s','arrowdown')-axis('w','arrowup');
     // 保留旧存档的轻微斜视角，但近正面时让 W/S 对齐门洞。
     if(s.mode===3&&Math.cos(s.yaw)<.9798){const c=Math.cos(s.yaw),b=Math.sin(s.yaw);[dx,dz]=[dx*c+dz*b,dz*c-dx*b];}
@@ -1148,16 +1398,17 @@ export default function mount({root,store}) {
     // 离岸末帧也要清除 3D 船体；收灯芯后仍沿用原帆色。
     if(oldShip>0&&!ship&&!chart)dirty=true;
     // 停步时 WebGL 场景保持合成层，花草和海面只重绘前方透明层。
-    const overlayOnly=!dirty&&s.mode===3&&!arrived&&ship===0;
-    if(wind&&t-lastWind>=66){dirty=true;lastWind=t;}
+    const overlayOnly=!dirty&&s.mode===3&&!arrived&&ship===0&&!(s.z>7&&s.x<3);
+    if((wind||ocean.site===0&&ocean.school.food.length)&&t-lastWind>=(ocean.site===0?32:66)){dirty=true;lastWind=t;}
     if(dirty){
-      const cam=camera(s,width,height,lens);cam.time=reduced.matches?0:t*.001;cam.ship=smooth(ship);cam.sail=sail;
+      const cam=seaCam();cam.time=reduced.matches?0:t*.001;cam.ship=smooth(ship);cam.sail=sail;
       ctx.clearRect(0,0,width,height);
       if(chart)overview();
       else{
         if(s.mode===3){if(!overlayOnly)gl.draw(cam,s,changed,hop);}
         else drawFlat(cam,hop);
         if(s.z>1.8)drift(ctx,cam,s);
+        if(s.z>6.5)tideDetails(ctx,cam,s);
         marker(ctx,cam,s,path.at(-1)||target,planner,chosen,preview);
       }
       if(keyboard&&inGarden(s)){
@@ -1437,6 +1688,47 @@ function drawGarden(c,cam,s,hop,background,canopy){
         for(let j=-5;j<=5;j++)star(j*.287-.06,.13,j%2?.097:.154,'#f4cea3');
       }
     });
+    sprite(-8.5,9.66,()=>{
+      for(let i=0;i<11;i++){
+        const y=-.724+i*.131;
+        box(-.68,y,1.36,.125,i%2?'#c4805d':'#db9566',.021);
+        for(const d of [-1,1])oval(.585*d,y+.064,.028,.025,'#794357');
+      }
+    });
+    for(const [a,b,d,e] of ramps)sprite((a+b)/2,(d+e)/2,()=>{
+      const w=(b-a)/2+.18;
+      for(let i=0;i<10;i++){
+        const y=-.82+i*.16;box(-w,y,w*2,.15,i%2?'#dc8c66':'#edac76',.021);
+        for(const sign of [-1,1])oval((w-.1)*sign,y+.08,.038,.021,'#7c5460');
+      }
+      for(const sign of [-1,1])for(const j of [-.49,.46]){box(w*sign-.079,j-.26,.16,.41,'#955358');oval(w*sign,j-.24,.104,.077,'#ffe3a3');}
+    });
+    for(const [site,[x,z]] of pools.entries())sprite(x,z,()=>{
+      const tone=site?'#63508d':'#227f94',rim=site?'#ffa576':'#8affea';
+      box(-3.51,-1.81,7.02,3.75,'#34355f',.5);box(-3.51,-1.86,7.02,3.58,rim,.44);
+      box(-3.43,-1.8,6.86,3.43,tone,.41);
+      for(let i=-7;i<=7;i++)for(const y of [-1.5,1.35]){
+        box(i*.445-.204,y-.206,.416,.42,site?'#9e7197':'#439fa5',.067);
+        if(i%2===0)star(i*.445,y,.101,rim);
+      }
+      for(const d of [-1,1])for(const sign of [-1,1]){
+        const x=3.138*d,y=sign*1.07;
+        oval(x,y,.3,.14,'#203956');box(x-.105,y-.57,.21,.581,'#70405b');
+        oval(x,y-.51,.25,.307,rim);box(x-.248,y-.821,.496,.102,'#794e66');star(x,y-.54,.159,'#ffffc2');
+      }
+      box(-2.643,-1.238,5.286,2.16,'#153956',.238);box(-2.578,-1.22,5.156,2.055,rim,.192);
+      box(-2.5,-1.18,5,1.94,fade(-1.17,1.92,site?'#231d51':'#118ba1',site?'#593a78':'#102d5a'),.144);
+      for(let i=0;i<68;i++){
+        const u=i*41%71/15-2.35,v=i*71%89/53-1.05;
+        if(site&&!(i%8))star(u,v,.054,'#fff5c6');else oval(u,v,site?.014+i%4*.003:.058+i%4*.03,.012+i%4*.003,site?'#ffc6ff96':'#97ffed4d');
+      }
+      if(site){
+        for(let i=0;i<5;i++){const y=-.65+.28*i;box(-3.2,y,.37,.19,'#302956');oval(-3.017,y,.149,.105,palette[i]);}
+        box(2.91,-.84,.19,1,'#edaf6f');poly([[2.87,-.73],[3.005,-1.01],[3.14,-.73]],'#fff1bf');
+      }else for(const d of [-1,1])for(let i=0;i<3;i++){
+        const x=d*(2.85+.17*i);oval(x,.39,.086,.412,['#50dfbb','#95e07e','#ffa886'][i],d*(i-1)*.4);
+      }
+    });
     // 纵桥从原有路口伸出；横桥与左右两端做错缝搭接。
     for(const [i,[a,b,d,e]] of decks.slice(3).entries())sprite((a+b)/2,(d+e)/2,()=>{
       const vert=i<3,w=(b-a)/2+.155,h=(e-d)*.32+.14,n=vert?10:7;
@@ -1489,6 +1781,32 @@ function drawGarden(c,cam,s,hop,background,canopy){
     });
   }
 
+  if(!background&&cam.zoomIn!==1&&(cam.stops||s.z>1.3)){
+    if(!cam.ocean?.phase.closed)for(const [a,b,d,e] of shallow)sprite((a+b)/2,(d+e)/2,()=>{
+      const w=(b-a)/2,h=(e-d)*.32;box(-w,-h,w*2,h*2+.12,'#1c6474',.128);
+      box(-w,-h-.08,w*2,h*2,'#f2c07c',.097);box(-w+.05,-h-.068,w*2-.1,h*2-.062,'#ffe4a7',.081);
+      for(let j=0;j<5;j++)oval(w*Math.cos(4.1*j)*.68,h*Math.cos(1.49*j)*.57-.083,.059,.032,'#e5b16c');
+    });
+    for(const [id,x,z] of s.works.reef){
+      const pt=toSea(0,x,z);sprite(...pt,()=>{
+        shadow(.31);
+        if(id===1){oval(0,-.298,.308,.196,'#14324c');oval(-.042,-.356,.251,.148,'#72abb4');oval(.107,-.396,.102,.071,'#a0d3c4');}
+        else for(let j=-1;j<=1;j++){
+          oval(.124*j,-.321,.084,.245,id?'#fe826c':'#3cd4b2',.63*j);
+          oval(.091*j,-.357,.041,.196,id?'#ffb393':'#9fef99',.63*j);
+        }
+      });
+    }
+    if(cam.ocean)for(const [i,f] of cam.ocean.school.fish.entries())sprite(...toSea(0,f.x,f.z),()=>{
+      c.translate(0,-.25);c.scale(f.dx<0?-1:1,1);c.rotate(.52*f.dz);
+      const hue=['#ffc265','#ff8493','#a8dfff'][i%3];
+      oval(-.012,.045,.23,.12,'#14426880');
+      poly([[-.099,0],[-.32,-.122],[-.29,.114]],hue);oval(.018,0,.186,.102,hue);
+      oval(.071,.03,.093,.049,'#fff0b8');oval(0,-.012,.023,.098,'#fff6d9',-.33);
+      oval(.126,-.018,.032,.032,'#1c2347');oval(.135,-.027,.009,.009,'white');
+    });
+    traceArt(c,s.works.lines,(x,z)=>project(...toSea(1,x,z),.22),k/50);
+  }
   if(!background){
     const t=s.tide;
     add(-8.25,7.2,()=>{
@@ -1651,7 +1969,8 @@ function drawGarden(c,cam,s,hop,background,canopy){
     add(7,-4.88,()=>{
       box(-.83,-2.04,1.66,1.24,'#965563',.088);box(-.766,-1.99,1.532,1.1,'#ffd592');box(-.69,-1.9,1.38,.92,'#584574');
       const id=s.album[s.exhibit];
-      if(id!==undefined){
+      if(s.works.wall){traceArt(c,s.works.lines,(x,z)=>[-.636+x*.00531,-1.845+z*.00565],.0055,1/k);}
+      else if(id!==undefined){
         if(!prints.has(id)){const art=document.createElement('canvas');art.width=160;art.height=96;postcard(art.getContext('2d'),id,true);prints.set(id,art);}
         c.drawImage(prints.get(id),-.666,-1.877,1.332,.87);
       }else{star(0,-1.43,.343,'#ffda7c');for(const d of [-1,1])star(d*.399,-1.42,.119,'#fedeb3');}
@@ -1713,13 +2032,14 @@ function drawGarden(c,cam,s,hop,background,canopy){
       shadow(.35);box(-.07,-1.6,.14,1.66,'#375674');box(-.18,-.18,.36,.23,'#557790');box(-.23,-1.95,.46,.52,'#ffe595',.1);
       poly([[-.32,-1.89],[0,-2.23],[.32,-1.89]],'#455384');oval(0,-1.7,.5,.52,'#ffe59332');
     });
-    const seat=s.furn[s.rest];
-    drawPlayer=()=>sprite(seat?seat[0]:s.x,seat?seat[1]+.06:s.z,()=>{
-      const size=1-(cam.zoomIn||0)*.24;c.scale(size,size);
+    const seat=s.furn[s.rest],diver=tideActor(s,cam);
+    drawPlayer=()=>sprite(seat?seat[0]:diver?.x??s.x,seat?seat[1]+.06:diver?.z??s.z,()=>{
+      if(diver)c.translate(0,-diver.y);
+      const size=diver?.scale??(1-(cam.zoomIn||0)*.24);c.scale(size,size);
       if(!seat){shadow(.59);c.translate(0,-hop);}
       else if(s.rest===0){c.translate(0,-.08);c.scale(.87,.71);}
       else{c.translate(0,-.167);c.rotate(-seat[2]*Math.PI/2);c.translate(0,.55);c.scale(.72,.639);}
-      const lean=seat?0:Math.sin(s.face)*.11;
+      const lean=seat?0:Math.sin(diver?.face??s.face)*.11;
       for(const d of [-1,1]){
         oval(d*.26,-.1,.2,.14,'#ffe5dc');oval(d*.27,-1.42,.15,.48,'#fff4e9',d*.16);oval(d*.27,-1.46,.075,.31,'#ffa4b1',d*.16);
       }
@@ -1728,6 +2048,10 @@ function drawGarden(c,cam,s,hop,background,canopy){
       oval(lean,-.87,.046,.032,'#b46572');box(-.53,-1.37,1.06,.11,'#295a98');oval(0,-1.45,.45,.137,'#578bc9');star(0,-1.41,.109,'#ffdd77');
       box(-.55,-.7,1.1,.15,'#ef5c66',.08);box(-.46,-.68,.22,.38,'#f77565');
       if(s.rest===1){box(-.72,-.62,1.44,.75,'#9c89ce',.13);star(0,-.29,.221,'#ffdf91');}
+      if(diver&&cam.ocean.site===0){
+        c.strokeStyle='#95feff';c.lineWidth=.077;c.beginPath();c.arc(0,-.977,.83,0,tau);c.stroke();
+        oval(-.41,-1.433,.18,.072,'#dfffff',-.4);oval(-.634,-.96,.054,.118,'#dfffffc7');
+      }
       if(s.carry>=0)flower(s.carry,.46,-.2,.9);
     });
   }
@@ -1740,6 +2064,94 @@ function drawGarden(c,cam,s,hop,background,canopy){
 }
 
 // 只在海边给薄层动效按需重绘，不重新生成地形模型。与 WebGL 共用世界投影。
+// 本次潜水和伴飞用局部角色姿态，不改变脚下的岸边落点。
+function tideActor(s,cam){
+  const a=cam.ocean;
+  if(!a||a.site<0||!cam.detail)return null;
+  const at=a.site===0?{x:a.school.diver[0],z:a.school.diver[1],face:0}:a.flight?fly(a.flight.path,a.flight.dist):null;
+  if(!at)return null;
+  const [x,z]=toSea(a.site,at.x,at.z),v=cam.detail;
+  return {x:s.x+(x-s.x)*v,z:s.z+(z-s.z)*v,scale:1-v*.65,face:at.face,y:.16+v*.26};
+}
+// 画板、相框及在写的一笔共用同一渲染器。坐标转换留给当下的相机。
+function traceArt(c,lines,project,k,pixel=1){
+  c.save();c.lineJoin=c.lineCap='round';
+  const disc=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,tau);c.fill();};
+  for(const a of lines){
+    const col=palette[a[0]],tool=a[1];if(a.length<4)continue;
+    const points=[];
+    for(let j=2;j<a.length;j+=2)points.push(project(a[j],a[j+1]));
+    if(!points.flat().every(Number.isFinite))continue;
+    for(const shift of tool===2?[-1,1]:[0]){
+      c.beginPath();for(const [x,y] of points)c.lineTo(x,y+shift*k*2.5);
+      c.lineWidth=Math.max(.9*pixel,k*(tool===1?6:2));c.strokeStyle=col;c.stroke();
+      if(tool===1){c.strokeStyle='#fff6c4';c.lineWidth=Math.max(.5*pixel,1.25*k);c.stroke();}
+    }
+    for(let i=0;i<points.length;i++){
+      if(tool!==0&&i&&i!==points.length-1)continue;
+      const [x,y]=points[i],r=i%3===0?3.8:2;
+      disc(x,y,Math.max(.8*pixel,k*r),col);disc(x,y,Math.max(.5*pixel,k*r*.58),'#fff9de');
+      if(!tool&&i%3===0){c.fillStyle='#fff6c3';c.fillRect(x-.54*k,y-6*k,1.11*k,12*k);c.fillRect(x-5*k,y-.63*k,10*k,1.24*k);}
+    }
+  }
+  c.restore();
+}
+function tideDetails(c,cam,s){
+  const o=cam.ocean;if(!o||cam.zoomIn===1)return;
+  const k=cam.scale,t=cam.time||0,world=site=>(x,z)=>cam.project(...toSea(site,x,z),site?.22:.25);
+  function oval(x,y,rx,ry,col,a=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,a,0,tau);c.fill();}
+  function icon(x,z,y,fn){
+    if(s.mode===3&&(x-cam.cx)*cam.sn+(z-cam.cz)*cam.cs>(cam.dist-y*cam.sp-.7)/cam.cp)return;
+    const [u,v]=cam.project(x,z,y);
+    if(u< -k||v< -k||u>cam.w+k||v>cam.h+k)return;
+    const [a,b]=cam.project(x+.1*cam.cs,z-.1*cam.sn,y),r=Math.min(2*k,Math.hypot(a-u,b-v)*10);
+    c.save();c.translate(u,v);c.scale(r,r);fn();c.restore();
+  }
+  if(o.site===0&&cam.detail>.96){
+    const pt=world(0);
+    c.save();c.beginPath();for(const [x,z] of [[0,0],[240,0],[240,140],[0,140]])c.lineTo(...pt(x,z));c.closePath();c.clip();
+    const shine=c.createLinearGradient(0,0,0,cam.h);shine.addColorStop(0,'#6fffe76e');shine.addColorStop(.6,'#68e7ee09');shine.addColorStop(1,'#11205e29');
+    c.fillStyle=shine;c.fillRect(0,0,cam.w,cam.h);
+    for(let i=0;i<6;i++){
+      const u=i*59-27+6*Math.sin(t*.59+i);c.beginPath();
+      for(const p of [[u,0],[u+17,0],[u-18,140],[u-54,140]])c.lineTo(...pt(...p));
+      c.fillStyle='#aefff715';c.fill();
+    }
+    for(let j=0;j<3;j++)for(let i=0;i<13;i++){
+      const x=i*19+(j*3),z=4+j*6+2*Math.cos(t*.91+i*3+j);c.beginPath();
+      c.moveTo(...pt(x,z));c.quadraticCurveTo(...pt(x+6,z+2.3),...pt(x+13,z));c.strokeStyle='#c9fff44a';c.lineWidth=.91;c.stroke();
+    }
+    c.restore();
+    if(s.mode===3){const a=tideActor(s,cam);icon(a.x,a.z,a.y+.35,()=>{
+      c.strokeStyle='#c5fcff';c.lineWidth=.024;c.beginPath();c.arc(0,0,.285,0,tau);c.stroke();oval(-.163,-.18,.057,.024,'#ecffff',-.58);
+    });}
+  }
+  for(const a of o.school.food){icon(...toSea(0,a.x,a.z),.31,()=>{
+    oval(0,.03,.092,.068,'#40275c');oval(0,0,.081,.066,'#ffbd5c');oval(-.024,-.022,.034,.023,'#fff3a1');
+  });}
+  for(let i=0;i<12;i++)icon(-9.57+(i*3.39)%4.28,poolZ+1.04-(t*.36+i*1.91)%2.21,.24,()=>{
+    c.strokeStyle='#9af7f789';c.lineWidth=.011;c.beginPath();c.arc(0,0,.026+(i%4)*.013,0,tau);c.stroke();
+  });
+  for(const f of o.school.fish)if(f.glow>0)icon(...toSea(0,f.x,f.z),.36,()=>{
+    c.strokeStyle='#fff2a5';c.lineWidth=.019;c.globalAlpha=f.glow;c.beginPath();c.arc(0,0,.39-f.glow*.26,0,tau);c.stroke();
+  });
+  if(o.draft)traceArt(c,[o.draft],world(1),k/50);
+  if(o.flight){
+    const f=fly(o.flight.path,o.flight.dist);
+    for(let i=1;i<13;i++){
+      const a=fly(o.flight.path,o.flight.dist-2.5*i);if(a.lift)continue;
+      const [x,y]=world(1)(a.x,a.z);oval(x,y,.078*k*(1-i/14),.05*k,palette[f.color]);
+    }
+  }
+  if(o.site!==-1&&o.cursor){
+    const [x,y]=world(o.site)(...o.aim);c.beginPath();c.arc(x,y,9,0,tau);c.strokeStyle='#1a254b';c.lineWidth=4;c.stroke();c.strokeStyle='#ffe795';c.lineWidth=2;c.stroke();
+  }
+  if(o.phase.closed)for(const d of [-1,1])for(let j=0;j<6;j++){
+    icon(3.53*d,10.62+j*.48,-.23,()=>{
+      oval(.14*Math.sin(j+t*1.7),0,.285,.044,'#89e3ed');oval(.27*Math.cos(j+t*1.7),.096,.137,.029,'#bdeef4');
+    });
+  }
+}
 function drift(c,cam,s){
   const t=cam.time,{w,h}=cam,b=s.tide;
   function at(x,z,y,fn){
@@ -1808,7 +2220,9 @@ function mesh(s,avatar,layer='all',sail=sailType(s.tide.signal)){
         const a=tau*j/sides;
         next.push([x+rx*si*Math.cos(a),y+ry*co,z+rz*si*Math.sin(a)]);
         if(i&&j){const light=.87+.21*Math.cos(phi-.5*Math.PI/levels)+.12*si*(Math.sin(a)-Math.cos(a));
-          panel(row[j-1],row[j],next[j],next[j-1],col,light);}
+          // 顶点和底点各自重合，只保留有面积的半片。
+          if(i>1)face(row[j-1],row[j],next[j],col,light);
+          if(i<levels)face(row[j-1],next[j],next[j-1],col,light);}
       }
       row=next;
     }
@@ -1823,12 +2237,14 @@ function mesh(s,avatar,layer='all',sail=sailType(s.tide.signal)){
     }
   }
   function bloom(id,x,y,z){
+    // 近景两侧成排的小花用轻量花瓣，作品、瓶花和手持花保持原精度。
+    const trim=layer.startsWith('nook');
     cube(x,y+.24,z,.055,.5,.055,'#319670');
     round(x+.108,y+.2,z,.15,.066,.084,'#8bd854',6,4);
     for(let i=0;i<5;i++){
-      const a=i*tau/5;round(x+.18*Math.sin(a),y+.57+.15*Math.cos(a),z-.09*Math.cos(a),.145,.144,.136,palette[id],7,4);
+      const a=i*tau/5;round(x+.18*Math.sin(a),y+.57+.15*Math.cos(a),z-.09*Math.cos(a),.145,.144,.136,palette[id],trim?5:7,trim?3:4);
     }
-    round(x,y+.61,z+.09,.142,.14,.11,'#ffe78f',8,5);
+    round(x,y+.61,z+.09,.142,.14,.11,'#ffe78f',trim?6:8,trim?3:5);
   }
   if(avatar){
     if(s.rest===-1)round(0,.015,0,.58,.016,.39,'#d39d7b');
@@ -1919,7 +2335,8 @@ function mesh(s,avatar,layer='all',sail=sailType(s.tide.signal)){
         const side=x=>ox+sign*x;
         for(let i=0;i<89;i++){
           const x=side(2.86+(i*47%79)*.059),z=(i*113%97)*.12-8.54;
-          cube(x,-.21,z,.059+(i%6)*.093,.018,.038,i%3?'#68c3c8':'#b1ffeb');
+          const d=.0295+(i%6)*.0465;
+          panel([x-d,-.201,z-.019],[x+d,-.201,z-.019],[x+d,-.201,z+.019],[x-d,-.201,z+.019],i%3?'#68c3c8':'#b1ffeb',1.12);
         }
         if(site===-1){
           for(let j=0;j<16;j++){
@@ -1958,6 +2375,55 @@ function mesh(s,avatar,layer='all',sail=sailType(s.tide.signal)){
     return new Float32Array(out);
   }
   // 海湾是地形、作品、船三批几何，只有真正修改灯或花时才更新作品缓冲。
+  function ribbons(frame){
+    const pos=(x,z,shift=0)=>frame?[6.35+.00542*x,2.255-(z+shift)*.00555,-4.607]:[4.999+x/50,.221,poolZ+(z+shift-70)/50];
+    for(const a of s.works.lines){
+      const color=palette[a[0]],tool=a[1];
+      for(const shift of tool===2?[-2.6,2.6]:[0])for(let j=2;j+2<a.length;j+=2){
+        const x=a[j],z=a[j+1],b=a[j+2],d=a[j+3],len=Math.hypot(x-b,z-d);if(!len)continue;
+        const rad=tool===1?3:1.13,u=(d-z)*rad/len,v=(x-b)*rad/len;
+        panel(pos(x+u,z+v,shift),pos(b+u,d+v,shift),pos(b-u,d-v,shift),pos(x-u,z-v,shift),color,1.1);
+      }
+      for(let j=2;j<a.length;j+=2){
+        if(tool&&j!==2&&j!==a.length-2)continue;
+        const [x,y,z]=pos(a[j],a[j+1]),k=frame?.00545:.02,w=k*((j-2)%6?2.3:4.23);
+        if(frame){
+          panel([x-w,y,z+.008],[x,y+w,z+.008],[x+w,y,z+.008],[x,y-w,z+.008],color,1.2);
+        }else{
+          star(x,y+.006,z,w*1.38,color);star(x,y+.011,z,w*.61,'#fff8bf');
+        }
+      }
+    }
+  }
+  if(layer==='sand'||layer==='all'){
+    for(const [a,b,d,e] of shallow){
+      const x=(a+b)/2,z=(d+e)/2;
+      cube(x,-.161,z,b-a,.468,e-d,'#bd8b62');cube(x,.078,z,b-a-.047,.066,e-d-.042,'#ffdc94');
+      for(let i=0;i<6;i++)hull(x+(b-a)*Math.sin(i*8)*.32,.119,z+(e-d)*Math.cos(i*3)*.37,.089,.044,.019,'#d79768',1,6);
+    }
+    if(layer==='sand')return new Float32Array(out);
+  }
+  if(layer==='craft'||layer==='all'){
+    for(const [id,x0,z0] of s.works.reef){
+      const [x,z]=toSea(0,x0,z0);
+      if(id===1){round(x,.192,z,.32,.24,.29,'#447595',8,4);round(x-.109,.329,z,.179,.169,.182,'#83bfb1',7,4);}
+      else for(let i=-1;i<=1;i++){
+        const hue=id?'#ff7e8a':'#3ecda9';round(x+i*.141,.29,z,.086,.217-Math.abs(i)*.067,.074,hue,6,4);
+        round(x+i*.161,.432-Math.abs(i)*.087,z,.065,.073,.063,id?'#ffd3a3':'#b9fc9c',5,3);
+      }
+    }
+    ribbons(false);
+    if(layer==='craft')return new Float32Array(out);
+  }
+  if(layer.startsWith('fish')){
+    const color=['#ffc265','#ff8493','#a8dfff'][+layer.at(-1)];
+    round(0,0,.014,.098,.095,.196,color,8,4);
+    face([0,0,-.095],[.118,.085,-.31],[-.118,-.079,-.31],color,1.1);
+    face([0,0,-.095],[-.108,.014,-.31],[.136,.034,-.31],color,1.1);
+    round(0,.019,.017,.099,.083,.033,'#fff3c6',6,3);
+    for(const d of [-1,1])round(d*.055,.057,.122,.024,.023,.023,'#182442',5,3);
+    return new Float32Array(out);
+  }
   if(layer==='ship'||layer==='all'){
     hull(0,-.29,0,1.04,.398,.453,'#9a4852',1.239,14);hull(0,.154,0,1.309,.528,.112,'#ffd08d',1,16);
     hull(0,.231,0,.053,.053,2.031,'#f7b86b',.719,7);
@@ -2033,13 +2499,14 @@ function mesh(s,avatar,layer='all',sail=sailType(s.tide.signal)){
     const id=s.album[s.exhibit],type=Math.floor(id/3);
     cube(7,1.87,-4.787,1.73,1.171,.082,'#925969');cube(7,1.87,-4.721,1.597,1.063,.052,'#ffcf8a');
     cube(7,1.87,-4.664,1.45,.934,.066,skies[type]?.[0]||'#594b7b');
-    if(id!==undefined){
+    if(s.works.wall)ribbons(true);
+    else if(id!==undefined){
       const [,low,hill]=skies[type];cube(7,1.69,-4.61,1.424,.531,.055,low);
       round(6.78+type*.13,1.923,-4.554,.191,.188,.036,'#fff1ae');
       for(const d of [-1,1])round(7+d*.349,1.649,-4.554,.359,.172,.053,hill);
       cube(7.516,2.126,-4.555,.213,.219,.055,'#ffe9b6');round(7.516,2.126,-4.517,.087,.084,.03,['#bf4a56','#b44e8a','#e97257'][id%3]);
     }else{round(7,1.89,-4.592,.303,.303,.082,'#ffca81');round(7.096,1.973,-4.534,.231,.238,.065,'#594b7b');}
-    for(let j=0;j<7;j++)round(6.38+(j*17%13)*.092,2.042+(j*3%7)*.041,-4.57,.032,.032,.021,'#fff7ce',6,3);
+    if(!s.works.wall)for(let j=0;j<7;j++)round(6.38+(j*17%13)*.092,2.042+(j*3%7)*.041,-4.57,.032,.032,.021,'#fff7ce',6,3);
     if(s.post.length){letter(8.93,1.16,-.95,.622);round(9.211,1.396,-.88,.094,.101,.092,'#ffe088');}
     s.furn.forEach((p,i)=>{
       if(!p)return;
@@ -2090,11 +2557,45 @@ function mesh(s,avatar,layer='all',sail=sailType(s.tide.signal)){
     return data;
   }
   for(const [x,y,z,id] of plants)bloom(id,x,y,z);
+  for(const [a,b,d,e] of ramps){
+    const x=(a+b)/2,w=b-a+.32;
+    for(let j=0;j<11;j++)cube(x,.086,d+(e-d)*j/10,w,.109,.207,j%2?'#db8961':'#edab73');
+    for(const dir of [-1,1])for(const z of [d+.46,e-.46]){
+      hull(x+dir*w/2,-.34,z,.091,.091,.805,'#89505b',1,7);hull(x+dir*w/2,.465,z,.124,.124,.073,'#ffd28b',1,7);
+    }
+  }
+  for(let j=0;j<11;j++)cube(-8.5,.182,8.65+j*.21,1.362,.09,.194,j%2?'#c4805d':'#db9566');
+  for(const [site,[x,z]] of pools.entries()){
+    const edge=site?'#f8a06e':'#6bf0d5';
+    cube(x,-.23,z-.12,7.14,.53,5.51,'#384372');cube(x,.052,z-.12,7.061,.098,5.442,edge);
+    cube(x,.104,z-.12,6.881,.058,5.314,site?'#66558b':'#27748a');
+    for(let i=-7;i<=7;i++)for(const d of [-1,1]){
+      cube(x+i*.441,.128,z+d*2.04,.416,.054,.707,site?'#aa748c':'#448e9d');if(i%2===0)star(x+i*.441,.158,z+d*2.04,.129,edge);
+    }
+    for(const d of [-1,1])for(const i of [-1,1]){
+      const a=x+3.18*d,b=z+1.41*i;
+      hull(a,.102,b,.114,.114,.69,'#a95f62',1,8);round(a,.812,b,.199,.252,.195,edge,8,4);
+      hull(a,1.008,b,.231,.229,.096,'#794e63',.59,8);
+    }
+    cube(x,.152,z,5.214,.123,3.121,edge);cube(x,.198,z,5.012,.04,2.934,site?'#302359':'#135977');
+    for(let i=0;i<53;i++){
+      const u=x+(i*41%71)/15-2.35,v=z+(i*71%89)/32-1.35;
+      if(site)star(u,.219,v,i%4?.029:.061,'#9789d4');else cube(u,.22,v,.139,.01,.019,'#268fac');
+    }
+    if(site){
+      for(let i=0;i<5;i++)hull(x-2.95,.11,z-.94+i*.47,.187,.187,.156,palette[i],1,9);
+      cube(x+2.98,.156,z,.154,.086,1.78,'#ffb96e');
+      face([x+2.88,.2,z-.89],[x+3.08,.2,z-.89],[x+2.98,.2,z-1.28],'#ffe3a2',1);
+    }else for(const d of [-1,1])for(let i=0;i<4;i++){
+      round(x+d*(2.79+i*.127),.38,z+(i-1)*.18,.134,.22+(i%3)*.138,.158,i%2?'#3ac79b':'#73e1a6',6,4);
+    }
+  }
   // 水面非常低，不是一张能踩过去的隐藏地板。
   cube(0,-.404,13,56,.11,19,'#207c9a');
   for(let j=0;j<109;j++){
     const x=j*31%41-20,z=5.87+((j*j*7)%113)*.089;
-    cube(x,-.335,z,.178+j%5*.123,.021,.048,j%4?'#3eaabc':'#83d6d5');
+    const d=.089+j%5*.0615;
+    panel([x-d,-.324,z-.024],[x+d,-.324,z-.024],[x+d,-.324,z+.024],[x-d,-.324,z+.024],j%4?'#3eaabc':'#83d6d5',1.12);
   }
   for(const [i,[a,b,d,e]] of islands.entries()){
     const x=(a+b)/2,z=(d+e)/2,w=b-a+.49,h=e-d+.45;
@@ -2252,6 +2753,36 @@ function mesh(s,avatar,layer='all',sail=sailType(s.tide.signal)){
   for(let i=-5;i<=5;i++){const x=-7+i*.385;face([x-.17,1.86,-3.25],[x+.17,1.86,-3.25],[x,1.44,-3.25],palette[(i+5)%5],1);}
   return new Float32Array(out);
 }
+// 上传时记录连续三角片段的包围盒。只在整个盒子落在视锥同一侧时跳过，
+// 跨近裁面的树木、转镜时的屋顶、进门渐变中的两翼均保留。相邻区间仍一次提交。
+function sceneryRuns(data){
+  const blocks=[];
+  for(let i=0;i<data.length;i+=18*112){
+    const end=Math.min(data.length,i+18*112);
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,z0=Infinity,z1=-Infinity;
+    for(let p=i;p<end;p+=6){
+      const x=data[p],y=data[p+1],z=data[p+2];
+      x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);z0=Math.min(z0,z);z1=Math.max(z1,z);
+    }
+    blocks.push({first:i/6,end:end/6,x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2,rx:(x1-x0)/2,ry:(y1-y0)/2,rz:(z1-z0)/2});
+  }
+  return blocks;
+}
+function visibleRuns(blocks,c,clip,spans){
+  spans.length=0;
+  const sn=Math.abs(c.sn),cs=Math.abs(c.cs),left=c.w/(2*c.focus),top=c.mid/c.focus,bottom=(c.h-c.mid)/c.focus;
+  for(const b of blocks){
+    if(clip&&(Math.abs(b.x-clip[0])>clip[1]+b.rx+.04||b.z-b.rz>clip[2]+.04||b.z+b.rz<clip[3]-.04))continue;
+    const dx=b.x-c.cx,dz=b.z-c.cz,along=dx*c.sn+dz*c.cs,reach=sn*b.rx+cs*b.rz;
+    const depth=c.dist-(along-reach)*c.cp-(b.y-b.ry)*c.sp+.01;
+    if(depth<=0||Math.abs(dx*c.cs-dz*c.sn)>left*depth+cs*b.rx+sn*b.rz+.01)continue;
+    const rise=b.y*c.cp-along*c.sp,edge=b.ry*c.cp+reach*c.sp+.01;
+    if(rise>top*depth+edge||rise< -bottom*depth-edge)continue;
+    if(spans.length&&spans[spans.length-1]===b.first)spans[spans.length-1]=b.end;
+    else spans.push(b.first,b.end);
+  }
+  return spans;
+}
 function makeSpace(canvas){
   const g=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,preserveDrawingBuffer:false});
   if(!g)throw Error('3D 不可用');
@@ -2284,71 +2815,80 @@ function makeSpace(canvas){
   const locations=['position','tint'].map(n=>g.getAttribLocation(program,n));
   const [view,cam,model,screen]=['view','cam','model','screen'].map(n=>g.getUniformLocation(program,n));
   // 地形和可退隐的前墙独立常驻。房间、星灯仅在布置变化时上传；花按花色复用局部网格。
-  const layers=['land','room','flowers','cover','bay','ship','nook-1','nook0','nook1','actor'];
+  const layers=['land','room','flowers','cover','bay','ship','craft','sand','fish0','fish1','fish2','nook-1','nook0','nook1','actor'];
   const limit=g.getUniformLocation(program,'limit');
-  const batches=[],objects=layers.map(()=>g.createBuffer()),count=[],opacity=g.getUniformLocation(program,'opacity');
-  let decor='',pose='',garden='',bay='',sail=-1;
+  const batches=[],spans=[],objects=layers.map(()=>g.createBuffer()),count=[],opacity=g.getUniformLocation(program,'opacity');
+  let decor='',pose='',garden='',bay='',craft='',sail=-1;
   function draw(c,s,changed,hop){
     g.viewport(0,0,canvas.width,canvas.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
     g.uniform4f(view,c.sn,c.cs,c.sp,c.cp);g.uniform4f(cam,c.cx,c.cz,c.dist,0);
     const projection=k=>g.uniform4f(screen,2*c.focus/c.w,2*c.focus/c.h,1-2*c.mid/c.h,k);
     projection(1);
-    const nextRoom=changed?JSON.stringify([s.furn,s.post.length,s.album[s.exhibit],s.stars]):decor;
+    const nextRoom=changed?JSON.stringify([s.furn,s.post.length,s.album[s.exhibit],s.stars,s.works.wall?s.works.lines:null]):decor;
     const nextGarden=changed?JSON.stringify([s.vase,s.meadow,s.flowers]):garden;
     const nextBay=changed?JSON.stringify([s.tide.signal,s.tide.pair,s.tide.hung]):bay;
+    const nextCraft=changed?JSON.stringify(s.works):craft;
     const nextSail=c.sail;
     const nextPose=s.carry+':'+s.rest;
     objects.forEach((buffer,i)=>{
       const name=layers[i],actor=name==='actor',scene=name.startsWith('nook');
+      const fish=name.startsWith('fish');
+      if(name==='sand'&&c.ocean?.phase.closed) return;
+      if((fish||name==='sand'||name==='craft')&&c.zoomIn===1){
+        if(name==='craft'&&changed&&craft!==nextCraft)count[i]=undefined;
+        return;
+      }
+      if(fish&&(!c.ocean||s.z<4||s.x>5))return;
       if(scene&&name!=='nook'+c.spot)return;
       const alpha=scene?c.zoomIn:name==='cover'?(1-reveal(s))*(1-c.zoomIn):1;
       if(alpha<=0||(name==='ship'&&!c.ship))return;
-      if(c.zoomIn===1&&(name==='bay'||name==='ship'))return;
-      if(scene||actor||!c.zoomIn)g.uniform4f(limit,0,0,0,0);
-      else{
-        const extra=(1-c.zoomIn)*9;
-        g.uniform4f(limit,7*c.spot,(c.spot===0?2.86:c.spot===1?2.75:2.58)+extra,.54+extra,(c.spot===0?-5.74:c.spot===1?-5.07:-3.58)-extra);
+      if(c.zoomIn===1&&(name==='bay'||name==='ship')){
+        if(name==='bay'&&changed&&bay!==nextBay)count[i]=undefined;
+        return;
       }
+      const extra=(1-c.zoomIn)*9;
+      const bounds=scene||actor||!c.zoomIn?null:[7*c.spot,(c.spot===0?2.86:c.spot===1?2.75:2.58)+extra,.54+extra,(c.spot===0?-5.74:c.spot===1?-5.07:-3.58)-extra];
+      if(bounds)g.uniform4f(limit,...bounds);else g.uniform4f(limit,0,0,0,0);
       g.bindBuffer(g.ARRAY_BUFFER,buffer);
-      if(count[i]===undefined||(name==='bay'&&bay!==nextBay)||(name==='ship'&&sail!==nextSail)||(actor&&nextPose!==pose)||(name==='flowers'&&garden!==nextGarden)||(name==='room'&&decor!==nextRoom)){
+      if(count[i]===undefined||(name==='craft'&&craft!==nextCraft)||(name==='bay'&&bay!==nextBay)||(name==='ship'&&sail!==nextSail)||(actor&&nextPose!==pose)||(name==='flowers'&&garden!==nextGarden)||(name==='room'&&decor!==nextRoom)){
         const data=mesh(s,actor,name,nextSail);count[i]=data.length/6;
-        // 静态岛屿按连续三角批次预建近景可见区间；不在帧循环重建顶点，也不渲染另一端街区。
-        if(name==='land')for(const site of [-1,0,1]){
-          const spans=batches[site+1]=[];
-          for(let start=0;start<count[i];start+=144){
-            const stop=Math.min(count[i],start+144);let lo=Infinity,hi=-Infinity,near=Infinity,far=-Infinity;
-            for(let k=6*start;k<6*stop;k+=6){
-              lo=Math.min(lo,data[k]);hi=Math.max(hi,data[k]);near=Math.min(near,data[k+2]);far=Math.max(far,data[k+2]);
-            }
-            if(hi<site*7-3.1||lo>site*7+3.1||near>.78||far< -6)continue;
-            if(spans.at(-1)?.[1]===start)spans.at(-1)[1]=stop;else spans.push([start,stop]);
-          }
-        }
+        if(!actor&&!fish&&name!=='ship')batches[i]=sceneryRuns(data);
         g.bufferData(g.ARRAY_BUFFER,data,name==='flowers'||name==='room'?g.DYNAMIC_DRAW:g.STATIC_DRAW);
       }
       if(!count[i])return;
       locations.forEach((n,j)=>{g.enableVertexAttribArray(n);g.vertexAttribPointer(n,3,g.FLOAT,false,24,j*12);});
       if(actor){
-        projection(1-c.zoomIn*.24);
+        const diver=tideActor(s,c);projection(diver?.scale??(1-c.zoomIn*.24));
         // 独立人物深度层：相机转到屋后、花丛和前景路灯也不会吞掉主角。
-        const p=s.furn[s.rest],a=p?p[2]*Math.PI/2:s.face;
-        g.clear(g.DEPTH_BUFFER_BIT);g.uniform4f(cam,c.cx,c.cz,c.dist,p?s.rest===1?1.052:.625:.16+hop);
-        g.uniform4f(model,p?p[0]:s.x,p?p[1]:s.z,Math.sin(a),Math.cos(a));
+        const p=s.furn[s.rest],a=p?p[2]*Math.PI/2:diver?.face??s.face;
+        g.clear(g.DEPTH_BUFFER_BIT);g.uniform4f(cam,c.cx,c.cz,c.dist,p?s.rest===1?1.052:.625:diver?.y??.16+hop);
+        g.uniform4f(model,p?p[0]:diver?.x??s.x,p?p[1]:diver?.z??s.z,Math.sin(a),Math.cos(a));
+      }else if(fish){
+        g.uniform1f(opacity,1);
+        for(let n=+name.at(-1);n<c.ocean.school.fish.length;n+=3){
+          const f=c.ocean.school.fish[n],[x,z]=toSea(0,f.x,f.z),a=Math.atan2(f.dx,f.dz)+.11*Math.sin(c.time*9+n);
+          g.uniform4f(model,x,z,Math.sin(a),Math.cos(a));g.uniform4f(cam,c.cx,c.cz,c.dist,.356+.029*Math.sin(n+c.time*4));
+          g.drawArrays(g.TRIANGLES,0,count[i]);
+        }
+        g.uniform4f(cam,c.cx,c.cz,c.dist,0);return;
       }else if(name==='ship'){
         g.uniform4f(model,1.33+(1-c.ship)*4.86,12.01,0,1);g.uniform4f(cam,c.cx,c.cz,c.dist,.061*Math.sin(c.time*2));
-      }else g.uniform4f(model,0,0,0,1);
+      }else {g.uniform4f(cam,c.cx,c.cz,c.dist,0);g.uniform4f(model,0,0,0,1);}
+      const ranges=batches[i]?visibleRuns(batches[i],c,bounds,spans):null;
+      const submit=()=>{
+        if(!ranges){g.drawArrays(g.TRIANGLES,0,count[i]);return;}
+        for(let k=0;k<ranges.length;k+=2)g.drawArrays(g.TRIANGLES,ranges[k],ranges[k+1]-ranges[k]);
+      };
       g.uniform1f(opacity,alpha);
       if(alpha<1){
         // 先只写深度，再混合最近表面，避免多层瓦片在渐隐中叠成不透明块。
-        g.colorMask(false,false,false,false);g.drawArrays(g.TRIANGLES,0,count[i]);g.colorMask(true,true,true,true);
+        g.colorMask(false,false,false,false);submit();g.colorMask(true,true,true,true);
         g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);
       }
-      if(name==='land'&&c.zoomIn===1){
-        for(const [from,to] of batches[c.spot+1])g.drawArrays(g.TRIANGLES,from,to-from);
-      }else g.drawArrays(g.TRIANGLES,0,count[i]);
+      submit();
       if(alpha<1)g.disable(g.BLEND);
     });
-    pose=nextPose;decor=nextRoom;garden=nextGarden;if(c.zoomIn<1){bay=nextBay;if(c.ship)sail=nextSail;}
+    pose=nextPose;decor=nextRoom;garden=nextGarden;if(c.zoomIn<1){craft=nextCraft;bay=nextBay;if(c.ship)sail=nextSail;}
   }
   return {draw,close(){objects.forEach(b=>g.deleteBuffer(b));g.deleteProgram(program);}};
 }

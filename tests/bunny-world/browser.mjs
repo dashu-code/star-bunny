@@ -80,4 +80,4 @@ async function browser(url,width,height,mobile) {
 const url=pathToFileURL(join(process.cwd(),'dist/play/兔兔对战/星际兔兔快递.html')).href+'#game/bunny-world';
 const home=`JSON.parse(localStorage.getItem('starBunny.game.v1.bunny-world.home'))`;
 export {browser,home,url,out,errors};
-export async function shutdown(){for(const fn of close)fn();await wait(500);}
+export async function shutdown(){for(const fn of close.splice(0))fn();await wait(500);}

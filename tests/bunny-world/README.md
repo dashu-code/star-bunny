@@ -1,3 +1,24 @@
+# 月港潮汐 · 海螺水族馆 / 星云画坊
+
+接 8241575124，父提交 `583cf37`。本批为可玩增量，不是合版或发布。`node tools/build.mjs` 后离线打开 `dist/play/兔兔对战/星际兔兔快递.html#game/bunny-world`。手机横屏优先；点击地图上的水族馆或画坊，兔兔沿可走路线到岸。也能用 WASD 或方向键从码头出发。沿花溪、露台外侧的深色木桥随时可走；浅金色石道受潮位影响。点「停步」或按 Esc 随时中断行走，地图只导航不代操作。
+
+| 844×390 实测 | 2D | 3D |
+| --- | --- | --- |
+| 从大道到两条支路再回家（同局、未加速） | [36 秒连续实录](evidence/bays/shores-844-2-trip.webm) | [37 秒连续实录](evidence/bays/shores-844-3-trip.webm) |
+| 潜水，鱼群追逐投食、绕过礁石，海草和珊瑚可换、可收 | [水下](evidence/bays/shores-844-2-reef.jpg) | [立体鱼群](evidence/bays/shores-844-3-reef.jpg) |
+| 换色和换笔触，沿笔迹回放伴飞 | [画坊](evidence/bays/shores-844-2-flight.jpg) | [画坊](evidence/bays/shores-844-3-flight.jpg) |
+| 在画坊点「挂小屋」，走到家中花桌 | [挂画](evidence/bays/shores-844-2-wall.jpg) | [挂画](evidence/bays/shores-844-3-wall.jpg) |
+| 停在浅滩上等潮、登岛后从木桥绕行 | [低潮](evidence/bays/sea-2-crossing.jpg) / [护航](evidence/bays/sea-2-standing.jpg) / [高水位](evidence/bays/sea-2-high.jpg) | [低潮](evidence/bays/sea-3-crossing.jpg) / [护航](evidence/bays/sea-3-standing.jpg) / [高水位](evidence/bays/sea-3-high.jpg) |
+
+- **潮位不是现实时间任务**。循环 24 秒，14 秒可通行、10 秒涨潮，不计分。已经在石道上时保留通行直到上岸，不把人推走。途中涨水会重算前往岸边的路线；等一轮也能再次抄近路。地图和近岸显示下一次换潮。木桥和潮路均有实体碰撞，手动移动与点按共用。
+- **到场才交互**。按 F 或点水面、画板，方向键和空格也可操作。潜水时直接拖食，点「布景」再点一次切换种类。画坊提供星沙、彗尾、双轨；每次抬手存一笔，最多 12 笔，长笔在 48 个控制点内压缩，回放按笔迹距离。画可摘下，原邮片仍在相册。横屏挂画后花桌镜头给后墙留空间。编辑器收起后站在原处。撤销按整笔、整件进行，清纸和重置要确认。
+- **存档**。仅本模块 home 的可选 `works.v=1`，最多 12 个布景，用整数点记录。没有该字段按旧家园恢复；损坏、超长或未知作品会进入本次不覆盖状态。旧版程序无法保留未识别的新字段，勿用旧版本回写新作品。潮位、食物、鱼群、回放、镜头不持久化。未读或提交任何真实存档。
+- **面积**。以原 `db7c71b` 为对照；[同原点旧图](evidence/bays/map-before.jpg) → [本批低潮图](evidence/bays/map-after.jpg)，纵向画幅扩到 928，坐标尺度不变。`node tests/bunny-world/coast-area.mjs` 扩展同尺度测绘南界，保留原断言，扣除水面、家具、不可达、台面及装饰后，步长 0.025 的高水位 239.333 / 138.391 = 1.7294 倍，低水位 245.644 / 138.391 = 1.775 倍。[原始表](evidence/bays/area.json)。
+- **开销**。静态网格按 112 个三角形分块，上传时一次求包围盒，逐帧仅粗筛整个块并合并连续绘制范围。移除球极退化面和细小波纹的不可见侧面，降低非作品花的花瓣面数。花园近景 40900 → 19098 个三角形；不降低画布分辨率。`node tests/bunny-world/coast-bench.mjs <583cf37 构建 HTML>` 同机 844×390 Edge SwiftShader，无录屏四段花园↔小屋。[行走 RAF 帧间隔](evidence/bays/bench.json) 3D P50/P95：37.8/62.2 → 34.5/46.5 ms，超过 50ms 的帧从 36/351 减至 9/389。2D 旧版本轮先跑 93.4/132，明显异常，新版 33.3/48.8；不把这一次的 2D 差距视为稳定收益，不等同实体手机帧率。
+- **复测**。`node --test tests/bunny-world/*.test.mjs` 30 项；`node tests/bunny-world/tide.mjs` [自然等潮、绕路、再走近路](evidence/bays/tide.json)；`node tests/bunny-world/shores.mjs --one 844-2 844-3 --film` [两条完整路线](evidence/bays/shores.json)，另测 [568×320、667×375、390×844 和桌面键鼠](evidence/bays/others.json)。只用浏览器真实输入，核对十组控件无遮挡、整笔、切换、归家、重进；录像为 CDP 合成静音抽帧，最大帧隙约 2.07/0.45 秒，非性能依据。另测 `coast-save`、`shell-fit`、`coast --one 844-2 844-3`，项目 `node tools/games.mjs check`、`node tests/hub.mjs`、`node tests/game.mjs`、`node tests/game.mjs --production`。未测真手机、跨设备、上线版或维护端最终外壳。
+
+---
+
 # 兔兔星球 · 三地进出镜头（#25 增量）
 
 接 #7 回执 `8241575124`、`8241687205`，父提交 `a30c3ea`。**本批交三地入内与原路返回，不代表潮位、两条探索支路或全单已经验收。** 使用 `node tools/build.mjs`，离线打开 `dist/play/兔兔对战/星际兔兔快递.html#game/bunny-world`。从大道走入花园、月港或小屋，不按放大、不切场景，点地或按 WASD 可随时掉头。去花田拖种、在柜台盖章或点沙发坐下，点大道原路返回。视角切换不搬家，减少动态偏好下直接取景。
