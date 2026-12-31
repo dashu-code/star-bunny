@@ -29,7 +29,10 @@ export async function skills(dir){
   const m=await center(b,'stick',1),s=await center(b,'slash',2),j=await center(b,'leap',3);
   await b.fingers('Start',m);assert.deepEqual(await b.run('qa.pad.axis'),[0,0]);
   await b.fingers('Move',{...m,x:m.x+88,y:m.y+39});await b.until('qa.pad.axis[0]>.99&&qa.pad.axis[1]===0');
-  const right={...m,x:m.x+88,y:m.y+39};await b.fingers('Start',right,s);await b.fingers('Start',right,s,j);
+  const right={...m,x:m.x+88,y:m.y+39};// 先跳再攻。先按住连斩会立即进入 290ms 收招，第三指跳跃本来就可能被原引擎拒绝。
+  await b.fingers('Start',right,j);await b.until('qa.s.p[0].jumps===1');
+  await b.fingers('Start',right,j,s);await b.until(`qa.controls[0].held&&qa.s.p[0].swing?.kind==='air'`);
+  assert.deepEqual(await b.run('qa.calls.slice(-2)'),['leap','slash']);
   assert.deepEqual(await b.run(pressed),['leap','slash','stick']);
   await b.run('Object.assign(qa.s.field,{winner:0,ko:.75})');await wait(100);
   assert.deepEqual(await b.run(visible),[]);assert.deepEqual(await b.run(pressed),[]);

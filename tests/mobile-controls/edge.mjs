@@ -49,7 +49,17 @@ export async function browser(w=800,h=358,touch=true){
  try{
   for(let i=0;i<150&&!existsSync(portFile);i++)await wait(80);
   const port=readFileSync(portFile,'utf8').split('\n')[0].trim();
-  const [tab]=(await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).filter(t=>t.type==='page'&&t.url==='about:blank');
+  // DevToolsActivePort 出现不等于空白页已注册；只重查本次临时实例的只读页签列表。
+  assert.match(port,/^[0-9]+$/);let tab,lastError;
+  for(let n=0;n<30&&child.exitCode===null&&!tab;n++){
+   try{
+    const r=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1200),redirect:'error'});
+    if(!r.ok)throw Error('DevTools '+r.status);
+    tab=(await r.json()).find(t=>t.type==='page'&&t.url==='about:blank');
+   }catch(e){lastError=e}
+   if(!tab)await wait(100);
+  }
+  if(!tab)throw lastError||Error('临时浏览器启动后未出现空白页');
   const ws=new WebSocket(tab.webSocketDebuggerUrl),pending=new Map(),errors=[];
   await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no});
   let seq=0,received;

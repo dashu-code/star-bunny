@@ -8,7 +8,9 @@ import {native,desktop} from './native.mjs';
 import {fullscreen} from './full.mjs';
 import {overlays} from './overlays.mjs';
 import {skills} from './skills.mjs';
+import {recovery} from './recovery.mjs';
 const groups={
+ recovery:['qa',recovery],
  skills:['qa',skills],
  overlays:['qa',overlays],
  arena:['qa',dir=>engine(dir,'arena')],duel:['qa',dir=>engine(dir,'duel')],party:['qa',party],

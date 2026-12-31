@@ -47,6 +47,7 @@ export async function engine(dir,group){
    await b.fingers('Start',await center(b,'stick',1,.5,.93));await b.until('qa.s.p[0].ground&&qa.s.p[0].y===463');await b.fingers('End');
    await b.click(pad('dash'));await b.until('qa.s.p[0].cd>0');await b.click(pad('dash'));
    assert.equal(await b.run(`qa.calls.filter(k=>k==='dash').length`),1);
+   await b.until(`document.querySelector('[data-bp=block]').getAttribute('aria-disabled')==='false'`);
    await b.click(pad('block'));await b.until('qa.s.p[0].guard>0');await b.click(pad('power'));await b.until('qa.s.p[0].wind>0');
    await b.until('!qa.s.p[0].guard');await b.click(pad('heavy'));await b.until(`qa.s.p[0].swing?.kind==='heavy'`);
    await b.click(pad('nova'));assert(!await b.run(`qa.calls.includes('nova')`));

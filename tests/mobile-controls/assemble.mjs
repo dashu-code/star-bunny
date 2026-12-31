@@ -38,7 +38,7 @@ export function assemble({probe=false,baseline=false}={}){
   edit(input,'C.onpointerdown=e=>{','C.onpointerdown=e=>{if(mobilePad)return;');
   edit(view,'initGarage();',`initGarage();
 mobilePad=mountBunnyPad({page:'${ai?'ai':'duel'}',canvas:C,wake:initAudio,
- read:()=>bunnyPads.duel(s,me,look(me),powerOf(me)),
+ read:()=>bunnyPads.duel(s,me,look(me),powerOf(me),isRing()?moves:null),
  send:k=>{if(k)skill(k);else{axes();${ai?'':'input();'}}}});
 `);
   edit(view,'function tick(now){','function tick(now){mobilePad?.sync();');
