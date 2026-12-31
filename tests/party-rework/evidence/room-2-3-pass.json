@@ -1,0 +1,231 @@
+{
+  "id": 3,
+  "grade": 1,
+  "match": "21d29484c45804c3ccbdb5c9",
+  "maps": [
+    {
+      "level": 4,
+      "hands": [
+        [
+          {
+            "kind": "gate",
+            "j": 0,
+            "link": -1,
+            "value": 0
+          },
+          {
+            "kind": "gate",
+            "j": 2,
+            "link": -1,
+            "value": 1
+          },
+          {
+            "kind": "free",
+            "j": 4
+          }
+        ],
+        [
+          {
+            "kind": "gate",
+            "j": 1,
+            "link": 0,
+            "value": 1
+          },
+          {
+            "kind": "gate",
+            "j": 3,
+            "link": 2,
+            "value": 0
+          },
+          {
+            "kind": "gap",
+            "j": 5,
+            "value": 6
+          }
+        ]
+      ],
+      "path": [
+        0,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "level": 5,
+      "hands": [
+        [
+          {
+            "kind": "gate",
+            "j": 0,
+            "link": -1,
+            "value": 0
+          },
+          {
+            "kind": "gate",
+            "j": 2,
+            "link": -1,
+            "value": 1
+          },
+          {
+            "kind": "gate",
+            "j": 4,
+            "link": -1,
+            "value": 0
+          },
+          {
+            "kind": "gap",
+            "j": 6,
+            "value": 0
+          }
+        ],
+        [
+          {
+            "kind": "gate",
+            "j": 1,
+            "link": 0,
+            "value": 1
+          },
+          {
+            "kind": "gate",
+            "j": 3,
+            "link": 2,
+            "value": 0
+          },
+          {
+            "kind": "free",
+            "j": 5
+          }
+        ]
+      ],
+      "path": [
+        0,
+        4,
+        6,
+        6
+      ]
+    },
+    {
+      "level": 6,
+      "hands": [
+        [
+          {
+            "kind": "gate",
+            "j": 0,
+            "link": -1,
+            "value": 0
+          },
+          {
+            "kind": "gate",
+            "j": 2,
+            "link": -1,
+            "value": 1
+          },
+          {
+            "kind": "gate",
+            "j": 4,
+            "link": -1,
+            "value": 1
+          },
+          {
+            "kind": "gap",
+            "j": 6,
+            "value": 4
+          }
+        ],
+        [
+          {
+            "kind": "gate",
+            "j": 1,
+            "link": 0,
+            "value": 0
+          },
+          {
+            "kind": "gate",
+            "j": 3,
+            "link": 2,
+            "value": 1
+          },
+          {
+            "kind": "free",
+            "j": 5
+          }
+        ]
+      ],
+      "path": [
+        1,
+        3,
+        4,
+        6
+      ]
+    }
+  ],
+  "outcome": [
+    {
+      "winners": [
+        0,
+        1
+      ],
+      "reason": "两船安全到达，三段航线已贯通",
+      "points": [
+        330,
+        330
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "21d29484c45804c3ccbdb5c9",
+          "seat": 0,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "21d29484c45804c3ccbdb5c9",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1
+      ],
+      "reason": "两船安全到达，三段航线已贯通",
+      "points": [
+        330,
+        330
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 3,
+          "match": "21d29484c45804c3ccbdb5c9",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    }
+  ],
+  "maxPacket": 1636,
+  "movies": [
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 28245,
+      "frames": 307,
+      "maxGap": 475,
+      "bytes": 2524737
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "duration": 28242,
+      "frames": 294,
+      "maxGap": 617,
+      "bytes": 2513528
+    }
+  ]
+}

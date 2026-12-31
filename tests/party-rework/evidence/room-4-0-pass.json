@@ -1,0 +1,126 @@
+{
+  "id": 0,
+  "grade": 1,
+  "match": "488e5b81f2eff34a5ebb75f3",
+  "outcome": [
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "引擎满压，方舟脱险",
+      "points": [
+        20,
+        10,
+        10,
+        10
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 0,
+          "match": "488e5b81f2eff34a5ebb75f3",
+          "seat": 0,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 0,
+          "match": "488e5b81f2eff34a5ebb75f3",
+          "seat": 1,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 0,
+          "match": "488e5b81f2eff34a5ebb75f3",
+          "seat": 2,
+          "result": "won"
+        },
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 0,
+          "match": "488e5b81f2eff34a5ebb75f3",
+          "seat": 3,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "引擎满压，方舟脱险",
+      "points": [
+        20,
+        10,
+        10,
+        10
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 0,
+          "match": "488e5b81f2eff34a5ebb75f3",
+          "seat": 1,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "引擎满压，方舟脱险",
+      "points": [
+        20,
+        10,
+        10,
+        10
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 0,
+          "match": "488e5b81f2eff34a5ebb75f3",
+          "seat": 2,
+          "result": "won"
+        }
+      ]
+    },
+    {
+      "winners": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "引擎满压，方舟脱险",
+      "points": [
+        20,
+        10,
+        10,
+        10
+      ],
+      "rows": [
+        {
+          "ruleset": "party-rework-v1",
+          "mode": 0,
+          "match": "488e5b81f2eff34a5ebb75f3",
+          "seat": 3,
+          "result": "won"
+        }
+      ]
+    }
+  ],
+  "maxPacket": 2720,
+  "movies": []
+}

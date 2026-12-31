@@ -1,0 +1,300 @@
+{
+  "count": 2,
+  "real": true,
+  "rounds": [
+    {
+      "id": 3,
+      "grade": 0,
+      "match": "125d274032bcd203a778d036",
+      "maps": [
+        {
+          "level": 3,
+          "hands": [
+            [
+              {
+                "kind": "gate",
+                "j": 0,
+                "link": -1,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 2,
+                "link": -1,
+                "value": 1
+              },
+              {
+                "kind": "gate",
+                "j": 4,
+                "link": -1,
+                "value": 1
+              }
+            ],
+            [
+              {
+                "kind": "gate",
+                "j": 1,
+                "link": -1,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 3,
+                "link": -1,
+                "value": 1
+              },
+              {
+                "kind": "gap",
+                "j": 5,
+                "value": 3
+              }
+            ]
+          ],
+          "path": [
+            0,
+            1,
+            3,
+            5
+          ]
+        },
+        {
+          "level": 0,
+          "hands": [
+            [
+              {
+                "kind": "gate",
+                "j": 0,
+                "link": -1,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 2,
+                "link": -1,
+                "value": 1
+              }
+            ],
+            [
+              {
+                "kind": "gate",
+                "j": 1,
+                "link": -1,
+                "value": 1
+              },
+              {
+                "kind": "gap",
+                "j": 3,
+                "value": 0
+              }
+            ]
+          ],
+          "path": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "level": 1,
+          "hands": [
+            [
+              {
+                "kind": "gate",
+                "j": 0,
+                "link": -1,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 2,
+                "link": -1,
+                "value": 1
+              },
+              {
+                "kind": "gap",
+                "j": 4,
+                "value": 4
+              }
+            ],
+            [
+              {
+                "kind": "gate",
+                "j": 1,
+                "link": -1,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 3,
+                "link": -1,
+                "value": 0
+              }
+            ]
+          ],
+          "path": [
+            0,
+            3,
+            4
+          ]
+        }
+      ],
+      "outcome": [
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "两船安全到达，三段航线已贯通",
+          "points": [
+            360,
+            360
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "125d274032bcd203a778d036",
+              "seat": 0,
+              "result": "won"
+            },
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "125d274032bcd203a778d036",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        },
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "两船安全到达，三段航线已贯通",
+          "points": [
+            360,
+            360
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "125d274032bcd203a778d036",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        }
+      ],
+      "maxPacket": 1641,
+      "movies": []
+    },
+    {
+      "id": 4,
+      "grade": 0,
+      "match": "f4f2babf198b9797c38a2123",
+      "orders": [
+        {
+          "seat": 0,
+          "move": 1,
+          "stars": 0,
+          "water": 13
+        },
+        {
+          "seat": 1,
+          "move": 2,
+          "stars": 0,
+          "water": 10
+        },
+        {
+          "seat": 0,
+          "move": 3,
+          "stars": 0,
+          "water": 7
+        },
+        {
+          "seat": 1,
+          "move": 4,
+          "stars": 4,
+          "water": 12
+        },
+        {
+          "seat": 0,
+          "move": 5,
+          "stars": 4,
+          "water": 9
+        },
+        {
+          "seat": 1,
+          "move": 6,
+          "stars": 4,
+          "water": 4
+        },
+        {
+          "seat": 0,
+          "move": 7,
+          "stars": 4,
+          "water": 0
+        },
+        {
+          "seat": 1,
+          "move": 8,
+          "stars": 10,
+          "water": 3
+        }
+      ],
+      "outcome": [
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "花市订单完成 · 10 / 5 星",
+          "points": [
+            98,
+            186
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "f4f2babf198b9797c38a2123",
+              "seat": 0,
+              "result": "won"
+            },
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "f4f2babf198b9797c38a2123",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        },
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "花市订单完成 · 10 / 5 星",
+          "points": [
+            98,
+            186
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "f4f2babf198b9797c38a2123",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        }
+      ],
+      "maxPacket": 2564,
+      "movies": []
+    }
+  ]
+}
