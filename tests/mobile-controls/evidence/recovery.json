@@ -1,0 +1,265 @@
+{
+ "dash": [
+  {
+   "stun": 0.45,
+   "status": {
+    "stick": [
+     null,
+     null
+    ],
+    "slash": [
+     "false",
+     ""
+    ],
+    "leap": [
+     "true",
+     "硬直"
+    ],
+    "dash": [
+     "true",
+     "硬直"
+    ],
+    "block": [
+     "true",
+     "硬直"
+    ],
+    "heavy": [
+     "true",
+     "硬直"
+    ],
+    "power": [
+     "true",
+     "眩晕"
+    ],
+    "nova": [
+     "true",
+     "硬直"
+    ]
+   },
+   "calls": [],
+   "cd": 0
+  },
+  {
+   "stun": 0.12,
+   "status": {
+    "stick": [
+     null,
+     null
+    ],
+    "slash": [
+     "false",
+     ""
+    ],
+    "leap": [
+     "false",
+     ""
+    ],
+    "dash": [
+     "false",
+     ""
+    ],
+    "block": [
+     "false",
+     ""
+    ],
+    "heavy": [
+     "false",
+     ""
+    ],
+    "power": [
+     "true",
+     "眩晕"
+    ],
+    "nova": [
+     "false",
+     ""
+    ]
+   },
+   "calls": [
+    "dash"
+   ],
+   "cd": 1.475
+  },
+  {
+   "stun": 0,
+   "status": {
+    "stick": [
+     null,
+     null
+    ],
+    "slash": [
+     "false",
+     ""
+    ],
+    "leap": [
+     "false",
+     ""
+    ],
+    "dash": [
+     "false",
+     ""
+    ],
+    "block": [
+     "false",
+     ""
+    ],
+    "heavy": [
+     "false",
+     ""
+    ],
+    "power": [
+     "false",
+     ""
+    ],
+    "nova": [
+     "false",
+     ""
+    ]
+   },
+   "calls": [
+    "dash"
+   ],
+   "cd": 1.475
+  }
+ ],
+ "rotation": [
+  {
+   "before": [
+    1,
+    0,
+    true,
+    [
+     1,
+     0
+    ],
+    true,
+    [
+     "slash",
+     "stick"
+    ]
+   ],
+   "cleared": [
+    0,
+    0,
+    false,
+    null,
+    false,
+    []
+   ]
+  },
+  {
+   "before": [
+    1,
+    0,
+    true,
+    [
+     1,
+     0
+    ],
+    true,
+    [
+     "slash",
+     "stick"
+    ]
+   ],
+   "cleared": [
+    0,
+    0,
+    false,
+    null,
+    false,
+    []
+   ]
+  },
+  {
+   "before": [
+    1,
+    0,
+    true,
+    [
+     1,
+     0
+    ],
+    true,
+    [
+     "slash",
+     "stick"
+    ]
+   ],
+   "cleared": [
+    0,
+    0,
+    false,
+    null,
+    false,
+    []
+   ]
+  },
+  {
+   "before": [
+    1,
+    0,
+    true,
+    [
+     1,
+     0
+    ],
+    true,
+    [
+     "slash",
+     "stick"
+    ]
+   ],
+   "cleared": [
+    0,
+    0,
+    false,
+    null,
+    false,
+    []
+   ]
+  },
+  {
+   "before": [
+    1,
+    0,
+    true,
+    [
+     1,
+     0
+    ],
+    true,
+    [
+     "slash",
+     "stick"
+    ]
+   ],
+   "cleared": [
+    0,
+    0,
+    false,
+    null,
+    false,
+    []
+   ]
+  }
+ ],
+ "swing": [
+  {
+   "time": 0,
+   "result": [
+    "收招",
+    []
+   ]
+  },
+  {
+   "time": 0.2,
+   "result": [
+    "",
+    [
+     "leap"
+    ]
+   ]
+  }
+ ]
+}
