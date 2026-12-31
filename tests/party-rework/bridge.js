@@ -7,7 +7,10 @@ const refit=(()=>{
  // 同版 S 的私有子树内只发不可逆判定结果。音符、时值由同一种子生成，避免每秒反复发送整张谱。
  const published=new Map();let scoreSheet=null;
  function snapshot(source){
-  const a=state();if(!a||s.mode!==5)return source;
+  const a=state();
+  // 同版回环是广播房：不传整套航标或答案，接收端按同一局签号只展开本席与已公开的条目。
+  if(a&&s.mode===3){const {signals,...r}=a.r;return {...source,refit:{...a,r}}}
+  if(!a||s.mode!==5)return source;
   const {notes,...light}=a.r,ms=Math.round(light.t*1000),now=performance.now();
   if(s.phase==='play'&&!s.paused){
    if(!published.has(ms))published.set(ms,now);
@@ -17,7 +20,12 @@ const refit=(()=>{
   return {...source,refit:{...a,r:light}};
  }
  function receive(){
-  const a=state();if(!a||s.mode!==5){scoreSheet=null;return}
+  const a=state();
+  if(a&&s.mode===3){
+   const r=a.r;
+   r.signals=trailRoutes.hints(r,mine());
+  }
+  if(!a||s.mode!==5){scoreSheet=null;return}
   const r=a.r;if(scoreSheet?.match!==s.match)scoreSheet={match:s.match,notes:musicEnsemble.start(r.crew.length,r.d,r.seed).notes};
   if(typeof r.marks!=='string'||r.marks.length!==scoreSheet.notes.length||/[^012]/.test(r.marks)){delete s.refit;return}
   r.notes=scoreSheet.notes;for(let j=0;j<r.notes.length;j++)r.notes[j].grade=Number(r.marks[j])-1;delete r.marks;
@@ -78,7 +86,7 @@ const refit=(()=>{
   for(const [j,p] of s.p.entries()){
    const q=r.crew[j],c=input[p.i],bot=isBot(p);
    if(q.bot!==bot){q.bot=bot;q.holding=-1;q.pressed=false;q.offset=0}
-   if(bot){if(!s.mode)api.bot(r,j,dt);else if(s.mode===3)api.bot(r,j,true);else api.bot(r,j)}
+   if(bot){if(!s.mode)api.bot(r,j,dt);else if(s.mode===3)api.bot(r,j,s.p.some(player=>!isBot(player)));else api.bot(r,j)}
    else if(!s.mode)api.move(r,q,c.x,c.y,dt);
    if(q.deny>0)q.deny=Math.max(0,q.deny-dt);
    if(!s.mode){p.x=q.x;p.y=q.y}p.score=q.points;

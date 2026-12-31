@@ -33,7 +33,8 @@ async function music(){
 }
 async function farm(){
  const snapshot=()=>a.run(`[${r}.water,${r}.serial,${r}.turn,${r}.count,${r}.beds]`);
- const before=await snapshot();await b.click('#dash');await b.click('#ability');assert.deepEqual(await snapshot(),before);
+ const before=await snapshot();await a.key('KeyR',true);await a.key('KeyR',false);await wait(120);assert.deepEqual(await snapshot(),before);
+ await b.click('#dash');await b.click('#ability');assert.deepEqual(await snapshot(),before);
  await a.key('Space',true);await a.key('Space',false);await see(`${r}.serial===2`);
  const after=await snapshot();assert.equal(after[3],1);assert.ok(after[0]<before[0]);
  const old=await b.run(`[${A}.schema,${s}.match,${A}.epoch,0,${p}.seq+1,1,'harvest']`);

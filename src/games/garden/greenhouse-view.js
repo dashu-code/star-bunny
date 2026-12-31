@@ -50,13 +50,15 @@ function greenhouseDraw(r,t,self){
   const x=74+j*185;text((s.p[j].i+1)+'P',x,626,22,inks[s.p[j].i]);
   for(const [a,b] of gardenHouse.land({...p,x:0,y:0}))rr(x+29+a*16,606+b*14,14,12,3,color[p.crop]);
  }
- const ok=self===r.turn&&quote.ok;
- text(self!==r.turn?'等队友，先看下块形状':quote.blocked?'重叠或越界，移一格':!ok?'水不够，先收获':'可种植 · 异色相邻会授粉',1148,625,22,ok?mint:amber,'right');
+ const ok=self===r.turn&&quote.ok,order=r.orders.some(o=>!o.done&&gardenHouse.ready(r,o).length);
+ const occupied=!!r.beds[a.y*6+a.x];
+ const tip=order?'收获交单 · 补 3 水':occupied?'收走此花 · 补 4 水':a.deny>0?'空格无花可收':r.irrigated?'冷凝回收 +'+r.irrigated+' · 请种植':'';
+ text(self!==r.turn?'等队友，先看下块形状':tip||(quote.blocked?'重叠或越界，移一格':!ok?'缺水 · 选已有花再收获':'可种植 · 异色相邻会授粉'),1148,625,22,ok?mint:amber,'right');
 }
 const gardenRefit={name:'云上温室 · 四季花市',get rules(){return gardenHouse},draw:greenhouseDraw,
  brief:'每季四步，拼出相邻异色花。交订单或留到下季拿加成。',keys:'方向键 / 点地选格 · E 旋转 · Q 换种 · 空格种植 · R 收获',
  grades:['5 星 · 每手 23 秒','8 星 · 每手 18 秒','11 星 · 少补水，每手 13 秒'],
- help:['轮到你时移动、旋转自己的拼块，换种再落地。颜色相邻不同就授粉。右栏订单亮起可收获，优先三色再授粉、同色。','收获也花一步。若无可交订单，清掉光标起点的一朵并补水。四步用完自动结算订单，剩下的花留到下季。','上季授粉花交单额外 1 星；旱风贵一水、暖雨省一水、蜜蜂自动授粉。四季之内达到目标。'],
+ help:['轮到你时移动、旋转自己的拼块，换种再落地。颜色相邻不同就授粉。右栏订单亮起可收获，优先三色再授粉、同色。','收获也花一步。订单优先，交付补 3 水；无单则清掉光标下的花补 4 水，空格不花步也不补水。季末自动交单。全圃空且下一手缺水时，只回收够种一块的冷凝水。','上季授粉花交单额外 1 星；旱风贵一水、暖雨省一水、蜜蜂自动授粉。四季之内达到目标。'],
  cell(x,y){const a=Math.round((x-118)/86),b=Math.round((y-129)/78);return a>=0&&a<6&&b>=0&&b<6?{x:a,y:b}:null},
  buttons:()=>['种植 ␣','旋转 E','换种 Q',true],ending:r=>(r.done===1?'花市订单完成':'本季闭市')+' · '+r.stars+' / '+r.target+' 星'
 };

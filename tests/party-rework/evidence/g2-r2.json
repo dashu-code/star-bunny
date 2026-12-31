@@ -1,0 +1,365 @@
+{
+  "count": 2,
+  "real": true,
+  "rounds": [
+    {
+      "id": 3,
+      "grade": 2,
+      "match": "2d62db7ebb66f5811fcbeb04",
+      "maps": [
+        {
+          "level": 11,
+          "hands": [
+            [
+              {
+                "kind": "gate",
+                "j": 0,
+                "link": -1,
+                "value": 1
+              },
+              {
+                "kind": "gate",
+                "j": 2,
+                "link": 1,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 4,
+                "link": 3,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 6,
+                "link": 5,
+                "value": 1
+              }
+            ],
+            [
+              {
+                "kind": "gate",
+                "j": 1,
+                "link": 0,
+                "value": 1
+              },
+              {
+                "kind": "gate",
+                "j": 3,
+                "link": 2,
+                "value": 0
+              },
+              {
+                "kind": "free",
+                "j": 5
+              },
+              {
+                "kind": "gap",
+                "j": 7,
+                "value": -2
+              }
+            ]
+          ],
+          "path": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ]
+        },
+        {
+          "level": 8,
+          "hands": [
+            [
+              {
+                "kind": "gate",
+                "j": 0,
+                "link": -1,
+                "value": 1
+              },
+              {
+                "kind": "gate",
+                "j": 2,
+                "link": 1,
+                "value": 1
+              },
+              {
+                "kind": "gate",
+                "j": 4,
+                "link": 3,
+                "value": 1
+              },
+              {
+                "kind": "gap",
+                "j": 6,
+                "value": 4
+              }
+            ],
+            [
+              {
+                "kind": "gate",
+                "j": 1,
+                "link": 0,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 3,
+                "link": 2,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 5,
+                "link": 4,
+                "value": 0
+              }
+            ]
+          ],
+          "path": [
+            3,
+            4,
+            6,
+            6
+          ]
+        },
+        {
+          "level": 9,
+          "hands": [
+            [
+              {
+                "kind": "gate",
+                "j": 0,
+                "link": -1,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 2,
+                "link": 1,
+                "value": 1
+              },
+              {
+                "kind": "free",
+                "j": 4
+              },
+              {
+                "kind": "gap",
+                "j": 6,
+                "value": 3
+              }
+            ],
+            [
+              {
+                "kind": "gate",
+                "j": 1,
+                "link": 0,
+                "value": 0
+              },
+              {
+                "kind": "gate",
+                "j": 3,
+                "link": 2,
+                "value": 1
+              },
+              {
+                "kind": "gate",
+                "j": 5,
+                "link": 4,
+                "value": 1
+              }
+            ]
+          ],
+          "path": [
+            0,
+            5,
+            6,
+            6
+          ]
+        }
+      ],
+      "outcome": [
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "两船安全到达，三段航线已贯通",
+          "points": [
+            300,
+            300
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "2d62db7ebb66f5811fcbeb04",
+              "seat": 0,
+              "result": "won"
+            },
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "2d62db7ebb66f5811fcbeb04",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        },
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "两船安全到达，三段航线已贯通",
+          "points": [
+            300,
+            300
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 3,
+              "match": "2d62db7ebb66f5811fcbeb04",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        }
+      ],
+      "maxPacket": 1635,
+      "movies": []
+    },
+    {
+      "id": 4,
+      "grade": 2,
+      "match": "4223319771967a66b031db4b",
+      "orders": [
+        {
+          "seat": 0,
+          "move": 1,
+          "stars": 0,
+          "water": 13
+        },
+        {
+          "seat": 1,
+          "move": 2,
+          "stars": 0,
+          "water": 11
+        },
+        {
+          "seat": 0,
+          "move": 3,
+          "stars": 0,
+          "water": 9
+        },
+        {
+          "seat": 1,
+          "move": 4,
+          "stars": 4,
+          "water": 13
+        },
+        {
+          "seat": 0,
+          "move": 5,
+          "stars": 4,
+          "water": 8
+        },
+        {
+          "seat": 1,
+          "move": 6,
+          "stars": 4,
+          "water": 4
+        },
+        {
+          "seat": 0,
+          "move": 7,
+          "stars": 4,
+          "water": 1
+        },
+        {
+          "seat": 1,
+          "move": 8,
+          "stars": 8,
+          "water": 9
+        },
+        {
+          "seat": 0,
+          "move": 9,
+          "stars": 8,
+          "water": 6
+        },
+        {
+          "seat": 1,
+          "move": 10,
+          "stars": 8,
+          "water": 4
+        },
+        {
+          "seat": 0,
+          "move": 11,
+          "stars": 8,
+          "water": 0
+        },
+        {
+          "seat": 1,
+          "move": 12,
+          "stars": 13,
+          "water": 3
+        }
+      ],
+      "outcome": [
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "花市订单完成 · 13 / 11 星",
+          "points": [
+            232,
+            158
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "4223319771967a66b031db4b",
+              "seat": 0,
+              "result": "won"
+            },
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "4223319771967a66b031db4b",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        },
+        {
+          "winners": [
+            0,
+            1
+          ],
+          "reason": "花市订单完成 · 13 / 11 星",
+          "points": [
+            232,
+            158
+          ],
+          "rows": [
+            {
+              "ruleset": "party-rework-v1",
+              "mode": 4,
+              "match": "4223319771967a66b031db4b",
+              "seat": 1,
+              "result": "won"
+            }
+          ]
+        }
+      ],
+      "maxPacket": 2548,
+      "movies": []
+    }
+  ]
+}

@@ -45,11 +45,16 @@ const gardenHouse=(()=>{
   order.done=true;return true;
  }
  function finishTurn(r){
-  r.serial++;r.clock=0;r.auto=0;r.turn=(r.turn+1)%r.crew.length;
+  r.irrigated=0;r.serial++;r.clock=0;r.auto=0;r.turn=(r.turn+1)%r.crew.length;
   if(!--r.left){
    for(const o of [...r.orders].reverse())if(!o.done)deliver(r,o);
    if(r.stars>=r.target)r.done=1;
    else if(++r.season>=4)r.done=-1;else next(r);
+  }
+  // 交单后全圃为空且下一位连一块地也种不起：回收上一单的冷凝水，只补当前手的差额。
+  // 只在合法换手时检查，空格点击不触发，也不能连续囤水。
+  if(!r.done&&!r.beds.some(Boolean)){
+   r.irrigated=Math.max(0,quote(r,r.crew[r.turn]).price-r.water);r.water+=r.irrigated;
   }
  }
  function act(r,i,op,serial=r.serial){
@@ -68,7 +73,10 @@ const gardenHouse=(()=>{
   }else if(op==='harvest'){
    const o=[...r.orders].reverse().find(o=>!o.done&&ready(r,o).length);
    if(o){deliver(r,o);r.water=Math.min(20,r.water+3)}
-   else {const j=index(p.x,p.y);if(r.beds[j])r.beds[j]=null;r.water=Math.min(20,r.water+4)}
+   else {
+    const j=index(p.x,p.y);if(!r.beds[j])return false;
+    r.beds[j]=null;r.water=Math.min(20,r.water+4);
+   }
   }else return false;
   finishTurn(r);return true;
  }
@@ -88,7 +96,16 @@ const gardenHouse=(()=>{
    const reward=(!r.beds.some(o=>o?.crop===crop)?12:0)+(different?4:0)+(need[0]?.id===crop?3:0)+(j%6===0?1:0);
    if(reward>best){chosen=q;best=reward}
   }
-  if(!chosen)return act(r,i,'harvest');Object.assign(p,chosen);act(r,i,'place');
+  if(!chosen){
+   if(!available){
+    // 接管时光标可能还在空地，优先清未授粉的花。不能凭空取水或每帧重试空格。
+    let j=r.beds.findIndex(o=>o&&!o.honey);if(j<0)j=r.beds.findIndex(Boolean);
+    if(j<0)return false;
+    p.x=j%6;p.y=j/6|0;
+   }
+   return act(r,i,'harvest');
+  }
+  Object.assign(p,chosen);return act(r,i,'place');
  }
  return {start,act,tick,bot,land,quote,ready,flowers,weather};
 })();

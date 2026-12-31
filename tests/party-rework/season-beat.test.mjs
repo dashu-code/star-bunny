@@ -32,3 +32,21 @@ test('错过上一拍后仍能准时踩到重叠窗的下一拍，迟到漏判�
  assert.ok(m.play(r,0,true));assert.equal(r.crew[0].holding,1);m.tick(r,.44);assert.equal(r.notes[0].grade,-1);assert.equal(r.crew[0].holding,1);
  r.t=2.666;assert.ok(m.play(r,0,false));assert.equal(r.notes[1].grade,1);
 });
+
+test('无花无单时无副作用；有效采花只补一次水，旧轮次与越权无效',()=>{
+ const r=g.start(2,1,0),before=structuredClone(r);assert.equal(r.water,15);
+ assert.equal(g.act(r,0,'harvest'),false);assert.deepEqual(r,before);
+ assert.ok(g.act(r,0,'place'));const water=r.water;Object.assign(r.crew[1],{x:1,y:1});
+ assert.ok(!g.act(r,0,'harvest'));assert.ok(g.act(r,1,'harvest',2));assert.equal(r.water,water+4);assert.equal(r.serial,3);
+ assert.equal(r.beds[7],null);assert.ok(r.beds[8]);const after=structuredClone(r);
+ assert.ok(!g.act(r,0,'harvest',2));assert.ok(!g.act(r,0,'harvest',3));assert.deepEqual(r,after);
+});
+test('先交合法订单，即使光标空；AI 缺水也须走到有花的位置，合法结算后空圃仍可继续',()=>{
+ const r=g.start(2,1,0);r.beds.splice(0,3,...[0,1,2].map(crop=>({owner:0,crop,born:0,honey:true})));
+ r.water=2;assert.ok(g.act(r,0,'harvest'));assert.equal(r.water,5);assert.equal(r.stars,2);assert.equal(r.beds.filter(Boolean).length,0);
+ r.beds[35]={crop:2,born:0,honey:false,owner:0};r.water=0;r.auto=1;assert.ok(g.bot(r,1));
+ assert.equal(r.water,4);assert.equal(r.beds[35],null);assert.equal(r.serial,3);assert.equal(r.crew[1].x,5);assert.equal(r.crew[1].y,5);
+ const x=g.start(2,2,1);x.crew[1].shape=3;x.water=0;x.beds.splice(0,3,...[0,1,2].map(crop=>({owner:0,crop,born:0,honey:true})));
+ assert.ok(g.act(x,0,'harvest'));assert.equal(x.irrigated,2);assert.equal(x.water,5);assert.ok(!g.act(x,1,'harvest'));assert.equal(x.water,5);
+ x.auto=1;assert.ok(g.bot(x,1));assert.equal(x.serial,3);assert.equal(x.water,0);
+});

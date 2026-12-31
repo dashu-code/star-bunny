@@ -50,8 +50,20 @@ async function lose(id){
    await all((c,i)=>i?c.click('#ability'):key(c,'KeyQ'));await see(`${r}.life===${[4,3,2][grade]-k-1}`);
   }
  }else if(id===4){
+  // 落在同一格就种回去，下一手原地清花，不追订单；开局先证明空地不能吞步或补水。
+  const initial=await a.run(r);await key(a,'KeyR');await wait(120);
+  await see(`${r}.water===${initial.water}&&${r}.serial===1`);
   for(let k=0;k<16;k++){
-   const i=k%count;if(i)await clients[i].click('[data-extra="harvest"]');else await key(a,'KeyR');await see(`${r}.serial===${k+2}`);
+   const state=await a.run(r),i=state.turn,c=clients[i],p=state.crew[i];
+   const j=state.beds.findIndex(Boolean),canPlace=Array.from({length:36},(_,j)=>({...p,x:j%6,y:j/6|0})).find(q=>garden.quote(state,q).ok);
+   if(j<0){
+    assert.ok(canPlace);await plantMove(c,i,p,canPlace);
+    if(i)await c.click('#dash');else await key(c,'Space');
+   }else{
+    await plantMove(c,i,p,{x:j%6,y:j/6|0});
+    if(i)await c.click('[data-extra="harvest"]');else await key(c,'KeyR');
+   }
+   await see(`${r}.serial===${k+2}`);
   }
  }
  await see(`${s}.phase==='end'`,230000);await finish(false);
@@ -78,9 +90,13 @@ async function ark(){
 async function trail(){
  await begin(3,grade);round.maps=[];
  for(let stage=0;stage<3;stage++){
-  const start=await a.run(r),m=charts.maps[start.level],path=charts.solve(m,start.mask,start.lag);round.maps.push({level:start.level,path});
+  const start=await a.run(r),m=charts.maps[start.level];
+  // 每个席只取自己的纸条，用各端读到的航标求解。不读房主的答案或种子。
+  const hands=await all((c,i)=>c.run(`${r}.signals.filter(o=>o.j%${count}===${i})`));
+  assert.ok(hands.every(h=>h.length));const path=charts.solve(m,start.mask,start.lag,hands.flat());
+  round.maps.push({level:start.level,hands,path});
   assert.equal(start.success,stage);assert.ok(path.length<=start.steps);
-  if(!stage){await b.click('[data-extra="down"]');await a.until(`${r}.mark.some(Boolean)`);await b.click('[data-extra="up"]');await a.until(`!!${r}.sim?.demo`);await see(`!${r}.sim`)}
+  if(!stage){await b.click('[data-extra="down"]');await see(`${r}.mark[1]===2`);await all((c,i)=>c.shot(prefix+'3-'+i+'-shared'));await b.click('[data-extra="up"]');await a.until(`!!${r}.sim?.demo`);await see(`!${r}.sim`)}
   for(const [k,j] of path.entries()){
    const i=j%count,c=clients[i],pos=`${r}.crew[${i}].cursor`,cur=await c.run(pos);
    if(i){const cell=m.switches[j]?.cell;
@@ -91,10 +107,16 @@ async function trail(){
    }
    await see(`${r}.steps===${start.steps-k-1}`);
   }
-  assert.equal(await a.run(`${r}.mask`),0);await all((c,i)=>i?c.click('#ability'):key(c,'KeyQ'));
+  const settled=await a.run(r);assert.equal(charts.trial(m,settled.mask,settled.lag,hands.flat()),null);await all((c,i)=>i?c.click('#ability'):key(c,'KeyQ'));
   await see(`${r}.success===${stage+1}`,16000);
  }
  await finish();
+}
+async function plantMove(c,i,before,next){
+ const pos=`${r}.crew[${i}]`;
+ if(i)await c.tap(await c.point('#field',(118+86*next.x)/1200,(129+78*next.y)/660,false));
+ else for(const [dim,lo,hi] of [['x','KeyA','KeyD'],['y','KeyW','KeyS']])for(let n=0;n<Math.abs(next[dim]-before[dim]);n++)await key(c,next[dim]>before[dim]?hi:lo);
+ await a.until(`${pos}.x===${next.x}&&${pos}.y===${next.y}`);
 }
 async function farm(){
  await begin(4,grade);round.orders=[];
@@ -108,13 +130,15 @@ async function farm(){
    const staging=structuredClone(state);staging.left=2;staging.auto=1;garden.bot(staging,i);
    for(let rot=0;rot<4;rot++){next.rot=rot;const q=garden.quote(state,next);if(q.ok&&q.list.every(n=>staging.beds[n]?.owner===i))break}
    const pos=`${r}.crew[${i}]`;
-   if(i)await c.tap(await c.point('#field',(118+86*next.x)/1200,(129+78*next.y)/660,false));
-   else for(const [dim,lo,hi] of [['x','KeyA','KeyD'],['y','KeyW','KeyS']])for(let n=0;n<Math.abs(next[dim]-before[dim]);n++)await key(c,next[dim]>before[dim]?hi:lo);
+   await plantMove(c,i,before,next);
    for(let n=0;n<(next.rot+4-before.rot)%4;n++)if(i)await c.click('#shield');else await key(c,'KeyE');
    for(let n=0;n<(next.crop+3-before.crop)%3;n++)if(i)await c.click('#ability');else await key(c,'KeyQ');
    await a.until(['x','y','rot','crop'].map(field=>`${pos}.${field}===${next[field]}`).join('&&'));
    if(i)await c.click('#dash');else await key(c,'Space');
-  }else if(i)await c.click('[data-extra="harvest"]');else await key(c,'KeyR');
+  }else{
+   if(candidate.x!==before.x||candidate.y!==before.y)await plantMove(c,i,before,candidate);
+   if(i)await c.click('[data-extra="harvest"]');else await key(c,'KeyR');
+  }
   await see(`${r}.serial===${rev+1}`);const current=await a.run(r);assert.equal(current.water,probe.water);assert.equal(current.stars,probe.stars);
   round.orders.push({seat:i,move:rev,stars:current.stars,water:current.water});await wait(240);
  }
