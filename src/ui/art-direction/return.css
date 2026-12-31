@@ -1,0 +1,5 @@
+/* 原赛后区会隐藏整个 footer；不改变好友版托管、对局及非球赛布局。 */
+body.after main header:has(>#hubBack) .logo{display:none}
+body.after main header>#hubBack{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:5px 10px;border-radius:6px;background:#173441;color:#ffe8c4;border:1px solid #76a9ac;white-space:nowrap;font-size:14px;flex:none}
+@container roomBar (max-width:735px){body.after main header>#hubBack{font-size:12px;padding:4px 6px}}
+@media(orientation:landscape) and (max-height:560px){body.touchDuel.after main header>#hubBack{grid-area:1/1;z-index:3;align-self:end;justify-self:center;font-size:12px;padding:4px}}

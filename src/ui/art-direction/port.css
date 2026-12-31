@@ -1,0 +1,68 @@
+/* 入口仍是目录里的原链接。材质和图版只用于月港主图及双人试玩分区。 */
+body:has(#games:is(.home,.versus)){--mint:#ffbd79;--rule:#3a5563;color:#fff3da;background:#102633;background-image:linear-gradient(111deg,#10232f 38%,#18394b)}
+body:has(#games:is(.home,.versus)):before{background:none}
+body:has(#games:is(.home,.versus)) header{background:#0e2330;border-bottom:1px solid #365364}
+body:has(#games:is(.home,.versus)) :is(.brand svg,.cover strong){filter:none;text-shadow:none}
+body:has(#games:is(.home,.versus)) button{background:#213d4c;color:#faedd7;border-color:#486377;border-radius:6px}
+body:has(#games:is(.home,.versus)) #connection{color:#b9ddd7}
+body:has(#games:is(.home,.versus)) h1:before{box-shadow:8px 0 #cb6233}
+body:has(#games:is(.home,.versus)) .heading{margin:clamp(12px,2vh,25px) 0 15px}
+body:has(#games:is(.home,.versus)) #caption{display:none}
+body:has(#games:is(.home,.versus)) footer{margin-top:16px}
+#games.home{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(275px,45vh,414px) clamp(162px,24vh,228px);height:auto;gap:13px}
+.home .cover,.list.versus .mode{box-shadow:0 5px 0 #081924;border-radius:7px;outline-offset:2px}
+.home .cover:before,.list.versus .mode:before{border:1px solid #f5d4a34d}
+.home .cover.expedition{grid-column:1/-1;grid-row:1;align-items:flex-end;background:#1b3747}
+.home .cover.expedition .label{max-width:42%;margin:0}
+.home .cover.expedition .label span{color:#ffebc8}
+.home .cover.expedition i{background:#ffa64e;border-radius:5px;color:#132b39}
+.home .cover.expedition:after{background:linear-gradient(90deg,#0a1a29a6 0%,#0b1f2b55 23%,transparent 40%)}
+.home .players{backdrop-filter:none;background:#142b3ceb;border-radius:4px;letter-spacing:.03em}
+.home .cover:not(.expedition) .label span{font-size:13px}
+.home .cover:not(.expedition){--pad:16px}
+.home .cover:not(.expedition) i{display:none}
+.portPlate{display:none;pointer-events:none}
+[data-plate]>.portPlate{display:block;object-fit:cover}
+.home [data-plate]>.portPlate{position:absolute;inset:0;width:100%;height:100%;object-position:56% 62%;z-index:-2}
+.home [data-plate]>canvas{z-index:-3}
+#games.list.versus{gap:12px}
+.list.versus .mode{display:grid;grid-template-columns:1fr 42%;align-items:stretch;background:#224353;min-height:142px;color:#fff4df}
+.list.versus .mode:not([data-plate]){background:linear-gradient(118deg,#214352,#162f40);grid-template-columns:1fr}
+.list.versus .mode .copy{grid-area:1/1;padding:18px 16px;justify-content:center;min-width:0}
+.list.versus .mode .copy .line{gap:7px;flex-wrap:wrap}
+.list.versus .mode p{font-size:13px;color:#cae0df;line-height:1.5;margin-top:8px}
+.list.versus .mode small{font-size:11px;letter-spacing:.05em;margin:0;color:#f8c184}
+.list.versus .mode[data-plate] i{display:none}
+.list.versus .mode i{border-radius:50%;background:#132c3a;border:1px solid #638591;color:#f1b877;box-shadow:0 2px #081f2e}
+.list.versus .mode[data-plate] .portPlate{grid-area:1/2;min-width:0;width:100%;height:100%;position:absolute;inset:0;object-position:53% 50%;mask-image:linear-gradient(90deg,transparent,black 12%)}
+.list.versus .mode[data-plate]{grid-template-columns:42% 58%}
+.list.versus .mode[data-plate] .copy{padding-right:0}
+.list.versus .mode[data-plate] .line small{display:none}
+.list.versus .mode[data-plate] strong{font-size:clamp(16px,1.37vw,22px)}
+.list.versus .mode:hover,.home .cover:hover{box-shadow:0 0 0 2px #ffc577,0 8px 12px #08192445;transform:translateY(-2px)}
+@media(max-width:1020px){.list.versus{grid-template-columns:repeat(2,minmax(0,1fr))}.list.versus .mode{min-height:119px}.home .cover{min-height:0}.home .cover:not(.expedition) .label span{display:none}.home .cover:not(.expedition) strong{font-size:17px}}
+@media(max-width:680px) and (orientation:portrait){#games.home{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:194px 162px 162px;gap:10px}.home .cover.expedition{min-height:0;--pad:13px}.home .cover.expedition .label span{display:none}.home .cover.expedition strong{font-size:22px;margin:0}.home [data-plate]>.portPlate{object-position:64% 50%}.home .cover.expedition:after{background:linear-gradient(20deg,#112936 1%,transparent 42%)}.list.versus{grid-template-columns:1fr}.list.versus .mode:not([data-plate]){min-height:94px}}
+@media(max-height:540px) and (orientation:landscape){
+ body:has(#games:is(.home,.versus)) .wrap{width:96%}body:has(#games:is(.home,.versus)) .top{height:46px;gap:6px}body:has(#games:is(.home,.versus)) .top button{height:34px;font-size:12px;padding:0 8px}
+ body:has(#games:is(.home,.versus)) .heading{margin:6px 0;gap:8px}body:has(#games:is(.home,.versus)) h1{font-size:20px}
+ body:has(#games:is(.home,.versus)) #shuffle{font-size:12px;height:34px}body:has(#games:is(.home,.versus)) .brand{font-size:15px}body:has(#games:is(.home,.versus)) .brand svg{height:32px}
+ #games.home{grid-template-columns:1.95fr 1fr 1fr;grid-template-rows:repeat(2,minmax(95px,calc((100dvh - 111px) / 2)));gap:7px}
+ .home .cover.expedition{grid-column:1;grid-row:1/3;min-height:0;--pad:12px}.home [data-plate]>.portPlate{object-position:60% 50%}
+ .home .cover.expedition:after{background:linear-gradient(20deg,#0f2236 0%,transparent 41%)}.home .cover.expedition .label{max-width:none}.home .cover.expedition strong{font-size:21px;margin:0}
+ .home .cover:not(.expedition){min-height:0;--pad:9px}.home .cover:not(.expedition) strong{font-size:15px;margin:0}.home .cover .label span{display:none}.home .cover .players{left:6px;top:6px;padding:3px 6px;font-size:10px}
+ body:has(#games.versus) nav{margin:6px 0 0;gap:2px;flex-wrap:wrap}body:has(#games.versus) nav a{padding:5px 7px;font-size:12px}body:has(#games.versus) #summary{margin:0 0 9px;font-size:12px}
+ #games.list.versus{gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}.list.versus .mode{min-height:95px}.list.versus .mode .copy{padding:9px}.list.versus .mode[data-plate] .copy{padding-right:0}.list.versus .mode strong,.list.versus .mode[data-plate] strong{font-size:15px}.list.versus .mode p{font-size:11px;margin-top:4px}.list.versus .mode small{display:none}
+}
+@media(orientation:landscape) and (max-width:760px){
+ #games.list.versus{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home [data-plate]>.portPlate{object-position:58% 50%}
+ .home .cover.expedition strong{font-size:18px}
+ .home .cover.expedition i{width:32px;height:32px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #games.list.versus .mode[data-plate] .portPlate{object-position:60% 50%}
+ .list.versus .mode[data-plate] .copy{padding-left:8px}
+}
+@media(orientation:portrait) and (max-width:680px){
+ #games.list.versus .mode[data-plate]{min-height:114px}
+}
