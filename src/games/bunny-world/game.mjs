@@ -348,8 +348,23 @@ const beds=Array.from({length:15},(_,i)=>[-7+(i%5-2)*.86,-2.45+Math.floor(i/5)*.
 const trees=[[-11,-3,1],[-9.8,-5,.8],[-4.25,-4.2,1.1],[-3.5,-5.4,.67],[3.62,-4.98,.79],[10.84,-4.76,.89],[11,-1,.63],[-11.4,3,.76],[11.6,4,.9]];
 const lamps=[[-3,0],[3,0],[-9.8,1.3],[9.9,1.3],[-4,4.6],[4,4.6]];
 const tau=Math.PI*2;
-function camera(s,w,h) {
-  // 镜头不读交互分区。靠近花园时沿小径连续取景，给手指和画笔留出空间。
+// 镜头只属于本次挂载。不要向 home 塞帧计时、门锁或画面状态。
+function doorway(s){return inGarden(s)?-1:square(s)?0:inside(s)?1:null;}
+function lensAt(s){const site=doorway(s);return {site,enter:site!==null,amount:site===null?0:1};}
+function stepLens(lens,s,delta,reduced=false){
+  const before=lens.amount,place=doorway(s);
+  // 外线在大道边缘，内线与各自可操作区域一致。两线之间维持原方向。
+  if(lens.site!==null&&(s.z>=.6||Math.abs(s.x-lens.site*7)>2.87))lens.enter=false;
+  if(place!==null&&(lens.site===null||place===lens.site)){lens.site=place;lens.enter=true;}
+  lens.amount=reduced?Number(lens.enter):clamp(before+(lens.enter?1:-1)*delta/.46,0,1);
+  if(!lens.amount&&!lens.enter)lens.site=null;
+  return lens.amount!==before;
+}
+function camera(s,w,h,lens) {
+  // 无帧状态时供路径工具连续采样；局内投影和指针始终传同一个真实镜头。
+  const spot=lens?lens.site:Math.round(s.x/7),center=7*(spot??0);
+  const zoomIn=lens?smooth(lens.amount):smooth((.6-s.z)/2.1)*smooth((3.1-Math.abs(s.x-center))/.43);
+  const blend=(from,to)=>from+(to-from)*zoomIn;
   const t=clamp(1-Math.abs(s.x+7)/6,0,1),near=t*t*(3-2*t);
   const deep=smooth((1.94-s.z)/4),cabin=smooth((3.7-Math.abs(s.x-7))/1.7),court=smooth((3.8-Math.abs(s.x))/1.7);
   let cx=s.x-(s.x+7)*near*.64+deep*((7-s.x)*cabin-s.x*court)*.62;
@@ -357,9 +372,15 @@ function camera(s,w,h) {
   // 走下南岸时把前方水面留给视野，人物尺度不缩小。原三地入口保持原镜头。
   const bay=smooth((s.z-2)/2.25);
   cx+=(s.x-cx)*bay;cz+=(s.z-.86-cz)*bay;
-  const pitch=.735, sp=Math.sin(pitch), cp=Math.cos(pitch), sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
-  const scale=Math.min(h/10.9,w/Math.min(22,Math.max(9,w/h*11)))*(1+.48*near+deep*(cabin+court)*(w<h?.32:.74)+(.46-.46*near)*bay);
-  const focus=h*1.17,dist=focus/(scale*s.zoom),mid=h*.55;
+  const pitch=blend(.735,.86), sp=Math.sin(pitch), cp=Math.cos(pitch), sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
+  const street=Math.min(h/10.9,w/Math.min(22,Math.max(9,w/h*11)))*(1+.48*near+deep*(cabin+court)*(w<h?.32:.74)+(.46-.46*near)*bay);
+  // 房间横向保留可走的两翼，竖向随人移动。收窄视锥而非把近侧家具推到相机后面。
+  const close=Math.min(w/6.28,h*(spot===1?(s.mode===3?.27:.33):spot===0?.283:.291)),scale=blend(street,close);
+  const ratio=blend(s.zoom,1+(s.zoom-1)*.43),focus=h*blend(1.17,2.26),dist=focus/(scale*ratio),mid=h*.55;
+  cx=blend(cx,center+(s.x-center)*(w<h?.16:.32));
+  const look=spot===1?(s.mode===3?.04:.43):spot===0?.19:.33;
+  cz=blend(cz,s.z-look);
+  if(zoomIn&&spot!==1){const at=spot===0?-2.59:-1.55;cz-=zoomIn*clamp((s.z-at)*.53,-.63,.88);}
   if(s.mode===3){
     // 极限缩放且镜头转向海边时，把焦点往角色收，不能让跟随偏移把脸推到屏幕外。
     const height=1.11,depth=dist-height*sp;
@@ -381,7 +402,7 @@ function camera(s,w,h) {
     const d=(b*(dist-y*sp)+y*cp)/den,r=(u-w/2)*(dist-d*cp-y*sp)/focus;
     return [cx+r*cs+d*sn,cz-r*sn+d*cs];
   }
-  return {w,h,cx,cz,sn,cs,sp,cp,scale,focus,dist,mid,project,ground};
+  return {w,h,cx,cz,sn,cs,sp,cp,scale,focus,dist,mid,project,ground,spot,zoomIn};
 }
 
 // 手绘邮片的图案在柜台预览、相册和屋内挂画中共用。
@@ -558,6 +579,7 @@ export default function mount({root,store}) {
   const canvas=$('.ink'),ctx=canvas.getContext('2d'),sky=$('.sky'),space=$('.space'),view=$('.view');
   let width=0,height=0,pixel=1,gl=null,dirty=true,changed=true,stopped=false,raf=0,saveTimer=0;
   let chart=false,chartCam=null;
+  const lens=lensAt(s);
   let target=null,drag=null,tool='walk',selected=7,previous=0,flash='',until=0,threeError=false;
   const undo=[],held=new Set(),events=new AbortController();
   const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal});
@@ -884,7 +906,7 @@ export default function mount({root,store}) {
   });
   function location(e){
     const r=canvas.getBoundingClientRect(),u=e.clientX-r.left,v=e.clientY-r.top;
-    return {u,v,cam:camera(s,width,height)};
+    return {u,v,cam:camera(s,width,height,lens)};
   }
   function gardenHit(cam,u,v){
     // 优先拾取眼前的花心；其余指针按泥土平面反投影，不能把 3D 屏幕坐标当成地图坐标。
@@ -908,7 +930,7 @@ export default function mount({root,store}) {
     if(chart){drag={id:e.pointerId,x:e.clientX,y:e.clientY,chart:true};return;}
     const p=inGarden(s)&&tool!=='walk'?gardenHit(cam,u,v):null;
     held.clear();walkTo(null);
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:s.yaw};
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:s.yaw,aim:{cam,u,v}};
     if(p){
       const [a,b]=cam.project(...p,.1);brush={dx:a-u,dy:b-v};
       if(tool==='move')pick(p);else paint(p);
@@ -927,8 +949,9 @@ export default function mount({root,store}) {
   on(canvas,'pointermove',movePointer);
   on(root,'pointerup',e=>{
     if(!drag||drag.id!==e.pointerId)return;
-    movePointer(e);const tap=!drag.grid&&!drag.moved&&!brush;finish();if(!tap)return;
-    const {u,v,cam}=location(e),p=cam.ground(u,v);
+    movePointer(e);const tap=!drag.grid&&!drag.moved&&!brush,aim=drag.aim;finish();if(!tap)return;
+    // 轻点命中按下时看见的地点。松手时镜头很可能已经移动；拖镜、绘画仍逐帧反投影。
+    const {u,v,cam}=aim||location(e),p=cam.ground(u,v);
     if(chart){
       if(!chartCam)return;
       const entry=chartCam.stops.find(a=>Math.abs(a.u-u)<=a.radius&&Math.abs(a.v-v)<=22);
@@ -968,6 +991,7 @@ export default function mount({root,store}) {
     for(const [id,y] of items){
       if(!fixedObjects[id]&&(!s.furn[id]||!inside(s)))continue;
       const [x,z,w,d]=fixedObjects[id]||bounds(id,s.furn[id]);
+      if(cam.zoomIn>.5&&Math.abs(x-cam.spot*7)>2.73)continue;
       if(x>4&&!inside(s)&&reveal(s)<.7)continue;
       const [a,b]=cam.ground(u,v,y);
       if(Math.abs(p[0]-x)<=w/2&&Math.abs(p[1]-z)<=d/2||Math.abs(a-x)<=w/2&&Math.abs(b-z)<Math.max(.43,d/2)){
@@ -981,6 +1005,8 @@ export default function mount({root,store}) {
         return;
       }
     }
+    // 近景内书柜、港外水面和花溪是布景，不把点击投射到已离开视口的另一栋建筑。
+    if(cam.zoomIn>.5&&p[1]<.6&&Math.abs(p[0]-cam.spot*7)>2.76)return;
     walkTo(p);
   });
   for(const type of ['pointercancel','lostpointercapture'])on(root,type,e=>{if(drag?.id===e.pointerId)finish();});
@@ -1032,7 +1058,7 @@ export default function mount({root,store}) {
   onLight=square(s)?lights.findIndex(p=>distance(p,[s.x,s.z])<.36):-1;
   // 先将不会变化的岛屿和建筑绘制到一张有限大小的离屏画布。
   // 只随 2D 首次使用/尺寸改变重建；花、瓶、前景遮挡和角色仍逐帧分层。
-  let island=null,canopy=null;
+  let island=null,canopy=null,detail=null;
   function drawFlat(cam,hop){
     const k=Math.min(96,Math.ceil(1.74*pixel*camera({...s,x:0,z:2},width,height).scale));
     if(!island||island.width!==36*k){
@@ -1051,7 +1077,20 @@ export default function mount({root,store}) {
     const mist=ctx.createLinearGradient(0,seaStart-cam.scale*1.93,0,seaStart);
     mist.addColorStop(0,'#89e0f200');mist.addColorStop(.74,'#38a6c2a8');mist.addColorStop(1,'#296f98');
     ctx.fillStyle=mist;ctx.fillRect(0,seaStart-1.94*cam.scale,width,1.94*cam.scale);
-    ctx.drawImage(island,x-18*cam.scale,z-8*cam.scale,36*cam.scale,20*cam.scale);
+    if(cam.zoomIn<1)ctx.drawImage(island,x-18*cam.scale,z-8*cam.scale,36*cam.scale,20*cam.scale);
+    if(cam.zoomIn){
+      // 近景独立按目标分辨率重画。只保留正在看的那一块，不把整座岛盲目放大。
+      const u=Math.min(162,Math.ceil(pixel*Math.min(width/6.28,height*.33)*1.13));
+      const center=7*cam.spot;
+      if(!detail||detail.spot!==cam.spot||detail.u!==u){
+        const plate=document.createElement('canvas');plate.width=16*u;plate.height=13*u;
+        const project=(x,z)=>[(8+x-center)*u,(8+.64*z)*u];
+        drawGarden(plate.getContext('2d'),{project,scale:u,local:cam.spot},s,0,true);
+        detail={spot:cam.spot,u,plate};
+      }
+      ctx.save();ctx.globalAlpha=cam.zoomIn;
+      const [a,b]=cam.project(center,0);ctx.drawImage(detail.plate,a-8*cam.scale,b-8*cam.scale,16*cam.scale,13*cam.scale);ctx.restore();
+    }
     drawGarden(ctx,cam,s,hop,false,canopy);
   }
   function overview(){
@@ -1075,7 +1114,7 @@ export default function mount({root,store}) {
   }
   let lastWind=0,ship=s.tide.signal.length===3?1:0,sail=sailType(s.tide.signal);
   function frame(t){
-    const dt=clamp((t-previous)/1000,0,.06);previous=t;
+    const elapsed=clamp((t-previous)/1000,0,.24),dt=Math.min(elapsed,.06);previous=t;
     let dx=axis('d','arrowright')-axis('a','arrowleft'),dz=axis('s','arrowdown')-axis('w','arrowup');
     // 保留旧存档的轻微斜视角，但近正面时让 W/S 对齐门洞。
     if(s.mode===3&&Math.cos(s.yaw)<.9798){const c=Math.cos(s.yaw),b=Math.sin(s.yaw);[dx,dz]=[dx*c+dz*b,dz*c-dx*b];}
@@ -1097,6 +1136,7 @@ export default function mount({root,store}) {
         }
       }
     }else if(len)place(...slide(s,dx*step/len,dz*step/len,boxes));
+    if(stepLens(lens,s,elapsed,reduced.matches))dirty=true;
     if(flash&&t>until){flash='';update();}
     const moving=!!len&&!reduced.matches;
     const hop=moving ? .105*Math.abs(Math.sin(t/118)):0;
@@ -1111,7 +1151,7 @@ export default function mount({root,store}) {
     const overlayOnly=!dirty&&s.mode===3&&!arrived&&ship===0;
     if(wind&&t-lastWind>=66){dirty=true;lastWind=t;}
     if(dirty){
-      const cam=camera(s,width,height);cam.time=reduced.matches?0:t*.001;cam.ship=smooth(ship);cam.sail=sail;
+      const cam=camera(s,width,height,lens);cam.time=reduced.matches?0:t*.001;cam.ship=smooth(ship);cam.sail=sail;
       ctx.clearRect(0,0,width,height);
       if(chart)overview();
       else{
@@ -1139,16 +1179,18 @@ export default function mount({root,store}) {
   const fitSoon=()=>{if(!layoutFrame)layoutFrame=requestAnimationFrame(fitStage);};
   const shell=new ResizeObserver(fitSoon);shell.observe(document.body);
   // 页头折叠和边距变化只移动根节点，未必改变 body 的内容尺寸。
-  const shifts=new MutationObserver(()=>{
+  function fitNow(){
     // 外壳只改 margin 时，不能等一个被后台节流的绘制帧再补高度。
     if(layoutFrame)cancelAnimationFrame(layoutFrame);fitStage();
-  });
+  }
+  const shifts=new MutationObserver(fitNow);
   for(let el=root.parentElement;el;el=el.parentElement){
     shell.observe(el);
     shifts.observe(el,{attributes:true,attributeFilter:['class','style','hidden'],childList:true});
     for(const sibling of el.children)if(!sibling.contains(root))shell.observe(sibling);
   }
-  on(window,'resize',fitSoon);fitStage();
+  // 旋转时竖持标题的高度不能残留到横屏的第一幅图。页头随后变化仍由 shell 回补。
+  on(window,'resize',fitNow);on(document,'fullscreenchange',fitNow);fitStage();
   const watcher=new ResizeObserver(resize);watcher.observe(view);resize();mode(s.mode);
   if(protectedSave)save();else $('.save').textContent=restored?'已恢复本机家园':'此浏览器保存';
   raf=requestAnimationFrame(frame);
@@ -1208,7 +1250,93 @@ function drawGarden(c,cam,s,hop,background,canopy){
     oval(0,-2.67,.694,.68,'#6c415d');oval(0,-2.698,.598,.57,'#ffce76');star(0,-2.705,.429,'#ffffcc');
   });
   // 海湾底色在地面下方，岸线不盖住旧大道。星沫的分布只算一次。
-  if(background)sprite(0,0,()=>{
+  const close=cam.local!=null;
+  if(close)sprite(cam.local*7,0,()=>{
+    const site=cam.local;
+    const water=(r)=>{
+      box(-8,-8,16,13,fade(-6,10,'#263762','#1696ab'));
+      for(let j=0;j<440;j++){
+        const x=(j*79%461)/28.7-8,y=(j*113%467)/45-6;
+        oval(x,y,.035+(j%6)*.039,.013+(j%3)*.009,j%6?'#a0ffff4d':'#c9ffffbf');
+        if(!(j%19))star(x,y,.072,'#c1fff4');
+      }
+      for(const sign of [-1,1]){
+        c.save();c.scale(sign,1);
+        for(let j=0;j<24;j++){const y=-5+j*.28,x=r+Math.sin(j*.3)*.08;
+          oval(x+.22,y,.35,.23,'#caffed99');oval(x+.14,y-.06,.29,.21,'#4c8799');oval(x+.1,y-.1,.24,.17,'#8dc7bf');}
+        c.restore();
+      }
+    };
+    if(site===1){
+      box(-8,-8,16,13,fade(-6,10,'#553246','#bd685b'));
+      for(let i=-16;i<13;i++){
+        const y=i*.35;box(-8,y,16,.34,i%2?'#ae5d53':'#b86653');box(-8,y,16,.033,'#d48864');
+        for(let j=-4;j<4;j++){const x=j*2.68+(i%3)*.9;box(x,y,.026,.34,'#814350');oval(x+.41,y+.14,.23,.014,'#c8795e');}
+      }
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);
+        box(2.68,-6,5.5,8,'#884753');box(2.73,-5.8,5.4,7.55,fade(-5,7,'#764556','#b26356'));
+        for(let j=0;j<4;j++){
+          const x=2.94+j*1.69;
+          box(x,-3.8,1.46,3.61,'#5c344a',.08);
+          if((side<0&&j===0)||j===2){
+            for(let i=0;i<4;i++){
+              const y=-2.62+i*.74;
+              for(let k=0;k<7;k++){
+                const h=.28+((i*7+k*3)%6)*.056;
+                box(x+.09+k*.182,y-h,.168,h,['#528f88','#e39a5e','#9576a1','#cb515b'][(k+i)%4],.023);
+                box(x+.104+k*.182,y-h+.063,.14,.032,'#ffda8e');
+              }
+              box(x-.04,y,1.54,.116,'#ed9d69',.026);box(x-.04,y+.09,1.54,.044,'#ae595a');
+            }
+          }else{
+            box(x+.09,-3.69,1.28,2.68,fade(-3.6,2.61,'#553c80','#ffb27a'),.093);
+            for(let i=0;i<15;i++)star(x+.14+(i*67%17)*.069,-3.55+i*.124,.041,'#ffe7ac');
+            oval(x+.73,-2.67,.36,.36,'#ffeaa5');box(x+.68,-3.74,.1,2.81,'#80485e');box(x,-2.1,1.46,.082,'#a56360');
+            box(x-.05,-1.02,1.56,.145,'#ffd193',.044);
+            for(let k=0;k<4;k++)flower(k,x+.25+k*.31,-.97,.63);
+          }
+          box(x-.16,-4.3,.15,4.3,'#f7b275',.044);
+        }
+        box(2.74,-.25,5.5,.24,'#cd7b52');box(2.72,-.33,5.5,.084,'#ffd790');
+        for(let k=0;k<9;k++)oval(3.1+k*.45,.24,.55,.42,'#84404b');
+        c.restore();
+      }
+      box(-2.7,-6,5.4,4,'#c57c63');box(-2.7,0,5.4,4,'#9c514c');
+    }else if(site===-1){
+      water(2.56);box(-2.72,-7,5.44,12,'#58ab83',.29);
+      for(const side of [-1,1]){
+        for(let j=0;j<17;j++){
+          const x=side*(4.47+.15*Math.sin(j*.68)),y=j*.35-4.75;
+          oval(x+side*.93,y,1.67,.54,'#38817b');oval(x+side*.93,y-.09,1.62,.48,'#81cc94');
+          if(j%3===0){oval(x-side*1.23,y,.22,.109,'#2f9275');oval(x-side*1.23,y-.05,.16,.069,'#a6ed86');flower(j%5,x-side*1.22,y-.06,.42);}
+          for(let a=0;a<4;a++){const v=x+side*a*.37;oval(v,y,.35,.19,'#248365');flower((a+2*j)%5,v,y-.04,.59+(a*j%4)*.11);}
+        }
+        for(let k=0;k<6;k++)box(side*3.3-.115,-.72+k*.093,.23,.085,'#c78c61');
+      }
+      for(let j=0;j<31;j++){const x=(j-15)*.38,y=-3.26+.17*Math.cos(j);oval(x,y,.65,.41,'#368c77');flower(j%5,x,y,.88);}
+    }else{
+      water(2.68);box(-2.95,-4.1,5.9,7,'#2e6074',.1);
+      for(const side of [-1,1]){
+        for(let i=0;i<22;i++){
+          const y=i*.218-4.22;box(side*3.02-.32,y,.64,.21,i%3?'#cd835e':'#efab6e',.029);
+          if(!(i%4)){oval(side*3.28,y,.158,.126,'#75405a');oval(side*3.28,y-.1,.132,.082,'#ffe2a6');}
+        }
+      }
+      // 小灯塔和侧泊帆船在码头外沿，与走动平面分离。
+      oval(-4.28,-.58,.88,.41,'#28566f');oval(-4.27,-.7,.79,.34,'#90b4b5');
+      for(let i=0;i<5;i++){const y=-.75-i*.41,w=.48-i*.045;box(-4.28-w,y-.42,2*w,.45,i%2?'#d65758':'#fff0bc',.062);}
+      box(-4.73,-3.37,.9,.64,'#354262',.09);box(-4.63,-3.27,.7,.38,'#ffe997');oval(-4.28,-3.1,.77,.77,'#fff4ac39');
+      poly([[-4.87,-3.37],[-4.27,-3.85],[-3.7,-3.37]],'#da6d62');box(-4.39,-1.24,.22,.48,'#684664',.06);
+      for(const [x,y,r] of [[4.24,-.81,1],[-5.64,-2.13,.59],[5.51,-2.31,.76]]){
+        c.save();c.translate(x,y);c.scale(r,r);oval(0,0,1.09,.44,'#1037718c');
+        poly([[-.87,-.38],[.82,-.38],[.55,.06],[-.57,.06]],'#824a57');box(-.94,-.42,1.83,.12,'#ffc38a',.05);
+        box(-.04,-2.2,.07,1.82,'#e49768');poly([[-.085,-2.08],[-.085,-.56],[-.87,-.9]],'#ffe7aa');
+        poly([[.04,-1.89],[.68,-.66],[.04,-.52]],'#e46969');star(-.31,-1.17,.14,'#ffae64');c.restore();
+      }
+    }
+  });
+  if(background&&!close)sprite(0,0,()=>{
     for(let j=0;j<9;j++){
       c.beginPath();for(let x=-19;x<=19;x+=.15)c.lineTo(x,4+j*.8+.12*Math.sin(x*1.25+j*2.7)+.16*Math.cos(x*.66-j));
       c.lineWidth=.03+j%4*.02;c.strokeStyle=j%2?'#80ffe023':'#162b5a34';c.stroke();
@@ -1224,7 +1352,7 @@ function drawGarden(c,cam,s,hop,background,canopy){
     }
   });
 
-  if(background)sprite(0,0,()=>{
+  if(background&&!close)sprite(0,0,()=>{
     for(const [y,a,b,col] of [[1.65,13.65,4.85,'#212b58'],[1.14,13.8,5.04,'#375487'],[.65,13.86,5.13,'#38888f'],[.36,13.86,5.11,'#b9eee1'],[.05,13.8,5.05,fade(-5,10,'#5eb9a9','#88d8ac')]])oval(0,y,a,b,col);
     for(let i=0;i<320;i++){
       const x=((i*137)%353/353-.5)*27,y=((i*i*739)%397/397-.5)*9.7;
@@ -1245,8 +1373,12 @@ function drawGarden(c,cam,s,hop,background,canopy){
   });
   // 邮政信箱与门前的绣球花带，保留花圃的可编辑空间。
   const layers=[];let drawPlayer;
-  function add(x,z,fn,size=1){layers.push({z,draw:()=>sprite(x,z,fn,size)});}
-  if(background){
+  function add(x,z,fn,size=1){
+    const dist=Math.abs(x-7*(cam.local??cam.spot??0)),outside=dist>2.73||z>1.7;
+    if((close&&outside)||(!background&&cam.zoomIn===1&&outside))return;
+    layers.push({z,draw:()=>{c.save();if(!background&&outside&&cam.zoomIn)c.globalAlpha*=1-cam.zoomIn;sprite(x,z,fn,size);c.restore();}});
+  }
+  if(background&&!close){
     // 三种材料：溪畔草甸、镶铜的靛青航盘、围着小屋的暖木露台。
     for(const [i,[a,b,d,e]] of islands.entries())sprite((a+b)/2,(d+e)/2,()=>{
       const w=(b-a)/2+.31,h=(e-d)*.32+.19,r=i===1?.66:.44;
@@ -1440,7 +1572,7 @@ function drawGarden(c,cam,s,hop,background,canopy){
     poly([[x-.92*r,y-.65*r],[x,y+.07*r],[x+.92*r,y-.65*r]],'#fffbe4');
   }
   if(background){
-    sprite(0,-1.47,()=>{
+    if(!close||cam.local===0)sprite(0,-1.47,()=>{
       box(-2.91,-1.52,5.82,2.94,'#356975',.53);box(-2.86,-1.52,5.72,2.86,'#f9cd93',.47);
       box(-2.77,-1.48,5.54,2.75,fade(-1.48,2.76,'#466187','#648fa3'),.43);
       for(let j=0;j<6;j++)for(let i=0;i<10;i++)box(-2.62+i*.528,-1.23+j*.403,.501,.379,(i+j)%3?'#ffffff0c':'#122f4b17',.09);
@@ -1504,6 +1636,7 @@ function drawGarden(c,cam,s,hop,background,canopy){
     });
   }else{
     sprite(0,0,()=>{
+      if(cam.zoomIn&&cam.spot!==0)c.globalAlpha*=1-cam.zoomIn;
       const points=s.stars.map(i=>[lights[i][0],lights[i][1]*.64-.075]);
       if(points.length>1){
         c.beginPath();for(const p of points)c.lineTo(...p);if(points.length===lights.length)c.closePath();
@@ -1582,6 +1715,7 @@ function drawGarden(c,cam,s,hop,background,canopy){
     });
     const seat=s.furn[s.rest];
     drawPlayer=()=>sprite(seat?seat[0]:s.x,seat?seat[1]+.06:s.z,()=>{
+      const size=1-(cam.zoomIn||0)*.24;c.scale(size,size);
       if(!seat){shadow(.59);c.translate(0,-hop);}
       else if(s.rest===0){c.translate(0,-.08);c.scale(.87,.71);}
       else{c.translate(0,-.167);c.rotate(-seat[2]*Math.PI/2);c.translate(0,.55);c.scale(.72,.639);}
@@ -1598,8 +1732,8 @@ function drawGarden(c,cam,s,hop,background,canopy){
     });
   }
   layers.sort((a,b)=>a.z-b.z).forEach(item=>item.draw());
-  if(!background&&reveal(s)<1){
-    const [x,y]=project(7,.02);c.save();c.globalAlpha=1-reveal(s);
+  if(!background&&reveal(s)<1&&cam.zoomIn!==1){
+    const [x,y]=project(7,.02);c.save();c.globalAlpha=(1-reveal(s))*(1-(cam.zoomIn||0));
     c.drawImage(canopy,x-3*k,y-6.4*k,6*k,7*k);c.restore();
   }
   drawPlayer?.();
@@ -1729,6 +1863,99 @@ function mesh(s,avatar,layer='all',sail=sailType(s.tide.signal)){
   function turn(start,x,z,n){
     const a=n*Math.PI/2,u=Math.sin(a),v=Math.cos(a);
     for(let i=start;i<out.length;i+=6){const dx=out[i]-x,dz=out[i+2]-z;out[i]=x+dx*v+dz*u;out[i+2]=z+dz*v-dx*u;}
+  }
+  // 入内的两翼是独立静态网格。世界碰撞与中间的地板、邮局、花田、家具仍是原对象。
+  if(layer.startsWith('nook')){
+    const site=Number(layer.slice(4)),ox=site*7;
+    // 分片水面没有反面的巨大三角形。近镜转向时跨过近裁面的水片也不会反盖花床。
+    function floorTiles(y,col){
+      for(let x=ox-12;x<ox+12;x+=2)for(let z=-14;z<10;z+=2){
+        panel([x,y,z],[x+2,y,z],[x+2,y,z+2],[x,y,z+2],col,1);
+      }
+    }
+    if(site===1){
+      // 阅览角、书脊烫金、落地玻璃和窗下小花；高物件靠后排，转镜时不会盖住可走地面。
+      for(const d of [-1,1]){
+        const side=x=>ox+d*x;
+        for(let j=0;j<23;j++){
+          const z=-8.3+j*.51;
+          cube(side(5.77),-.017,z,6.04,.19,.50,j%2?'#ad6453':'#b96e58');
+          for(let k=0;k<3;k++)cube(side(2.83+j%2*.73+2*k),.081,z,.026,.015,.46,'#88404a');
+        }
+        cube(side(5.75),1.26,-4.97,5.99,2.77,.28,'#ae5858');
+        for(let j=0;j<3;j++){
+          const x=side(3.77+1.95*j);
+          cube(x,1.45,-4.56,1.84,2.92,.69,'#70374b');
+          if((d<0&&j===0)||j>0){
+            for(let row=0;row<4;row++){
+              const y=.23+row*.68;cube(x,y,-4.1,1.87,.085,.88,'#ed9b62');
+              for(let k=0;k<8;k++){
+                const h=.28+((k*5+row)%7)*.051,xx=x-.72+k*.206;
+                cube(xx,y+.05+h*.5,-4.04,.188,h,.52,['#64ae9d','#db7469','#e7a555','#756196'][(k+row)%4]);
+                cube(xx,y+h-.034,-3.77,.171,.026,.025,'#ffdc8c');
+              }
+            }
+          }else{
+            cube(x,1.63,-4.164,1.59,2.16,.088,'#69649a');
+            cube(x,1.03,-4.105,1.59,.96,.046,'#ed8777');round(x-.23,1.62,-4.04,.39,.39,.07,'#ffe593',12,7);
+            for(const k of [-1,0,1])cube(x+.79*k,1.67,-3.97,.084,2.27,.128,'#e6996e');
+            cube(x,1.27,-3.96,1.73,.082,.13,'#ffc17c');cube(x,.48,-3.84,1.86,.132,.86,'#ffc27f');
+            for(let i=0;i<3;i++)bloom(i,x+(i-1)*.45,.57,-3.67);
+          }
+          cube(x,2.93,-4.31,1.94,.14,.9,'#ffc280');
+        }
+        for(const z of [-2.42,-.67]){
+          const x=side(4.19);hull(x,.061,z,.56,.56,.49,'#a65256',.84);hull(x,.53,z,.561,.561,.085,'#ffbd7f');
+          for(let a=0;a<6;a++)round(x+.25*Math.sin(a*1.05),.81,z+.25*Math.cos(a*1.05),.239,.37,.207,a%2?'#469488':'#84ce83',7,4);
+          bloom(d+1,x,.79,z);
+        }
+      }
+      // 向门外回看有一圈木廊，不再看到旁边广场的邮筒。
+      for(let j=0;j<10;j++)cube(7,.003,.62+j*.52,5.53,.158,.505,j%2?'#9d5b56':'#ab6355');
+      floorTiles(-.185,'#794355');
+    }else{
+      floorTiles(-.23,site?'#2b98a2':'#23688d');
+      for(const sign of [-1,1]){
+        const side=x=>ox+sign*x;
+        for(let i=0;i<89;i++){
+          const x=side(2.86+(i*47%79)*.059),z=(i*113%97)*.12-8.54;
+          cube(x,-.21,z,.059+(i%6)*.093,.018,.038,i%3?'#68c3c8':'#b1ffeb');
+        }
+        if(site===-1){
+          for(let j=0;j<16;j++){
+            const z=j*.69-6.61,x=side(4.28+.16*Math.cos(j));
+            hull(x+.79*sign,-.25,z,1.46,.82,.36,'#387979',.92,10);
+            round(x+.57*sign,.11,z,1.02,.29,.56,'#6fb975',9,4);
+            bloom((j+3+sign)%5,x,.19,z);bloom((j+2)%5,x+.66*sign,.27,z-.23);
+            hull(side(3.13+.21*Math.sin(j)),-.205,z,.235,.19,.036,'#71cf89',1,9);
+            if(j%3===0)round(side(3.13+.21*Math.sin(j)),-.116,z,.094,.089,.098,'#ffcabe',7,4);
+          }
+        }else{
+          for(let i=0;i<21;i++){
+            const z=i*.355-5.5;cube(side(3),.024,z,.67,.21,.34,i%2?'#c67756':'#da8b67');
+            if(!(i%4)){
+              hull(side(3.23),-.24,z,.113,.113,.71,'#995259',.92,8);hull(side(3.23),.48,z,.129,.129,.08,'#ffcf7f',1,9);
+            }
+          }
+        }
+      }
+      if(site===0){
+        const start=out.length,x=-3.72,z=-1.78;
+        hull(x,-.21,z,.9,.78,.39,'#43677e',.8);
+        for(let j=0;j<5;j++)hull(x,.18+j*.42,z,.54-j*.052,.54-j*.052,.43,j%2?'#dc5954':'#ffe4ad',.91);
+        hull(x,2.27,z,.44,.44,.117,'#853953');hull(x,2.38,z,.31,.31,.41,'#fff098');hull(x,2.79,z,.5,.5,.34,'#ff7455',.1);
+        for(let n=start;n<out.length;n+=6){out[n]=x+.76*(out[n]-x);out[n+1]*=.72;out[n+2]=z+.76*(out[n+2]-z);}
+        for(const [x,z] of [[3.85,-1.93],[5.57,-4.54],[-5.43,-4.72]]){
+          hull(x,-.19,z,.68,1.12,.38,'#a44750',1.19,12);hull(x,.184,z,.81,1.34,.09,'#ffbe75',1,12);
+          cube(x,1.23,z,.083,2.19,.087,'#de895e');
+          face([x,2.28,z],[x-.77,.52,z+.41],[x,.49,z+.42],'#fff2bb',1);
+          face([x+.06,2.08,z],[x+.07,.48,z+.34],[x+.69,.61,z+.32],'#ed6566',1);
+        }
+      }else for(let i=0;i<13;i++){
+        const x=ox-3+i*.5;round(x,.32,-4.07,.43,.68,.52,'#5caa7c',7,4);bloom((i+1)%5,x,.53,-3.94);
+      }
+    }
+    return new Float32Array(out);
   }
   // 海湾是地形、作品、船三批几何，只有真正修改灯或花时才更新作品缓冲。
   if(layer==='ship'||layer==='all'){
@@ -2034,44 +2261,75 @@ function makeSpace(canvas){
   attach(g.VERTEX_SHADER,`attribute vec3 position,tint;
     uniform vec4 view,cam,model,screen;
     varying vec3 color;
+    varying vec2 world;
     void main(){
       vec2 q=vec2(position.x*model.w+position.z*model.z,position.z*model.w-position.x*model.z)+model.xy-cam.xy;
+      q=(q+cam.xy-model.xy)*screen.w+model.xy-cam.xy;
+      world=q+cam.xy;
       float lateral=q.x*view.y-q.y*view.x;
       float along=dot(q,view.xy);
-      float vertical=(position.y+cam.w)*view.w-along*view.z;
-      float depth=cam.z-along*view.w-(position.y+cam.w)*view.z;
+      float vertical=(position.y*screen.w+cam.w)*view.w-along*view.z;
+      float depth=cam.z-along*view.w-(position.y*screen.w+cam.w)*view.z;
       gl_Position=vec4(lateral*screen.x,vertical*screen.y+screen.z*depth,1.005*depth-.401,depth);
       color=mix(tint,vec3(.62,.60,.89),clamp((depth-cam.z)*.016,0.,.29));
     }`);
-  attach(g.FRAGMENT_SHADER,`precision mediump float;varying vec3 color;uniform float opacity;void main(){gl_FragColor=vec4(color,opacity);}`);
+  attach(g.FRAGMENT_SHADER,`precision mediump float;
+    varying vec3 color;varying vec2 world;uniform float opacity;uniform vec4 limit;
+    void main(){
+      if(limit.y>0. && (abs(world.x-limit.x)>limit.y || world.y>limit.z || world.y<limit.w))discard;
+      gl_FragColor=vec4(color,opacity);
+    }`);
   g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error('3D 链接失败');
   g.useProgram(program);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);
   const locations=['position','tint'].map(n=>g.getAttribLocation(program,n));
   const [view,cam,model,screen]=['view','cam','model','screen'].map(n=>g.getUniformLocation(program,n));
   // 地形和可退隐的前墙独立常驻。房间、星灯仅在布置变化时上传；花按花色复用局部网格。
-  const layers=['land','room','flowers','cover','bay','ship','actor'];
-  const objects=layers.map(()=>g.createBuffer()),count=[],opacity=g.getUniformLocation(program,'opacity');
+  const layers=['land','room','flowers','cover','bay','ship','nook-1','nook0','nook1','actor'];
+  const limit=g.getUniformLocation(program,'limit');
+  const batches=[],objects=layers.map(()=>g.createBuffer()),count=[],opacity=g.getUniformLocation(program,'opacity');
   let decor='',pose='',garden='',bay='',sail=-1;
   function draw(c,s,changed,hop){
     g.viewport(0,0,canvas.width,canvas.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
     g.uniform4f(view,c.sn,c.cs,c.sp,c.cp);g.uniform4f(cam,c.cx,c.cz,c.dist,0);
-    g.uniform4f(screen,2*c.focus/c.w,2*c.focus/c.h,1-2*c.mid/c.h,0);
+    const projection=k=>g.uniform4f(screen,2*c.focus/c.w,2*c.focus/c.h,1-2*c.mid/c.h,k);
+    projection(1);
     const nextRoom=changed?JSON.stringify([s.furn,s.post.length,s.album[s.exhibit],s.stars]):decor;
     const nextGarden=changed?JSON.stringify([s.vase,s.meadow,s.flowers]):garden;
     const nextBay=changed?JSON.stringify([s.tide.signal,s.tide.pair,s.tide.hung]):bay;
     const nextSail=c.sail;
     const nextPose=s.carry+':'+s.rest;
     objects.forEach((buffer,i)=>{
-      const name=layers[i],actor=name==='actor',alpha=name==='cover'?1-reveal(s):1;
+      const name=layers[i],actor=name==='actor',scene=name.startsWith('nook');
+      if(scene&&name!=='nook'+c.spot)return;
+      const alpha=scene?c.zoomIn:name==='cover'?(1-reveal(s))*(1-c.zoomIn):1;
       if(alpha<=0||(name==='ship'&&!c.ship))return;
+      if(c.zoomIn===1&&(name==='bay'||name==='ship'))return;
+      if(scene||actor||!c.zoomIn)g.uniform4f(limit,0,0,0,0);
+      else{
+        const extra=(1-c.zoomIn)*9;
+        g.uniform4f(limit,7*c.spot,(c.spot===0?2.86:c.spot===1?2.75:2.58)+extra,.54+extra,(c.spot===0?-5.74:c.spot===1?-5.07:-3.58)-extra);
+      }
       g.bindBuffer(g.ARRAY_BUFFER,buffer);
       if(count[i]===undefined||(name==='bay'&&bay!==nextBay)||(name==='ship'&&sail!==nextSail)||(actor&&nextPose!==pose)||(name==='flowers'&&garden!==nextGarden)||(name==='room'&&decor!==nextRoom)){
         const data=mesh(s,actor,name,nextSail);count[i]=data.length/6;
+        // 静态岛屿按连续三角批次预建近景可见区间；不在帧循环重建顶点，也不渲染另一端街区。
+        if(name==='land')for(const site of [-1,0,1]){
+          const spans=batches[site+1]=[];
+          for(let start=0;start<count[i];start+=144){
+            const stop=Math.min(count[i],start+144);let lo=Infinity,hi=-Infinity,near=Infinity,far=-Infinity;
+            for(let k=6*start;k<6*stop;k+=6){
+              lo=Math.min(lo,data[k]);hi=Math.max(hi,data[k]);near=Math.min(near,data[k+2]);far=Math.max(far,data[k+2]);
+            }
+            if(hi<site*7-3.1||lo>site*7+3.1||near>.78||far< -6)continue;
+            if(spans.at(-1)?.[1]===start)spans.at(-1)[1]=stop;else spans.push([start,stop]);
+          }
+        }
         g.bufferData(g.ARRAY_BUFFER,data,name==='flowers'||name==='room'?g.DYNAMIC_DRAW:g.STATIC_DRAW);
       }
       if(!count[i])return;
       locations.forEach((n,j)=>{g.enableVertexAttribArray(n);g.vertexAttribPointer(n,3,g.FLOAT,false,24,j*12);});
       if(actor){
+        projection(1-c.zoomIn*.24);
         // 独立人物深度层：相机转到屋后、花丛和前景路灯也不会吞掉主角。
         const p=s.furn[s.rest],a=p?p[2]*Math.PI/2:s.face;
         g.clear(g.DEPTH_BUFFER_BIT);g.uniform4f(cam,c.cx,c.cz,c.dist,p?s.rest===1?1.052:.625:.16+hop);
@@ -2085,9 +2343,12 @@ function makeSpace(canvas){
         g.colorMask(false,false,false,false);g.drawArrays(g.TRIANGLES,0,count[i]);g.colorMask(true,true,true,true);
         g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);
       }
-      g.drawArrays(g.TRIANGLES,0,count[i]);if(alpha<1)g.disable(g.BLEND);
+      if(name==='land'&&c.zoomIn===1){
+        for(const [from,to] of batches[c.spot+1])g.drawArrays(g.TRIANGLES,from,to-from);
+      }else g.drawArrays(g.TRIANGLES,0,count[i]);
+      if(alpha<1)g.disable(g.BLEND);
     });
-    pose=nextPose;decor=nextRoom;garden=nextGarden;bay=nextBay;if(c.ship)sail=nextSail;
+    pose=nextPose;decor=nextRoom;garden=nextGarden;if(c.zoomIn<1){bay=nextBay;if(c.ship)sail=nextSail;}
   }
   return {draw,close(){objects.forEach(b=>g.deleteBuffer(b));g.deleteProgram(program);}};
 }

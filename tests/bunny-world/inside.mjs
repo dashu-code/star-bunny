@@ -23,7 +23,7 @@ function inspect(rows,site,device,enter){
     assert.deepEqual(r.rect,orig.rect,'不因移动临时挪动画布');
     assert.ok(openFloor(r.x,r.z,boxes));assert.ok(Math.abs(r.x-site*7)<.05);assert.equal(r.mode,orig.mode);
     assert.equal(r.garden,inGarden(r));assert.equal(r.house,nearby(r,'vase'));
-    const c=camera({...blank(),...r},Math.round(r.rect[2]),Math.round(r.rect[3]));
+    const c=camera({...blank(),...r},Math.round(r.rect[2]),Math.round(r.rect[3]),r.lens);
     const [u,v]=c.project(7,.02),[a,d]=c.project(r.x,r.z,1.08);
     assert.ok(a>0&&a<c.w&&d>0&&d<c.h,'主角始终在视口内');
     if(i){
@@ -55,9 +55,8 @@ async function run(b,device,site,enter){
     try{await b.until(enter?`read().z<${depth[site+1]+.059}`:'read().z>=2');}finally{await key(b,k,true);}
   }else if(enter)await ground(b,touch,x,goals[site+1]);
   else{
-    // 默认透视下从柜台看不到大道远端，先点门内的地面再点路面，不用导航代替点地。
-    if(site!==-1)await ground(b,touch,x,-.94);
-    if(await b.run('read().mode===3'))await ground(b,touch,x,.29);
+    // 室内推近后大道已离屏。逐段点脚前可见地板，跨过外线再点回原路口；不借导航。
+    for(const z of [-1.8,-.94,-.24,.34,.8])if(z>goals[site+1])await ground(b,touch,x,z);
     await ground(b,touch,x,2);
   }
   await wait(85);const rows=await b.run('endTrack()');inspect(rows,site,device,enter);

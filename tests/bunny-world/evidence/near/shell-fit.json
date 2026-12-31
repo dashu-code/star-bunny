@@ -1,0 +1,122 @@
+[
+  {
+    "mode": 2,
+    "width": 844,
+    "height": 390,
+    "offset": 0,
+    "top": 4,
+    "scene": 258,
+    "bottom": 381,
+    "cy": 337,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 2,
+    "width": 844,
+    "height": 390,
+    "offset": 66,
+    "top": 70,
+    "scene": 192,
+    "bottom": 381,
+    "cy": 337,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 2,
+    "width": 800,
+    "height": 358,
+    "offset": 56,
+    "top": 60,
+    "scene": 170,
+    "bottom": 349,
+    "cy": 305,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 2,
+    "width": 568,
+    "height": 320,
+    "offset": 48,
+    "top": 52,
+    "scene": 140,
+    "bottom": 311,
+    "cy": 267,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 2,
+    "width": 844,
+    "height": 390,
+    "offset": 0,
+    "top": 4,
+    "scene": 258,
+    "bottom": 381,
+    "cy": 337,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 3,
+    "width": 844,
+    "height": 390,
+    "offset": 0,
+    "top": 4,
+    "scene": 258,
+    "bottom": 381,
+    "cy": 337,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 3,
+    "width": 844,
+    "height": 390,
+    "offset": 66,
+    "top": 70,
+    "scene": 192,
+    "bottom": 381,
+    "cy": 337,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 3,
+    "width": 800,
+    "height": 358,
+    "offset": 56,
+    "top": 60,
+    "scene": 170,
+    "bottom": 349,
+    "cy": 305,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 3,
+    "width": 568,
+    "height": 320,
+    "offset": 48,
+    "top": 52,
+    "scene": 140,
+    "bottom": 311,
+    "cy": 267,
+    "scrollY": 0,
+    "bad": []
+  },
+  {
+    "mode": 3,
+    "width": 844,
+    "height": 390,
+    "offset": 0,
+    "top": 4,
+    "scene": 258,
+    "bottom": 381,
+    "cy": 337,
+    "scrollY": 0,
+    "bad": []
+  }
+]

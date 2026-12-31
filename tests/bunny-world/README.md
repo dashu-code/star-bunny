@@ -1,3 +1,21 @@
+# 兔兔星球 · 三地进出镜头（#25 增量）
+
+接 #7 回执 `8241575124`、`8241687205`，父提交 `a30c3ea`。**本批交三地入内与原路返回，不代表潮位、两条探索支路或全单已经验收。** 使用 `node tools/build.mjs`，离线打开 `dist/play/兔兔对战/星际兔兔快递.html#game/bunny-world`。从大道走入花园、月港或小屋，不按放大、不切场景，点地或按 WASD 可随时掉头。去花田拖种、在柜台盖章或点沙发坐下，点大道原路返回。视角切换不搬家，减少动态偏好下直接取景。
+
+| 844×390，列内链接为原始画面 | 2D | 3D |
+| --- | --- | --- |
+| 花园 | [连续走入、种花、出门](evidence/near/enter-844-2-garden.webm) · [内景](evidence/near/enter-844-2-garden-in.jpg) | [连续实录](evidence/near/enter-844-3-garden.webm) · [内景](evidence/near/enter-844-3-garden-in.jpg) |
+| 月港 | [连续走入、盖章、出门](evidence/near/enter-844-2-square.webm) · [内景](evidence/near/enter-844-2-square-in.jpg) | [连续实录](evidence/near/enter-844-3-square.webm) · [内景](evidence/near/enter-844-3-square-in.jpg) |
+| 小屋 | [连续走入、坐下、出门](evidence/near/enter-844-2-cabin.webm) · [原街口](evidence/near/enter-844-2-cabin-street.jpg) · [过门](evidence/near/enter-844-2-cabin-door.jpg) | [连续实录](evidence/near/enter-844-3-cabin.webm) · [原街口](evidence/near/enter-844-3-cabin-street.jpg) · [过门](evidence/near/enter-844-3-cabin-door.jpg) |
+| 同机同位置 `(7,−2.82)` | [原视野](evidence/near/before-2.jpg) → [近景](evidence/near/enter-844-2-cabin-in.jpg) | [原视野](evidence/near/before-3.jpg) → [近景](evidence/near/enter-844-3-cabin-in.jpg) |
+
+- 进门与退出两道触发线；跟随状态只在挂载期间存在，0.46 秒缓入缓出，可在途中反推。按下帧锁定轻点投影，移动镜头不改变落点。2D 按近景像素重绘独立底板；3D 仅提交当前地点的近景网格，分片水面，独立角色深度；原坐标、家具、星灯和碰撞仍共用。没有改共享页面或存档结构。
+- `node --test tests/bunny-world/*.test.mjs` 24 项。以下脚本命令统一为 `node tests/bunny-world/<脚本>.mjs`。`lens --film`、`lens --width=568`：同一 Edge 普通时钟，CDP 触控输入，三地进出、实际互动、反向、按住跨过转场再松、切视角、横竖切换和重进。见 [844](evidence/near/enter-844.json) / [568](evidence/near/enter-568.json)。六段 WebM 按合成时间戳记录，未加速，软件录屏会丢帧，不能用其估计设备帧率。
+- `inside` 48 条键鼠及横竖触控进出（内景看不到整条大道，因此逐段点可见地面），`walk`、`life`、`coast --one 844-2 844-3` 通过。最后修转屏残留的竖持页头高度，随后复验 `garden-fit` [24 组全屏/退出/旋转](evidence/near/garden-fit.json)、`shell-fit` [10 组模拟页头](evidence/near/shell-fit.json)。横屏可用画布分别为 258、243、188 CSS px，不修改合版外壳。`node tools/games.mjs check`、`node tests/game.mjs` 及 `--production` 通过。
+- `coast-bench <a30c3ea 构建的 HTML 路径>` 同机 844×390，四趟花园↔小屋，不录屏，Edge 软件 WebGL。[复测](evidence/near/walk-bench.json) 行走帧间隔 P50/P95 毫秒：2D 40.6/121.6 → 32.3/45.7（旧版前两段有明显卡顿），3D 37.6/44.4 → 40.3/65.4。[并行回归时的另一次](evidence/near/walk-bench-busy.json) 3D P95 53.1 → 110.9。不能据此声称提速，尤其 3D 转场仍有开销，需继续优化。以上为同机浏览器模拟，不等同手机真机、维护端合版、CI 或发布。
+
+---
+
 # 兔兔星球 · 潮花环线试玩（#25）
 
 这是从 `db7c71bdb10737bd481b768075c32ece816a016d` 增量做的**第一批可玩样本**，对应 #7 回执 `8227037702`。先验小屋减按钮、同图环路、跨三地的作品和横屏手感，不是六区整单。**尚待手感确认**：两处探索支路、潮位开路及完整三地扩展留到下一批；目前的两种帆色和灯芯取决于踏星顺序，不是两套潮汐路线。

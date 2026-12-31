@@ -7,13 +7,14 @@ async function observe({cdp,run}){
   const props=obj=>cdp('Runtime.getProperties',{objectId:obj.objectId,ownProperties:true});
   const scopes=(await props(result)).internalProperties.find(p=>p.name==='[[Scopes]]');
   const mount=(await props(scopes.value)).result.find(p=>p.value.description.includes('mount'));
-  const s=(await props(mount.value)).result.find(p=>p.name==='s');
+  const locals=(await props(mount.value)).result,s=locals.find(p=>p.name==='s'),lens=locals.find(p=>p.name==='lens');
+  if(lens)await cdp('Runtime.callFunctionOn',{objectId:lens.value.objectId,functionDeclaration:`function(){window.readLens=()=>structuredClone(this)}`});
   await cdp('Runtime.callFunctionOn',{objectId:s.value.objectId,functionDeclaration:`function(){
     const s=this,canvas=document.querySelector('.ink');
     window.read=()=>structuredClone(s);
     window.sample=()=>{
       const {x,y,width,height}=canvas.getBoundingClientRect();
-      return {t:performance.now(),x:s.x,z:s.z,mode:s.mode,face:s.face,zone:+document.querySelector('[data-go][aria-pressed=true]').dataset.go,
+      return {lens:window.readLens?.(),t:performance.now(),x:s.x,z:s.z,mode:s.mode,face:s.face,zone:+document.querySelector('[data-go][aria-pressed=true]').dataset.go,
         garden:!document.querySelector('.bw .garden').hidden,house:!document.querySelector('.bw .vase').hidden,rect:[x,y,width,height]};
     };
     window.track=()=>{
@@ -40,8 +41,10 @@ async function input(b,mobile,points){
   await wait(100);
 }
 async function scene(b,mobile,points){
-  const {s,w,h,left,top}=await b.run(`(()=>{const c=document.querySelector('.ink'),r=c.getBoundingClientRect();return {s:read(),w:c.clientWidth,h:c.clientHeight,left:r.x,top:r.y}})()`);
-  const cam=camera(s,w,h),screen=points.map(([a,d,y=.1])=>{
+  // CDP 投点需跨多次进程往返。固定目标测试等镜头落稳，运动中命中另由 lens.mjs 实测。
+  await b.until('!window.readLens||[0,1].includes(readLens().amount)');
+  const {s,lens,w,h,left,top}=await b.run(`(()=>{const c=document.querySelector('.ink'),r=c.getBoundingClientRect();return {s:read(),lens:window.readLens?.(),w:c.clientWidth,h:c.clientHeight,left:r.x,top:r.y}})()`);
+  const cam=camera(s,w,h,lens),screen=points.map(([a,d,y=.1])=>{
     const [u,v]=cam.project(a,d,y);
     return {x:u+left,y:v+top};
   });

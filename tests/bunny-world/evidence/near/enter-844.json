@@ -1,0 +1,100 @@
+[
+  {
+    "width": 844,
+    "height": 390,
+    "mode": 2,
+    "trips": [
+      {
+        "point": "garden",
+        "enter": 460,
+        "exit": 510,
+        "step": 0.33599999999999997,
+        "video": {
+          "width": 844,
+          "height": 390,
+          "duration": 4685,
+          "frames": 29,
+          "maxGap": 500,
+          "bytes": 448975
+        }
+      },
+      {
+        "point": "square",
+        "enter": 568,
+        "exit": 477,
+        "step": 0.33599999999999997,
+        "video": {
+          "width": 844,
+          "height": 390,
+          "duration": 4528,
+          "frames": 31,
+          "maxGap": 500,
+          "bytes": 481492
+        }
+      },
+      {
+        "point": "cabin",
+        "enter": 513,
+        "exit": 465,
+        "step": 0.33600000000000035,
+        "video": {
+          "width": 844,
+          "height": 390,
+          "duration": 5989,
+          "frames": 37,
+          "maxGap": 700,
+          "bytes": 592329
+        }
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "mode": 3,
+    "trips": [
+      {
+        "point": "garden",
+        "enter": 468,
+        "exit": 499,
+        "step": 0.3360000000000001,
+        "video": {
+          "width": 844,
+          "height": 390,
+          "duration": 6128,
+          "frames": 34,
+          "maxGap": 583,
+          "bytes": 541656
+        }
+      },
+      {
+        "point": "square",
+        "enter": 504,
+        "exit": 465,
+        "step": 0.3360000000000001,
+        "video": {
+          "width": 844,
+          "height": 390,
+          "duration": 4902,
+          "frames": 28,
+          "maxGap": 600,
+          "bytes": 484116
+        }
+      },
+      {
+        "point": "cabin",
+        "enter": 475,
+        "exit": 536,
+        "step": 0.33600000000000035,
+        "video": {
+          "width": 844,
+          "height": 390,
+          "duration": 6385,
+          "frames": 35,
+          "maxGap": 683,
+          "bytes": 570991
+        }
+      }
+    ]
+  }
+]
