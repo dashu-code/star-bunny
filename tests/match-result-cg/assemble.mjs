@@ -6,7 +6,7 @@ export function assemble(probe=false){
  const dir=mkdtempSync(join(tmpdir(),'Bunny-Final-'));
  for(const part of ['src','tools','tests','examples','兔兔对战','VERSION','relay'])cpSync(join(root,part),join(dir,part),{recursive:true,filter:p=>!/[\\/](?:node_modules|evidence|\.env|test-saves)$/.test(p)});
  function edit(path,anchor,next){const file=join(dir,'src',path),raw=readFileSync(file,'utf8');if(raw.split(anchor).length!==2)throw Error(path+': '+anchor);writeFileSync(file,raw.replace(anchor,()=>next))}
- const pieces=['outcome','flight','player'].map(name=>'// @part ui/match-result-cg/'+name+'\n').join('');
+ const pieces=['outcome','flight','landing','player'].map(name=>'// @part ui/match-result-cg/'+name+'\n').join('');
  for(const page of ['ai','duel','party']){
   const isParty=page==='party',ai=page==='ai';
   const target=isParty?'ui/lobby':ai?'games/ai/menu':'ui/duel-menu';
@@ -18,6 +18,7 @@ export function assemble(probe=false){
   }${isParty?',state=>partyRules[state.mode]?.cooperative===true':''});\n`;
   edit(target+'.js',begin,mount+begin);
   // 手动装配只插观察点。对局、结算、存档、输入及通信代码保持原样。
+  if(isParty)edit(target+'.js',"const i=p.i,c=side(i),win=s.winners.includes(i),card=document.createElement('article');","const i=p.i,c=side(i),win=s.winners.includes(i),card=document.createElement('article');card.dataset.flightSeat=i;");
   if(isParty)edit(target+'.js','const beat=s.phase===','finalFlight(s,me,netReady,looks);const beat=s.phase===');
   else edit(target+'.js','recordMatch();','recordMatch();finalFlight(s,me,!online||paired,looks,joined);');
   if(probe){

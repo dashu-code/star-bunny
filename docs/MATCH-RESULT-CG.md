@@ -12,10 +12,10 @@
 
 ## 维护端接线
 
-1. 按 `tests/match-result-cg/assemble.mjs` 的非探针分支，在 duel / ai / party 列表各自菜单前顺序引入 `outcome`、`flight`、`player`。不在 shared.list 和各页重复注入。装配器只操作新临时目录，锚点不唯一会停止。
+1. 按 `tests/match-result-cg/assemble.mjs` 的非探针分支，在 duel / ai / party 列表各自菜单前顺序引入 `outcome`、`flight`、`landing`、`player`。不在 shared.list 和各页重复注入。装配器只操作新临时目录，锚点不唯一会停止。
 2. 每页创建一个 `mountBunnyResult(page, actor, cooperative?)`。actor 在 try/finally 中短暂切换原画布上下文，双人/多人胜利用 `rabbit`，战败时由 `flight` 画救援兔并通过 actor 的第四参 `won=false` 调 `headgear`，极夜用 `hull`，颜色和造型用终局时的本人外观。动画不读取玩家输入决定结果，不消耗战斗随机流。
 3. 双人/AI 在 `renderMenu` 原 `recordMatch()` 之后调用返回的观察函数，传 `s,me,!online||paired,looks,joined`。只读本场参战标识、`mode=result`、有效赢家和 `wins/need`；不依赖秒数或单局结束事件。多人在 `refresh` 的 `const beat` 之前传 `s,me,netReady,looks`，由原 `end→saveResults` 计分，观察参战席位与本人 id。0 合作、1/2 本人是否在胜方；旧 3–5 无胜负不播。今后若某一重做规则明确 `cooperative:true`，复用 `winners` 全队或空数组，部分名单不推断合作结果，不增协议字段。6/7 可重试的单站失败不是终局；仅通关 `final`、8 的 `receipt` 是整趟。若未来增加不可重试失败，先定义明确终局再接。
-4. 本页内存及 `sessionStorage` 仅保留最近 64 个模式+整场 id，不改战绩和存档。未参战、断连、隐藏页、旁观或无明确胜负时不补播；返回大厅会收掉演出。模态层接住按下/释放和合成点击，放行方向键释放。正常 1.99 / 2.13 秒，减少动态为约 0.68 秒固定画面，独立超时及异常清理。标题与跳过按钮可读，点击、轻触、按键均可跳过，无联机等待。
+4. 本页内存及 `sessionStorage` 仅保留最近 64 个模式+整场 id，不改战绩和存档。未参战、断连、隐藏页、旁观或无明确胜负时不补播；返回大厅会收掉演出。模态层接住按下/释放和合成点击，放行方向键释放。正常 1.99 / 2.13 秒，减少动态直接落到可操作的同一终帧，不额外等待，也不创建模态层，独立超时及异常清理。标题与跳过按钮可读，点击、轻触、按键均可跳过，无联机等待。
 
 ## 已复验与边界
 
@@ -23,6 +23,24 @@ Windows、Node 24、独立空白 Edge 配置，手机尺寸为触控模拟；不
 
 - `node --test tests/match-result-cg/outcome.test.mjs`：14 项，双方 1:0 / 2:0 / 2:1 / 4:3、平局、非终局、休闲、掉线、重复、存储失败。6、7 长篇仅判定层覆盖，8 另有真实装配。
 - `node tests/match-result-cg/engine.mjs`：横屏 844×390、桌面 1366×768，擂台和极夜、合作成败、轨道输/平、过载胜、旧休闲；检查松开方向键、跳过、自然回落、原结算及再战。并发跑软件 3D 时曾出现 CDP 超时、截屏完成时 CG 已结束；改为捕获中并行验证和跳过，不等 JPEG 传输完成才按键，单独重跑三组通过。
-- `node tests/match-result-cg/pair.mjs`：原 room.cs 回环，两个独立 Edge，2:1 后再战 0:2，各端分开跳过，履历均由 0→1→2。`tests/match-result-cg/evidence/blue-home.webm`（1080×608）、`blue-away.webm`（844×390）为同一对局 1:0→1:1→2:1→本人演出→结算→再战倒计时，按合成时间录制、不拼接。采集帧数、间隔、比分见 `pair.json`，采集帧率并非游戏帧率。设置 `VISUAL_OUT` 可指定另存目录。
+- `node tests/match-result-cg/pair.mjs`：原 room.cs 回环，两个独立 Edge，2:1 后再战 0:2，第三场再分别触控、空格跳过，履历均由 0→1→2→3。`tests/match-result-cg/evidence/blue-home.webm`（1366×768）、`blue-away.webm`（844×390）为同一对局 1:0→1:1→2:1→本人演出→结算→再战倒计时，按合成时间录制、不拼接。采集帧数、间隔、比分见 `pair.json`，采集帧率并非游戏帧率。设置 `VISUAL_OUT` 可指定另存目录。
 - `node tests/match-result-cg/reconnect.mjs`：原客端离开后同标签重连、重复终局快照、减少动态、外观 3、强制弹层抛错；不重复计分、不挡原结算。
 - 工作树及无探针装配副本各跑 `node tools/games.mjs check`、`node tests/game.mjs`、`node tests/game.mjs --production`。无线上部署、无真机结论。录屏、截图仅在 tests 下，不进游戏包。
+
+## 同一镜头的最后 430 ms（接 8278775782、8278948045）
+
+原稿 `069e5c0` 把整屏淡掉，且左侧主角不区分席位。当前稿从开镜起 1P 在左、2P 在右。胜方越过星环后降速，败方救援舱减震，按**自己**名牌的实际位置落下，另一方在另一席出现。`landing.js` 需在播放器之前引入。保持原星空、星球、角色和 canvas 节点，后 430 ms 把同一节点接到战报下层，保留到换场；不从第二张截图还原。20% 时 CG 标题收完，22% 后才出现获胜方名字，30%–63% 亮起比分，77% 起最后显示操作。原结算先算分，原控件一直在布局中，弹层撤掉才可点。极夜把终帧移到 shade 内，外层原赛场静置；横竖切换、滚动和容器 resize 重测目标，不重建新演出。
+
+- 两次自然结束，不将终局剪成静帧。2:1：[房主胜](../tests/match-result-cg/evidence/blue-home.webm) / [触控客人败](../tests/match-result-cg/evidence/blue-away.webm)，0:2 最后一局：[房主败](../tests/match-result-cg/evidence/pink-home.webm) / [触控客人胜](../tests/match-result-cg/evidence/pink-away.webm)。来自同一个房间，前一场从首局至再战，后一场决胜前到再战。用原引擎 finish 指定本小局结果，不替换时钟。录像合成有静帧间隙，尤其首场终态等待点击约 0.8–0.93 秒，不把采集间隔报成游戏帧率。
+- 按 VP8 时间戳依次解码的连续 10 帧（不插值）：[蓝 1P](../tests/match-result-cg/evidence/blue-home-strip.jpg)、[蓝 2P](../tests/match-result-cg/evidence/blue-away-strip.jpg)、[粉 1P](../tests/match-result-cg/evidence/pink-home-strip.jpg)、[粉 2P](../tests/match-result-cg/evidence/pink-away-strip.jpg)。时间相对各自录像起点，精确操作时刻单独用下面的输入与 RAF 检查。
+- `node tests/match-result-cg/landing.mjs`：[逐帧记录](../tests/match-result-cg/evidence/landing.json) 每项为 `[终局后毫秒,模态在场,底图已接手,比分透明度,操作透明度,仍用开场画布,再战中心可点]`。每档自然落地，再点原按钮进倒数，检查没有旧场景残留。表内毫秒是各帧采样时刻，不是延长动画的定时器。
+
+|入口、视口、本人|接手|可操作|差|交接段最大 RAF 间隔|
+|---|---:|---:|---:|---:|
+|双人 844×390 胜|1598|2052|454|50|
+|双人 1366×768 败|1734|2169|435|34|
+|独立 AI 1366×768 胜|1584|2024|440|122|
+|双人 390×844 败|1741|2179|438|43|
+|独立 AI 844×390 败|1728|2166|438|35|
+
+- `node tests/match-result-cg/interrupt.mjs`：844 横屏连续转竖再横、CDP 冻结/恢复到败局，单次计分且原按钮可用。`reconnect.mjs` 覆盖同席补收不重播、减少动态直达同一终态、弹层异常回落；`pair.mjs` 第三场客端先跳不打断房主，双方再战必须另点。实际 OS 进程被终止、实体手机、跨机时延和最终合版未测。

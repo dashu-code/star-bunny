@@ -16,6 +16,11 @@ function drawBunnyFlight(c,shot,progress,actor){
   c.setTransform(base,0,0,base,c.canvas.width/2,c.canvas.height/2);c.lineJoin=c.lineCap='round';
   c.fillStyle=won?band(-height/2,height,'#071838','#193b65','#348c9b'):band(-height/2,height,'#100f28','#342649','#995062');
   c.fillRect(-width/2,-height/2,width,height);
+  // 客席从第一帧就在右侧。画面镜像，文字在自身坐标系翻回，绝不在落点换人。
+  const side=shot.seat%2?-1:1,landing=shot.landing;
+  const dock=landing?ease(shot.handoff,1):0;
+  const blend=(a,b)=>a+(b-a)*dock;
+  c.save();c.scale(side,1);
   const fly=ease(.02,.56),jump=Math.sin(Math.PI*ramp(.27,.73)),crash=ease(.13,.57),burst=ramp(.18,.67);
   flare(-217,-100,370,won?'#258da0':'#884e79');
   for(let i=0;i<106;i++){
@@ -32,6 +37,7 @@ function drawBunnyFlight(c,shot,progress,actor){
   });
   if(won){
     move(-210+fly*90,-42+fly*76,-.55,1+fly*.21,()=>{
+      c.globalAlpha=1-.76*dock;
       oval(0,0,245,164,null,'#142343',34);oval(0,0,247,166,null,'#659ac5',15);oval(0,0,233,152,null,mint,5);
       for(let i=0;i<16;i++){const a=tau*i/16+.22*t;move(246*Math.cos(a),166*Math.sin(a),a,.9,()=>path('M-19 -6H12L21 0L12 6H-19Z',i%4?white:amber,ink,3))}
     });
@@ -75,6 +81,13 @@ function drawBunnyFlight(c,shot,progress,actor){
       c.scale(d,1);path('M49 29L4 63L12 74L55 39Z',amber,edge,3);oval(37,47,15,14,fur,edge,4);
     });
   }
+  // 以舱心为原点，兔子、座舱、手势、喷口一起接进真实席位的空间，星海不切镜。
+  c.save();
+  if(dock){
+    const scale=blend(1,landing.k);
+    c.translate(blend(-145,landing.x*side),blend(118,landing.y));
+    c.scale(scale,scale);c.translate(145,-118);
+  }
   const x=won?-555+412*fly:-116-34*crash,y=won?178-68*fly:310-176*ease(.19,.56)+34*bounce;
   const k=won?.39+.61*fly:.77+.23*crash;
   move(x,y,won?-.31*(1-fly):.09*bounce,k,()=>{
@@ -115,12 +128,25 @@ function drawBunnyFlight(c,shot,progress,actor){
     }
     for(let i=0;i<4;i++)star(-306+Math.cos(i*1.4+t*8)*29,-118+Math.sin(i*1.4+t*8)*15,5+i%2*4,amber);
   }
-  move(211+73*(1-ease(.33,.61)),-29,0,1,()=>{
-    c.globalAlpha=ease(.27,.57);
+  c.restore();
+  if(landing?.other&&dock>.20){
+    const q=landing.other;
+    move(q.x*side,q.y+44*(1-dock),0,q.k,()=>{
+      c.globalAlpha=clamp((dock-.20)/.80);
+      oval(0,34,103,14,'#12244494',shot.rivalColor,3);
+      c.scale(-1,1);actor(c,shot.rival,t*4,true,0);
+    });
+  }
+  move(211+73*(1-ease(.33,.61))+58*dock,-29-90*dock,0,1-.25*dock,()=>{
+    c.scale(side,1);
+        // dock 是平滑插值，不能把它当线性进度和 DOM 标题同时淡入淡出。
+    // 前 20% 完全收起演出标题；战报标题在 22% 才出现，不与对手或战报叠字。
+    c.globalAlpha=ease(.27,.57)*clamp(1-5*ramp(shot.handoff,1));
     path('M-134 -76H107L136 -47V77H-134Z','#101931da','#dbf2ff3d',2);
     const a=won?mint:'#ffaf9b';path('M-134 -76H-37L-45 -67H-134Z',a);
     c.fillStyle=a;c.textAlign='center';c.font='bold 16px system-ui';c.fillText(won?'V I C T O R Y':'R E C O V E R Y',0,-36);
     c.fillStyle=white;c.font='900 55px system-ui';c.fillText(won?'整场获胜':'整场落败',0,26);
     for(let i=0;i<5;i++)star((i-2)*23,54,5+(2-Math.abs(i-2))*2,a);
   });
+  c.restore();
 }

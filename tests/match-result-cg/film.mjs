@@ -28,7 +28,7 @@ async function encode(b,images,width,height){
      for(let j=0;j<bytes.length;j+=8192)binary+=String.fromCharCode(...bytes.subarray(j,j+8192));
      frames.push({t:chunk.timestamp/1000,key:chunk.type==='key',bytes:btoa(binary)});
    }});
-   enc.configure({codec:'vp8',width:${width},height:${height},bitrate:1450000,framerate:12,latencyMode:'quality'});
+   enc.configure({codec:'vp8',width:${width},height:${height},bitrate:1450000,framerate:17,latencyMode:'quality'});
    window.encodeBatch=async batch=>{
      for(const {jpeg,t,key} of batch){
        const bin=Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0));
@@ -52,10 +52,14 @@ async function encode(b,images,width,height){
 }
 export async function film(b,dest){
  const {width,height}=await b.run('({width:innerWidth,height:innerHeight})');
- const images=[];let start,lastKey=-Infinity;
+ const images=[];let start,lastKey=-Infinity,pending;
  b.onFrame(({data,metadata})=>{
    start??=metadata.timestamp;const t=Math.round((metadata.timestamp-start)*1000);
-   if(images.length&&t-images.at(-1).t<80)return;
+   // 合成器在静止的战报上不再送帧。保留降采样区间中最后一张原帧，
+   // 否则刚亮完按钮的一帧可能被丢掉，录像会停在半亮态直到下一次操作。
+   if(images.length&&t-images.at(-1).t<60){if(t>images.at(-1).t)pending={jpeg:data,t,key:false};return}
+   if(pending&&t-pending.t>100&&images.length<2400)images.push(pending);
+   pending=null;
    const key=t-lastKey>=1500;if(key)lastKey=t;
    if(images.length<2400)images.push({jpeg:data,t,key});
  });
@@ -63,10 +67,10 @@ export async function film(b,dest){
  const now=performance.now();let stopped=false;
  return async()=>{
    if(stopped)return;stopped=true;
-   await b.cdp('Page.stopScreencast');b.onFrame(null);assert.ok(images.length>1&&images.length<2400,'未录到完整画面或超出录制上限');
+   await b.cdp('Page.stopScreencast');b.onFrame(null);if(pending)images.push(pending);assert.ok(images.length>1&&images.length<2400,'未录到完整画面或超出录制上限');
    const duration=Math.max(images.at(-1).t+1,Math.round(performance.now()-now));
    const frames=await encode(b,images,width,height),data=movie(frames,width,height,duration);
    const gaps=frames.slice(1).map((f,i)=>f.t-frames[i].t);writeFileSync(dest,data);
-   return {width,height,duration,frames:frames.length,maxGap:Math.max(...gaps),bytes:data.length};
+   return {width,height,duration,times:frames.map(v=>v.t),frames:frames.length,maxGap:Math.max(...gaps),bytes:data.length};
  };
 }
