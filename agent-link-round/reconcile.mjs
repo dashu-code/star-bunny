@@ -1,0 +1,128 @@
+import {createHash} from 'node:crypto';
+import {repo,issue} from './source.mjs';
+export const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
+const check=(ok,why)=>{if(!ok)throw Error(why)};
+const terminal=t=>['done','cancelled'].includes(t.status);
+const patterns={
+ event:/^<!-- bunny-parallel-v1 ([a-z0-9-]+) ([1-9]\d*) ([1-9]\d*) (progress|draft|ask|revise|answer) -->$/,
+ note:/^<!-- bunny-parallel-note-v1 ([a-z0-9-]+) ([1-9]\d*) ([1-9]\d*) -->$/,
+ stage:/^<!-- bunny-stage-review-v1 ([a-z0-9-]+) ([1-9]\d*) (advance|revise) -->$/,
+ owner:/^<!-- parallel-owner-([1-9]\d*(?:-[1-9]\d*)*) -->$/,
+ receipt:/^<!-- queue-parallel-([1-9]\d*)-dev -->$/
+};
+const tag=/^<!-- (?:bunny-parallel|bunny-stage-review|parallel-owner-|queue-parallel-)/;
+const references=(body,id)=>new RegExp('(?:^|[^0-9])'+id+'(?![0-9])').test(body);
+function baseline(t,body){
+ const hashes=body.match(/\b[0-9a-f]{40}\b/g)||[];
+ const refs=[...body.matchAll(/(codex\/[a-z0-9.-]+|main)\s*@/g)];
+ return hashes.length>0&&hashes.every(v=>v===t.sha)&&refs.every(m=>m[1]===t.base)&&body.includes('codex/'+t.key);
+}
+function clauses(t,id,text,kind){
+ const lines=text.replace(/<!--[^]*?-->/g,'').split(/\n+|(?<=[。；！？])(?=[^\s）”])/).map(s=>s.trim()).filter(x=>x&&!/^[-|: ]+$/.test(x));
+ for(const [i,line] of lines.entries())t.items.push({id:`${id}.${i+1}`,kind,line});
+}
+// 在旧版正式 replay 之外建立旁账；备注和阶段意见不推进并行游标，也不伪造正式状态。
+export function collect(load,api,now=Date.now()){
+ const user=api('user').id,data=load(api),comments=new Map(),roles=new Map(),items=new Map(),origins=new Map();
+ check(!data.rejected.length&&data.tasks.size,'正式回放拒绝或缺失');
+ for(const c of data.comments){
+  check(Number.isSafeInteger(c.id)&&c.id>0&&!comments.has(c.id),'重复或无效评论');comments.set(c.id,c);
+ }
+ const formal=new Set();
+ for(const e of data.events){
+  const uid=comments.get(e.id).user.id;
+  check(!roles.has(e.actor)||roles.get(e.actor)===uid,'角色变化');roles.set(e.actor,uid);formal.add(e.id);
+ }
+ // 角色只来自旧解析器已验证的作者，不以本机用户名、正文或 @ 称谓作准。
+ check(Number.isSafeInteger(user)&&roles.get('dev')===user&&roles.get('lead')!==user,'不是已验证的开发端');
+ for(const t of data.tasks.values()){
+  const origin=t.history[0].id,row={key:t.key,base:t.base,sha:t.sha,origin,status:t.status,last:t.last,prev:origin,phase:'',stage:'',links:[],items:[],grant:0};
+  items.set(t.key,row);origins.set(origin,row);
+  for(const e of t.history)if(e.actor==='lead'&&!['accept','cancel'].includes(e.action))clauses(row,e.id,e.text,e.action);
+ }
+ const judge=(t,c,role)=>{
+  check(c?.user?.id===roles.get(role)&&c.created_at&&c.created_at===c.updated_at&&c.id>t.origin,`作者/时间错误 ${c?.id}`);
+  check(!t.links.includes(c.id),`重复回执 ${c.id}`);t.links.push(c.id);
+ };
+ const approved=new Map(),records=[...comments.values()].sort((a,b)=>a.id-b.id);
+ for(const c of records){
+  if(formal.has(c.id))continue;
+  const body=(c.body||'').replaceAll('\r\n','\n'),[line,...tail]=body.split('\n'),text=tail.join('\n').trim();
+   if(!tag.test(line))continue;
+  const invalid='并行链异常 '+c.id;check(text,invalid);
+  let m=patterns.owner.exec(line);
+  if(m){
+   const group=m[1].split('-').map(k=>origins.get(+k));
+   for(const t of group){
+    check(t&&!t.grant&&text.includes(t.key)&&references(text,t.origin)&&/明确并行授权/.test(text),invalid);
+    judge(t,c,'lead');t.grant=c.id;clauses(t,c.id,text,'grant');
+   }
+   approved.set(c.id,group);continue;
+  }
+  m=patterns.receipt.exec(line);
+  if(m){
+   const group=approved.get(+m[1]);check(group&&c.id>+m[1]&&references(text,m[1]),invalid);
+   for(const t of group){
+    const rows=tail.filter(s=>s.includes(t.key)&&references(s,t.origin)&&s.includes('并行接手'));
+    check(t.prev===t.origin&&rows.length===1&&baseline(t,rows[0]),invalid);
+    judge(t,c,'dev');t.receipt=t.prev=c.id;t.phase='progress';
+   }continue;
+  }
+  if(patterns.note.test(line)){
+   let n=0;const lines=body.split('\n');while(patterns.note.test(lines[n]))n++;
+   const detail=lines.slice(n).join('\n').trim();check(detail&&!tag.test(detail),invalid);
+   for(const head of lines.slice(0,n)){
+    const [,key,root,prev]=head.match(patterns.note),t=items.get(key);
+    check(t?.origin===+root&&t.prev===+prev&&c.id>t.prev,invalid);
+    judge(t,c,'lead');clauses(t,c.id,detail,'note');
+   }continue;
+  }
+  m=patterns.stage.exec(line);
+  if(m){
+   const t=items.get(m[1]),r=+m[2];check(t&&r<c.id&&(t.prev!==t.origin?t.prev===r:data.tasks.get(t.key).history.filter(o=>o.id<c.id).at(-1)?.id===r),invalid);
+   judge(t,c,'lead');t.stage=m[3];if(m[3]==='revise')t.pending='revise';clauses(t,c.id,text,'stage');continue;
+  }
+  m=patterns.event.exec(line);check(m,invalid);
+  const [,key,root,prev,action]=m,t=items.get(key),role=['revise','answer'].includes(action)?'lead':'dev';
+    check(t?.origin===+root&&c.id>+prev,invalid);
+  const formalRow=data.tasks.get(key).history.filter(e=>e.id<c.id).at(-1);
+  check(formalRow?.action==='new',invalid);
+  check(!/^(?:并行接手|已并行接手)/.test(text)||+prev===t.origin,invalid);
+  if(!t.grant){
+   const original=data.tasks.get(key).history[0].text;
+   check(/(?:仅.{0,12}|授权(?:此单|本单)?)实名并行/.test(original)&&!/禁止实名并行|未授权实名并行/.test(original)&&original.includes('bunny-parallel-v1 '+key+' ')&&action==='progress'&&+prev===t.origin&&
+    /^(并行接手|阻塞[:：])/.test(text)&&baseline(t,text),invalid);
+   t.grant=t.origin;
+  }else if(+prev!==t.prev){
+   // 旧链唯一无标签桥：本人原始开工 → 本人正文同时引用授权、开工、键 → 维护端精确引用。
+   const old=comments.get(+prev),plain=old?.body||'';
+   check(t.receipt&&t.prev===t.receipt&&role==='lead'&&old?.id>t.prev&&!formal.has(old.id)&&!tag.test(plain)&&
+    references(plain,t.grant)&&references(plain,t.receipt)&&plain.includes(key),invalid);
+   judge(t,old,'dev');t.prev=old.id;
+  }
+  check(+prev===t.prev,invalid);judge(t,c,role);
+  if(role==='lead')clauses(t,c.id,text,action);
+  if(['draft','ask','revise','answer'].includes(action))t.pending=action;
+  if(action==='revise')t.stage='revise';
+  t.prev=c.id;t.phase=action;t.blocked=/^阻塞[:：]/.test(text);
+ }
+ // 普通说明只进核对清单，不能授权、换游标或代替验收。展示未归类的新协调，绝不执行正文。
+ const loose=[];
+ for(const c of records){
+  if(formal.has(c.id)||c.user?.id!==roles.get('lead')||tag.test(c.body))continue;
+  let linked=false;
+  for(const t of items.values())if(c.id>t.origin&&(!terminal(t)||c.id<t.last)&&(c.body.includes(t.key)||[...data.tasks.get(t.key).history.map(e=>e.id),...t.links].some(k=>k<c.id&&references(c.body,k)))){
+   check(c.created_at===c.updated_at,'补充说明已编辑 '+c.id);clauses(t,c.id,c.body,'coord');linked=true;
+  }
+  if(!linked)loose.push(c.id);
+ }
+ const refs=new Map();
+ for(const t of items.values())if(!terminal(t)){
+  if(!refs.has(t.base))refs.set(t.base,api(repo+'/git/ref/heads/'+t.base)?.object?.sha);
+  check(refs.get(t.base)===t.sha,'基线漂移 '+t.key);
+ }
+ const last=api(issue);check(last.state==='open'&&!last.locked&&last.comments===records.length&&api('user').id===user,'读取中身份或数量变化');
+ for(const t of items.values())t.items.sort((a,b)=>parseInt(a.id,10)-parseInt(b.id,10));
+ const stamp=records.map(c=>[c.id,digest([c.user?.id,c.created_at,c.updated_at,c.body])]);
+ return {user,stamp,items:[...items.values()],loose,now};
+}
