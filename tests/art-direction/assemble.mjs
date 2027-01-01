@@ -32,6 +32,8 @@ export function assemble({old=false,probe=false}={}){
   edit('modes/side-games.js',field,'  if(postGround(t)){g.restore();return}\n'+field);
   edit('modes/side-games.js',ball,'  if(postBall(b))return;\n'+ball);
   for(const [p,fn]of [['ui/duel.js','courier'],['games/ai/view.js','ship']]){
+   const echo='if(p.txt){g.shadowColor=';
+   edit(p,echo,'if(p.txt&&postHideEcho(p.txt))continue;'+echo);
    const sig='function '+fn+'(p,i,t){';edit(p,sig+'fluxTrail(p,i,t);',sig+'if(postPlayer(p,i,t))return;fluxTrail(p,i,t);');
   }
  }

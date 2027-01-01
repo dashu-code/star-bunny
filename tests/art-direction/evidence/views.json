@@ -2,8 +2,8 @@
   "before": {
     "390": {
       "homeLoad": {
-        "dom": 740,
-        "load": 743,
+        "dom": 45,
+        "load": 47,
         "fcp": null
       },
       "home": {
@@ -52,15 +52,15 @@
         "n": 133,
         "hz": 60,
         "median": 16.7,
-        "p95": 16.9,
-        "max": 17.1,
+        "p95": 16.8,
+        "max": 16.9,
         "over50": 0
       }
     },
     "568": {
       "homeLoad": {
-        "dom": 131,
-        "load": 131,
+        "dom": 43,
+        "load": 46,
         "fcp": null
       },
       "home": {
@@ -94,8 +94,8 @@
     },
     "667": {
       "homeLoad": {
-        "dom": 94,
-        "load": 99,
+        "dom": 65,
+        "load": 68,
         "fcp": null
       },
       "home": {
@@ -123,6 +123,269 @@
           "#duel/4"
         ],
         "images": [],
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    "844": {
+      "homeLoad": {
+        "dom": 47,
+        "load": 49,
+        "fcp": null
+      },
+      "home": {
+        "links": [
+          "#expedition",
+          "#solo",
+          "#versus",
+          "#squad",
+          "#relax"
+        ],
+        "images": [],
+        "overflow": 0,
+        "clipped": []
+      },
+      "versus": {
+        "links": [
+          "#duel/0",
+          "#duel/1",
+          "#duel/2",
+          "#duel/3",
+          "#duel/5",
+          "#duel/6",
+          "#duel/7",
+          "#duel/8",
+          "#duel/4"
+        ],
+        "images": [],
+        "overflow": 0,
+        "clipped": []
+      },
+      "spawn": [
+        [
+          264,
+          348
+        ],
+        [
+          936,
+          348
+        ],
+        [
+          600,
+          340
+        ]
+      ],
+      "frames": {
+        "n": 132,
+        "hz": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "max": 16.9,
+        "over50": 0
+      }
+    },
+    "1366": {
+      "homeLoad": {
+        "dom": 42,
+        "load": 44,
+        "fcp": null
+      },
+      "home": {
+        "links": [
+          "#expedition",
+          "#solo",
+          "#versus",
+          "#squad",
+          "#relax"
+        ],
+        "images": [],
+        "overflow": 0,
+        "clipped": []
+      },
+      "versus": {
+        "links": [
+          "#duel/0",
+          "#duel/1",
+          "#duel/2",
+          "#duel/3",
+          "#duel/5",
+          "#duel/6",
+          "#duel/7",
+          "#duel/8",
+          "#duel/4"
+        ],
+        "images": [],
+        "overflow": 0,
+        "clipped": []
+      },
+      "spawn": [
+        [
+          264,
+          348
+        ],
+        [
+          936,
+          348
+        ],
+        [
+          600,
+          340
+        ]
+      ],
+      "frames": {
+        "n": 133,
+        "hz": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "max": 17,
+        "over50": 0
+      }
+    },
+    "星际兔兔快递.html": 525044,
+    "极夜疾驰-AI对战.html": 250999
+  },
+  "after": {
+    "390": {
+      "homeLoad": {
+        "dom": 67,
+        "load": 70,
+        "fcp": null
+      },
+      "home": {
+        "links": [
+          "#expedition",
+          "#solo",
+          "#versus",
+          "#squad",
+          "#relax"
+        ],
+        "images": [
+          "harbor"
+        ],
+        "overflow": 0,
+        "clipped": []
+      },
+      "versus": {
+        "links": [
+          "#duel/0",
+          "#duel/1",
+          "#duel/2",
+          "#duel/3",
+          "#duel/5",
+          "#duel/6",
+          "#duel/7",
+          "#duel/8",
+          "#duel/4"
+        ],
+        "images": [
+          "zone",
+          "race",
+          "ball"
+        ],
+        "overflow": 0,
+        "clipped": []
+      },
+      "spawn": [
+        [
+          264,
+          348
+        ],
+        [
+          936,
+          348
+        ],
+        [
+          600,
+          340
+        ]
+      ],
+      "frames": {
+        "n": 132,
+        "hz": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "max": 16.9,
+        "over50": 0
+      }
+    },
+    "568": {
+      "homeLoad": {
+        "dom": 114,
+        "load": 116,
+        "fcp": null
+      },
+      "home": {
+        "links": [
+          "#expedition",
+          "#solo",
+          "#versus",
+          "#squad",
+          "#relax"
+        ],
+        "images": [
+          "harbor"
+        ],
+        "overflow": 0,
+        "clipped": []
+      },
+      "versus": {
+        "links": [
+          "#duel/0",
+          "#duel/1",
+          "#duel/2",
+          "#duel/3",
+          "#duel/5",
+          "#duel/6",
+          "#duel/7",
+          "#duel/8",
+          "#duel/4"
+        ],
+        "images": [
+          "zone",
+          "race",
+          "ball"
+        ],
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    "667": {
+      "homeLoad": {
+        "dom": 102,
+        "load": 103,
+        "fcp": null
+      },
+      "home": {
+        "links": [
+          "#expedition",
+          "#solo",
+          "#versus",
+          "#squad",
+          "#relax"
+        ],
+        "images": [
+          "harbor"
+        ],
+        "overflow": 0,
+        "clipped": []
+      },
+      "versus": {
+        "links": [
+          "#duel/0",
+          "#duel/1",
+          "#duel/2",
+          "#duel/3",
+          "#duel/5",
+          "#duel/6",
+          "#duel/7",
+          "#duel/8",
+          "#duel/4"
+        ],
+        "images": [
+          "zone",
+          "race",
+          "ball"
+        ],
         "overflow": 0,
         "clipped": []
       }
@@ -141,124 +404,6 @@
           "#squad",
           "#relax"
         ],
-        "images": [],
-        "overflow": 0,
-        "clipped": []
-      },
-      "versus": {
-        "links": [
-          "#duel/0",
-          "#duel/1",
-          "#duel/2",
-          "#duel/3",
-          "#duel/5",
-          "#duel/6",
-          "#duel/7",
-          "#duel/8",
-          "#duel/4"
-        ],
-        "images": [],
-        "overflow": 0,
-        "clipped": []
-      },
-      "spawn": [
-        [
-          264,
-          348
-        ],
-        [
-          936,
-          348
-        ],
-        [
-          600,
-          340
-        ]
-      ],
-      "frames": {
-        "n": 122,
-        "hz": 55.5,
-        "median": 16.7,
-        "p95": 17,
-        "max": 50.2,
-        "over50": 1
-      }
-    },
-    "1366": {
-      "homeLoad": {
-        "dom": 64,
-        "load": 66,
-        "fcp": null
-      },
-      "home": {
-        "links": [
-          "#expedition",
-          "#solo",
-          "#versus",
-          "#squad",
-          "#relax"
-        ],
-        "images": [],
-        "overflow": 0,
-        "clipped": []
-      },
-      "versus": {
-        "links": [
-          "#duel/0",
-          "#duel/1",
-          "#duel/2",
-          "#duel/3",
-          "#duel/5",
-          "#duel/6",
-          "#duel/7",
-          "#duel/8",
-          "#duel/4"
-        ],
-        "images": [],
-        "overflow": 0,
-        "clipped": []
-      },
-      "spawn": [
-        [
-          264,
-          348
-        ],
-        [
-          936,
-          348
-        ],
-        [
-          600,
-          340
-        ]
-      ],
-      "frames": {
-        "n": 133,
-        "hz": 60,
-        "median": 16.7,
-        "p95": 16.8,
-        "max": 17.1,
-        "over50": 0
-      }
-    },
-    "星际兔兔快递.html": 525044,
-    "极夜疾驰-AI对战.html": 250999
-  },
-  "after": {
-    "390": {
-      "homeLoad": {
-        "dom": 145,
-        "load": 146,
-        "fcp": null
-      },
-      "home": {
-        "links": [
-          "#expedition",
-          "#solo",
-          "#versus",
-          "#squad",
-          "#relax"
-        ],
         "images": [
           "harbor"
         ],
@@ -303,97 +448,15 @@
         "n": 132,
         "hz": 60,
         "median": 16.7,
-        "p95": 16.9,
+        "p95": 16.8,
         "max": 16.9,
         "over50": 0
       }
     },
-    "568": {
+    "1366": {
       "homeLoad": {
-        "dom": 134,
-        "load": 135,
-        "fcp": null
-      },
-      "home": {
-        "links": [
-          "#expedition",
-          "#solo",
-          "#versus",
-          "#squad",
-          "#relax"
-        ],
-        "images": [
-          "harbor"
-        ],
-        "overflow": 0,
-        "clipped": []
-      },
-      "versus": {
-        "links": [
-          "#duel/0",
-          "#duel/1",
-          "#duel/2",
-          "#duel/3",
-          "#duel/5",
-          "#duel/6",
-          "#duel/7",
-          "#duel/8",
-          "#duel/4"
-        ],
-        "images": [
-          "zone",
-          "race",
-          "ball"
-        ],
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    "667": {
-      "homeLoad": {
-        "dom": 189,
-        "load": 190,
-        "fcp": null
-      },
-      "home": {
-        "links": [
-          "#expedition",
-          "#solo",
-          "#versus",
-          "#squad",
-          "#relax"
-        ],
-        "images": [
-          "harbor"
-        ],
-        "overflow": 0,
-        "clipped": []
-      },
-      "versus": {
-        "links": [
-          "#duel/0",
-          "#duel/1",
-          "#duel/2",
-          "#duel/3",
-          "#duel/5",
-          "#duel/6",
-          "#duel/7",
-          "#duel/8",
-          "#duel/4"
-        ],
-        "images": [
-          "zone",
-          "race",
-          "ball"
-        ],
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    "844": {
-      "homeLoad": {
-        "dom": 262,
-        "load": 265,
+        "dom": 97,
+        "load": 98,
         "fcp": null
       },
       "home": {
@@ -449,74 +512,11 @@
         "hz": 60,
         "median": 16.7,
         "p95": 16.8,
-        "max": 17.9,
+        "max": 17.4,
         "over50": 0
       }
     },
-    "1366": {
-      "homeLoad": {
-        "dom": 125,
-        "load": 130,
-        "fcp": null
-      },
-      "home": {
-        "links": [
-          "#expedition",
-          "#solo",
-          "#versus",
-          "#squad",
-          "#relax"
-        ],
-        "images": [
-          "harbor"
-        ],
-        "overflow": 0,
-        "clipped": []
-      },
-      "versus": {
-        "links": [
-          "#duel/0",
-          "#duel/1",
-          "#duel/2",
-          "#duel/3",
-          "#duel/5",
-          "#duel/6",
-          "#duel/7",
-          "#duel/8",
-          "#duel/4"
-        ],
-        "images": [
-          "zone",
-          "race",
-          "ball"
-        ],
-        "overflow": 0,
-        "clipped": []
-      },
-      "spawn": [
-        [
-          264,
-          348
-        ],
-        [
-          936,
-          348
-        ],
-        [
-          600,
-          340
-        ]
-      ],
-      "frames": {
-        "n": 132,
-        "hz": 60,
-        "median": 16.7,
-        "p95": 16.8,
-        "max": 17,
-        "over50": 0
-      }
-    },
-    "星际兔兔快递.html": 1922784,
-    "极夜疾驰-AI对战.html": 751483
+    "星际兔兔快递.html": 1929817,
+    "极夜疾驰-AI对战.html": 751200
   }
 }

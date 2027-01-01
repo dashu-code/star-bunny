@@ -23,8 +23,8 @@ body:has(#games:is(.home,.versus)) footer{margin-top:16px}
 .home .cover:not(.expedition) i{display:none}
 .portPlate{display:none;pointer-events:none}
 [data-plate]>.portPlate{display:block;object-fit:cover}
-.home [data-plate]>.portPlate{position:absolute;inset:0;width:100%;height:100%;object-position:56% 62%;z-index:-2}
-.home [data-plate]>canvas{z-index:-3}
+.home [data-plate]>.portPlate{position:absolute;inset:0;width:100%;height:100%;object-position:56% 44%;z-index:-2}
+.home [data-plate]>canvas{visibility:hidden}
 #games.list.versus{gap:12px}
 .list.versus .mode{display:grid;grid-template-columns:1fr 42%;align-items:stretch;background:#224353;min-height:142px;color:#fff4df}
 .list.versus .mode:not([data-plate]){background:linear-gradient(118deg,#214352,#162f40);grid-template-columns:1fr}

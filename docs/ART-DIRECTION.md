@@ -15,12 +15,12 @@ Pop-Location
 
 ## 图与动作
 
-[原件缩览](../tests/art-direction/evidence/proof.jpg) · [六个 WebP 原件](../src/ui/art-direction/plates) · [绘制母版](../src/ui/art-direction/illustrations.mjs)。独立离线绘制并烘焙，不引用外部游戏资产、模型或付费服务。暖色照舷窗和橙色织带，正面受光、背光面压到深青；亮色只留给动作、持球和比分。鞋底与车轮用短影压地，主体和停泊船用不同线宽、远景降对比。不在循环里跑原画绘制或生成纹理。
+[原件缩览](../tests/art-direction/evidence/proof.jpg) · [六个 WebP 原件](../src/ui/art-direction/plates) · [绘制母版](../src/ui/art-direction/illustrations.mjs)。独立离线绘制并烘焙，不引用外部游戏资产、模型或付费服务。暖色照舷窗和橙色织带，正面受光、背光面压到深青；亮色只留给动作、持球和比分。岩台压住后卫身形，前卫弓步用鞋底短影压地，敌爪只在近侧盾缘接触；残环与信标退到雾后。不在循环里跑原画绘制或生成纹理。
 
-- harbor：集装舱下的快件、推车邮差和机腹货梯。仍用深空远征原入口，无新增弹层。844 横屏第一屏保留全部五个分区。
+- harbor：陌生星体的断层海，后卫架枪，前卫架盾硬接岩甲兽。仍用深空远征原入口，无新增弹层。844 横屏第一屏保留全部五个分区。
 - ball / race / zone：追球扑网、内弯超车、分岔前的扳手与两席。沿原目录 slot 6/3/1 挂图，九项原序不变；这单不含据点玩法分支。
 - pitch / squad：舷窗、机坪、草皮磨痕、球门、绕场看台；两行各四种姿态，球在第一行末列。门旗与头标同时用三角/菱形区分席位。门线 x=43/1157、门内 y=232…448 不动。姿态由实际速度、转向、冲刺/盾驱动；碰壁读前后速度，进球读比分变化，用上一帧球向外推入网高度，网兜阻尼回弹，不参与命中。先画角色再画球；低频快照下入网高度是估计，可能漏掉两帧间的碰壁。减少动态时取消弹网、摆动和撞壁碎点。
-- 第一轮完整录像发现开赛提示沿用「空格」、赛后嘲讽隐藏整个 footer 连同返回入口、异步图像可能先藏旧图。已按粗指针本地化球赛提示，球赛结算把**原链接**借给顶部、再战归位，好友大厅托管不动；图片解码完成后才换图。非球赛返回仍归共享接入处理。
+- 第一轮完整录像发现开赛提示沿用「空格」、赛后嘲讽隐藏整个 footer 连同返回入口、异步图像可能先藏旧图。已按粗指针本地化球赛提示，球赛结算把**原链接**借给顶部、再战归位，好友大厅托管不动；本轮改为创建图片即分栏，原海报仅解码失败时回退。非球赛返回仍归共享接入处理。
 
 ## 共享接点（只在 tests/art-direction/assemble.mjs 生成的临时副本）
 
@@ -41,6 +41,9 @@ node tests/game.mjs --production
 node tests/art-direction/bake.mjs  # 可选；默认新建临时目录，指定输出必须为空
 node tests/art-direction/render.mjs
 node tests/art-direction/exit.mjs
+node tests/art-direction/skins.mjs
+node tests/art-direction/goals.mjs
+node tests/art-direction/study.mjs
 node tests/art-direction/visual.mjs
 node tests/art-direction/play.mjs --film
 node tests/art-direction/timing.mjs
@@ -51,9 +54,9 @@ node tests/art-direction/proof.mjs tests/art-direction/evidence
 
 ## 本版结果
 
-[房主从大厅到返回的连续实录](../tests/art-direction/evidence/postal-match.webm) · [同场横屏触控端](../tests/art-direction/evidence/touch-match.webm) · [结果页返回键](../tests/art-direction/evidence/room-result-1.jpg)。原时长 WebM，浏览器直接录合成画面、采样约 12 帧/秒，非拼图或性能测试；房主 59.567 秒、573 帧，客端从准备开始 53.016 秒、586 帧。最大采样间隔 1383/316 ms，包含静态停留与页面切换。主客端均点击原返回键，回到各自的大厅。双方进球 5:1、计分 300:50，横屏拖动和第二指射门、护盾生效，两端一致。独立 AI 另跑约 11.5 秒的原界面开局，进球 1:0；非整场。实战观察到了四种姿势。详见同目录 room/solo.json。
+[房主从大厅到返回的连续实录](../tests/art-direction/evidence/postal-match.webm) · [同场横屏触控端](../tests/art-direction/evidence/touch-match.webm) · [结果页返回键](../tests/art-direction/evidence/room-result-1.jpg)。原时长 WebM，浏览器直接录合成画面、采样约 12 帧/秒，非拼图或性能测试；房主 58.937 秒、597 帧，客端从准备开始 53.040 秒、580 帧。最大采样间隔 1252/450 ms，包含静态停留与页面切换。主客端均点击原返回键，回到各自的大厅。双方进球 4:2、计分 300:100，横屏拖动和第二指射门、护盾生效，两端一致。独立 AI 另跑约 11.5 秒的原界面开局，进球 1:0；非整场。实战观察到了四种姿势。详见同目录 room/solo.json。
 
-[无探针体积与加载](../tests/art-direction/evidence/timing.json)：主网页 524881 → 1922617 B，独立 AI 250836 → 751316 B。844×390、同一临时配置交替各 5 次，load 中位 72 → 257 ms，等待图像解码后的首次动画回调中位 75 → 401 ms。前后各两次实战移动窗口（每次约 3.4 秒、未录屏），回调/s、P95、最大间隔 ms：旧 58.8 / 16.9 / 66.7；60 / 16.8 / 17.5；新 60 / 16.9 / 17；59.7 / 16.9 / 33.2。另 [三机位双端静态对照](../tests/art-direction/evidence/views.json) 1366、844、390 的 P95 旧 16.8 / 17 / 16.9，新 16.8 / 16.8 / 16.9 ms。此处每尺寸新开进程，加载易受启动负载影响，FCP 无返回记 null。回调不是 GPU 实测，不代表手机一定满帧。图片内联有体积和解码成本，未确认方向前不建议铺到全目录。
+[无探针体积与加载](../tests/art-direction/evidence/timing.json)：主网页 524881 → 1929650 B，独立 AI 250836 → 751033 B。844×390、同一临时配置交替各 5 次，load 中位 42 → 55 ms，等待图像解码后的首次动画回调中位 43 → 106 ms；第一对仍有 341 → 867 ms 的冷入峰。前后各两次实战移动窗口（每次约 3.4 秒、未录屏），回调/s、P95、最大间隔 ms：旧 60 / 16.9 / 17.4；60 / 16.8 / 17.1；新 60 / 17.1 / 17.3；60 / 17 / 17.3。另 [三机位双端静态对照](../tests/art-direction/evidence/views.json) 1366、844、390 的 P95 旧 16.8 / 16.8 / 16.8，新 16.8 / 16.8 / 16.9 ms。此处每尺寸新开进程，加载易受启动负载影响，FCP 无返回记 null。回调不是 GPU 实测，不代表手机一定满帧。图片内联有体积和解码成本，未确认方向前不建议铺到全目录。
 
 ## 后续方向（仅提案，未铺开）
 
@@ -61,3 +64,16 @@ node tests/art-direction/proof.mjs tests/art-direction/evidence
 - 休闲星球：低饱和日照、岸线和室内木料，近景作品用更细的笔触，保留可走纵深。
 - 多人轨道：用车体、航标与交汇结构解释转线，四个乘员用不同轮廓和纹章，先保证交会时可认人。
 - 益智：纸板压印、搪瓷棋子、邮戳纹理，只把高对比留给落点、规则反馈与当前操作。
+
+## 退修对照 8278273655 / 8279017211
+
+|同机位|基线|上版 3a020c8|本轮 #33|
+|---|---|---|---|
+|横屏 844|[旧](../tests/art-direction/evidence/before-844-home.jpg)|[装货](../tests/art-direction/evidence/prev-844-home.jpg)|[断层海](../tests/art-direction/evidence/after-844-home.jpg)|
+|桌面 1366|[旧](../tests/art-direction/evidence/before-1366-home.jpg)|[装货](../tests/art-direction/evidence/prev-1366-home.jpg)|[断层海](../tests/art-direction/evidence/after-1366-home.jpg)|
+|竖屏 390|[旧](../tests/art-direction/evidence/before-390-home.jpg)|[装货](../tests/art-direction/evidence/prev-390-home.jpg)|[断层海](../tests/art-direction/evidence/after-390-home.jpg)|
+
+- [原件 100% 局部及缩略](../tests/art-direction/evidence/details.jpg) / [去字](../tests/art-direction/evidence/no-title.jpg)。拆去旧货舱、坡道、车、吊箱与支脚，主图不画飞机。后兔炮口越过前兔后掠双耳，枪托落在手臂，手套托住枪体，脚下是石台；前兔手抵盾内把、后脚蹬地，扑击点与盾缘重合。逆光边、护罩玻璃、金属和近景蕨叶区分材质。球场看台与扑救小图保留飞行器的地方改为封舱、收轮、尾喷向后。下四区由 art-direction-rollout-v1 独立装配，合看材料放该单，不在此处复制四卡。
+- [无探针八款双入口](../tests/art-direction/evidence/skins.jpg) / [112 对实测](../tests/art-direction/evidence/skins.json)：原车库选本人 0–7 和对手 7–0，倒计时两侧各裁 80×80（左上 224,308 / 896,308），每席只比较同队色的画面。断言核心区 46×51 像素，排除名牌、尾焰，固定草皮须相同，复选同款一致。两款像素 RGB 差绝对值之和超过 36 的最小像素数：独立 AI 两席 525、508；双人入口 66、62。AI 由原 ship 调 hull 恢复八机体，双人按四姿态重定位头饰。这里两席是离线本人及对手，不冒充联机验证；上方 room 实战另测回环双端。
+- [触控左门](../tests/art-direction/evidence/touch-left.jpg) / [右门](../tests/art-direction/evidence/touch-right.jpg)，减少动态 [左](../tests/art-direction/evidence/touch-left-quiet.jpg) / [右](../tests/art-direction/evidence/touch-right-quiet.jpg)。[AI 左](../tests/art-direction/evidence/ai-left.jpg) / [右](../tests/art-direction/evidence/ai-right.jpg)，减少动态 [左](../tests/art-direction/evidence/ai-left-quiet.jpg) / [右](../tests/art-direction/evidence/ai-right-quiet.jpg)。定位夹具射门起点在门前，原规则处理入网/重开，6 帧取球场 1:1 区域。[逐帧调用记录](../tests/art-direction/evidence/goals.json) 为时刻、实球画次、顶部进球字、场内回声、球坐标；8×49 帧每帧仅 1 球。`postGround` 只压网和画短折角，减少动态下固定折角。两个入口在 `if(p.txt)` 前仅过滤球赛射门与进球浮字，保留原顶部比分提示，击球判定和时序未改。
+- 触控只改场内瞄准、开场和持球状态提示；#28 原选关/准备页仍有空格文案，触控 844 横版画布约 515×283，通用底栏键帽、触控和外层放大由手机 / 维护端接线，未跨单改动。未测实体设备、跨网、真人盲评和维护端合版。
