@@ -60,3 +60,15 @@ function lever(contest){
  return {flipped,a:p.score,b:q.score,gates:r.idx};
 }
 const fast=lever(true),hold=lever(false);assert.ok(fast.flipped&&!hold.flipped&&fast.gates>hold.gates&&fast.a<fast.b&&hold.a>hold.b);console.log('抢快线 vs 留站',fast,hold);
+// 首扳只刷新本人；蓄能、速度、在途站位、双人反击规则走原引擎。
+for(const map of [0,1,2])for(const first of [0,1]){
+ const g=match(map,11),{s}=g,r=s.field,p=s.p[first],q=s.p[1-first],pad=g.zoneSegment(r).pad;
+ Object.assign(p,pad,{cd:2.1,sd:3.4});Object.assign(q,{x:43,y:511,cd:1.7,sd:2.1});
+ g.zoneRules.tick(dt,r);assert.deepEqual([p.cd,p.sd,p.wind,p.immune],[0,0,1.2,1.2]);
+ assert.deepEqual([q.cd,q.sd,q.wind,q.immune],[1.7,2.1,0,0]);assert.deepEqual(r.bank,[0,0]);
+ p.x=44;g.zoneRules.tick(.56,r);Object.assign(q,pad);g.zoneRules.tick(dt,r);
+ assert.equal(r.by,1-first);assert.deepEqual([q.cd,q.sd,q.wind,q.immune],[1.7,2.1,0,0]);
+ Object.assign(p,{x:560,y:335,burst:.17});Object.assign(q,{x:611,y:335,guard:.96});g.clash();
+ assert.ok(p.stun>0&&!p.burst&&q.cd===0&&!q.stun);assert.equal(p.score+q.score,0);
+}
+console.log('OK 三图双向首扳充能、反踩不刷新、仍可完美盾反');

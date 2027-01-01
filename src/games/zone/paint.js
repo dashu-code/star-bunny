@@ -72,8 +72,20 @@ function zoneDraw(r,t){
    for(let i=0;i<8;i++)at(0,0,()=>box(-3,-40,6,6,'#fff2cb'),i*Math.PI/4);
    box(-24,-8,48,21,'#1a2934','#231d22',3);const dx=r.lane?14:-14;
    shape(`M0 4L${dx} -13`,null,'#f0cfac',10);disc(dx,-12,14,13,coat('#fff2be',tone,'#9c4929'),'#392637',3);disc(dx-3,-17,6,3,'#fff5ca');
+   // 充能只给首扳者。实心闪电变为空槽，路线翻回也不会恢复。
+   box(-17,13,34,22,r.by===-1?'#193745':'#433938','#dbb487',1.5);
+   if(r.by===-1)shape('M-1 12L-10 26H-2L-5 37L11 20H4L8 12Z','#fff596','#e09b37',1.4);
+   else for(const x of [-7,0,7])box(x-2,20,4,8,'#967664');
    const y=a.pad.y<202?53:-83;box(-55,y,110,34,'#132533');words((r.lane?'切快 ':'切长 ')+(Math.ceil(lock*10)/10).toFixed(1),0,y+17,22,'#ffdb8d');
   });
+ }
+ // 护航时用两侧短弧表示剩余保护，既不覆盖脚下计分，也不冒充能弹人的护盾。
+ for(const p of s.p)if(p.wind&&p.immune&&!p.stun){
+  const f=Math.min(1,p.immune/1.2,p.wind/1.2);
+  for(const a of [0,Math.PI]){
+   const arc=new Path2D();arc.arc(p.x,p.y,51,a-.93*f,a+.93*f);
+   draw(arc,null,'#193542',8);draw(arc,null,'#ffe595',4);
+  }
  }
  // 双翼闸机按到站余时分开，不是实体障碍。
  at(a.gate.x,a.gate.y,()=>{

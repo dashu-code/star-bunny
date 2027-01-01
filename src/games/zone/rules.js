@@ -32,7 +32,16 @@ function zoneThrow(r,seg){
  const fresh=mask&~r.inside;r.inside=mask;
  // 同时抵达与对手站住压闸都不能翻路；冷却中进入必须离开再踩。
  if(!fresh||mask===3||r.cool>1e-8)return;
- r.lane^=1;r.cool=.55;r.by=mask-1;
+ // 扳道器中间的电芯每段只有一枚；首次切线重置冲撞与护盾冷却，1.2 秒顺风护航。仍需主动瞄准，仍能被盾反。
+ // 不加分、不瞬移、不改冲撞速度。反踩只能改线，不能来回刷冷却。
+ const next=mask-1;
+ if(r.by===-1){
+  const p=s.p[next];p.cd=0;p.sd=0;
+  // 用普通受击保护而非金身：可挡单撞和陨石，不挡对撞与盾反。
+  p.wind=Math.max(p.wind,1.2);p.immune=Math.max(p.immune,1.2);
+  event('rush',p,'冲盾就绪 · 护航',team[next]);
+ }
+ r.lane^=1;r.cool=.55;r.by=next;
 }
 function zonePay(r,gate){
  for(let i=0;i<2;i++){

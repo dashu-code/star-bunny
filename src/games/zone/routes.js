@@ -20,7 +20,11 @@ function zoneCourse(rows){
  return rows.map(([from,fork,pad,fast,...long],i)=>{
   const to=rows[(i+1)%rows.length][0],stem=zoneRail([from,fork]);
   const lanes=[[fast],long].map(bends=>zoneRail([fork,...bends,to]));
-  return {stem,lanes,pad:{x:pad[0],y:pad[1]},gate:{x:to[0],y:to[1]}};
+  // 垂足沿原干线，扳手收近但与独占半径始终隔开。不改岔口、里程、站速或时钟。
+  const dx=fork[0]-from[0],dy=fork[1]-from[1];
+  const t=Math.max(0,Math.min(1,((pad[0]-from[0])*dx+(pad[1]-from[1])*dy)/(dx*dx+dy*dy)));
+  const x=from[0]+t*dx,y=from[1]+t*dy,k=154/Math.hypot(pad[0]-x,pad[1]-y);
+  return {stem,lanes,pad:{x:x+(pad[0]-x)*k,y:y+(pad[1]-y)*k},gate:{x:to[0],y:to[1]}};
  });
 }
 const zoneAtlas=[
