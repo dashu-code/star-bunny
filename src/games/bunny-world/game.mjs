@@ -200,11 +200,15 @@ function tideAction(s,op,i){
   }
   return false;
 }
+// 海上固定障碍的碰撞边界不随家具或潮水移动。保留原有的相切余量。
+const seaWalls=offshore.map(([x,z,w,d])=>[x-w/2-.229999,x+w/2+.229999,z-d/2-.229999,z+d/2+.229999]);
 // 用线段与凸地块的参数区间做并集；相邻点间哪怕只擦过一小角海面也不能抄近路。
-function clipFloor(a,b,[x0,x1,z0,z1]){
+function clipFloor(a,b,box){
   let lo=0,hi=1;
-  for(const [i,min,max] of [[0,x0,x1],[1,z0,z1]]){
-    const d=b[i]-a[i];if(!d){if(a[i]<min||a[i]>max)return null;continue;}
+  for(let i=0;i<2;i++){
+    const min=box[2*i],max=box[2*i+1];
+    if(a[i]<min&&b[i]<min||a[i]>max&&b[i]>max)return null;
+    const d=b[i]-a[i];if(!d)continue;
     const u=(min-a[i])/d,v=(max-a[i])/d;
     lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));if(lo>hi)return null;
   }
@@ -221,15 +225,19 @@ function deckLine(a,b,high=false){
       const m=(hi+end)/2;if(p[1]+m*(q[1]-p[1])<=shore(p[0]+m*(q[0]-p[0])))end=m;else hi=m;
     }
   }
-  const ranges=(high?floors:lowFloors).map(r=>clipFloor(p,q,r)).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+  const ranges=[];
+  for(const box of high?floors:lowFloors){
+    const part=clipFloor(p,q,box);if(part)ranges.push(part);
+  }
   // 若从低处的栈桥斜向走回主岛，也要把后段大道纳入。
   if(q[1]<=shore(q[0])){
     let lo=0,hi=1;
     for(let i=0;i<24;i++){
       const m=(lo+hi)/2;if(p[1]+m*(q[1]-p[1])<=shore(p[0]+m*(q[0]-p[0])))hi=m;else lo=m;
     }
-    ranges.push([hi,1]);ranges.sort((a,b)=>a[0]-b[0]);
+    ranges.push([hi,1]);
   }
+  ranges.sort((a,b)=>a[0]-b[0]);
   for(const [u,v] of ranges){if(u>end+1e-7)return false;end=Math.max(end,v);if(end>=1)return true;}
   return false;
 }
@@ -271,7 +279,7 @@ function lineOpen(a,b,boxes){
   const [p,q]=a[1]<=b[1]?[a,b]:[b,a],dx=q[0]-p[0],dz=q[1]-p[1];
   if(p[1]>shore(p[0])||q[1]>shore(q[0])){
     if(!deckLine(p,q,boxes.high))return false;
-    return !offshore.some(([x,z,w,d])=>clipFloor(p,q,[x-w/2-.229999,x+w/2+.229999,z-d/2-.229999,z+d/2+.229999]));
+    return !seaWalls.some(wall=>clipFloor(p,q,wall));
   }
   if(p[1]>=.6)return true;
   const at=z=>dz?p[0]+dx*clamp((z-p[1])/dz,0,1):q[0];
@@ -291,6 +299,19 @@ function lineOpen(a,b,boxes){
   }
   return true;
 }
+// 岛内、涨潮、退潮分别保留最近一份障碍几何。按需计算连通性，家具变化后整组失效。
+// 规模有上限，不持有存档、画布或玩家状态；返回路径复制坐标，外部修改不影响缓存。
+const walkGraphs=[];
+function walkGraph(boxes,coastal){
+  const key=coastal?(boxes.high?2:1):0,signature=Number(!!boxes.high)+':'+boxes.join(';');
+  const cached=walkGraphs[key];
+  if(cached?.signature===signature)return cached;
+  const via=[[-7,.89],[0,.89],[7,.89],[7,-.73],[7,-1.82],[7,-2.82],[5.4,.91],[8.6,.91],[-2.28,.86],[2.28,.86],[-4.94,.86],[-9.16,.86]];
+  if(coastal)via.push(...pathMarkers);
+  for(const [x,z,w,h] of boxes)if(coastal||z<5.5)for(const i of [-1,1])for(const j of [-1,1])via.push([x+i*(w/2+.29),z+j*(h/2+.29)]);
+  const nodes=via.filter(a=>openFloor(...a,boxes));
+  return walkGraphs[key]={signature,nodes,edges:new Int8Array(nodes.length*nodes.length)};
+}
 // 点按时才建立由门槛、街口、家具四角组成的小型可见性图，不在逐帧循环搜索地图。
 function route(s,goal,boxes=obstacles(s)){
   const start=[s.x,s.z];let end=shoreGoal(goal,boxes.high);
@@ -303,21 +324,25 @@ function route(s,goal,boxes=obstacles(s)){
     if(!found)return [];end=found;
   }
   if(lineOpen(start,end,boxes))return [end];
-  const via=[[-7,.89],[0,.89],[7,.89],[7,-.73],[7,-1.82],[7,-2.82],[5.4,.91],[8.6,.91],[-2.28,.86],[2.28,.86],[-4.94,.86],[-9.16,.86]];
   const coastal=start[1]>shore(start[0])||end[1]>shore(end[0]);
-  if(coastal)via.push(...pathMarkers);
-  for(const [x,z,w,h] of boxes)if(coastal||z<5.5)for(const i of [-1,1])for(const j of [-1,1])via.push([x+i*(w/2+.29),z+j*(h/2+.29)]);
-  const points=[start,end,...via.filter(a=>openFloor(...a,boxes))];
+  const {nodes,edges}=walkGraph(boxes,coastal),points=[start,end,...nodes];
+  function visible(i,j){
+    // 起点和终点随点击改变，不写进固定图。保留原方向的相切判定与等距优先级。
+    if(i===0||j===1)return lineOpen(points[i],points[j],boxes);
+    const slot=(i-2)*nodes.length+j-2;
+    if(!edges[slot])edges[slot]=lineOpen(points[i],points[j],boxes)?1:-1;
+    return edges[slot]===1;
+  }
   const cost=points.map(()=>Infinity),prev=[],done=new Set();cost[0]=0;
   while(true){
     let i=-1;
     for(let j=0;j<points.length;j++)if(!done.has(j)&&cost[j]<(cost[i]??Infinity))i=j;
     if(i===-1)return [];
-    if(i===1){const path=[];for(let j=1;j;j=prev[j])path.unshift(points[j]);return path;}
+    if(i===1){const path=[];for(let j=1;j;j=prev[j])path.unshift(points[j].slice());return path;}
     done.add(i);
     for(let j=1;j<points.length;j++)if(!done.has(j)){
       const n=cost[i]+distance(points[i],points[j]);
-      if(n<cost[j]&&lineOpen(points[i],points[j],boxes)){cost[j]=n;prev[j]=i;}
+      if(n<cost[j]&&n<cost[1]&&visible(i,j)){cost[j]=n;prev[j]=i;}
     }
   }
 }
@@ -637,7 +662,7 @@ export default function mount({root,store}) {
   root.innerHTML=`<style>
     main:has(>#localRoot.bw){width:min(1180px,96vw);margin:1.5vh auto}main:has(>.bw)>header h1{font-size:21px;letter-spacing:2px}main:has(>.bw)>header a{padding:7px 12px;font-size:14px}main:has(>.bw)>p{margin:7px 0;color:#cddaf8;font-size:14px}
     #localRoot.bw{padding:0;overflow:hidden;border:1px solid #4c6385;background:#101f36;border-radius:19px;box-shadow:0 14px 46px #080d2266}
-    .bw .view{position:relative;height:clamp(310px,61vh,680px);isolation:isolate;background:linear-gradient(180deg,#22265e,#73569f 36%,#f795a0 58%,#345689 80%,#143d60);overflow:hidden;user-select:none;touch-action:none}
+    .bw .view{position:relative;height:clamp(310px,61vh,680px);isolation:isolate;background:#22265e;overflow:hidden;user-select:none;touch-action:none}
     .bw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.bw button{font:600 14px/1.35 system-ui;color:#edf5ff;padding:9px 13px;border:1px solid #557397;background:#223756;border-radius:11px;min-height:38px;touch-action:manipulation}.bw button:not(:disabled):hover{border-color:white}.bw button[aria-pressed=true],.bw button.go{background:#9cf2df;color:#122d39;border-color:#beffeb}.bw button:focus-visible{outline:3px solid #fff4aa}
     .bw .bar,.bw .line,.bw .modes,.bw .tools,.bw .walk{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.bw .bar{position:absolute;inset:12px 12px auto;justify-content:space-between;pointer-events:none}.bw .bar>*{pointer-events:auto}.bw .tag,.bw .modes,.bw .walk{background:#122340d9;border:1px solid #beedff42;box-shadow:0 4px 18px #12244530;padding:5px;border-radius:15px}.bw .tag{padding:8px 13px;font-size:14px;letter-spacing:1px}.bw .tag b{color:#ffda84}.bw .modes button,.bw .walk button{background:transparent;border:1px solid transparent;min-height:32px;padding:5px 10px}.bw .modes button[aria-pressed=true],.bw .walk button[aria-pressed=true]{color:#103c46;background:#a1f3dd}
     .bw .walk{flex-wrap:nowrap;white-space:nowrap}.bw .zoom{position:absolute;right:14px;top:73px;display:grid;gap:6px}.bw .zoom button{min-width:39px;background:#162846c9}.bw [hidden]{display:none!important}
@@ -1497,10 +1522,12 @@ export default function mount({root,store}) {
   on(window,'blur',()=>{held.clear();finish();walkTo(null);});
   const axis=(a,b)=>Number(held.has(a)||held.has(b));
   function resize(){
-    if(drag)finish();
-    width=Math.max(1,view.clientWidth);height=Math.max(1,view.clientHeight);pixel=Math.min(2,devicePixelRatio||1,1800/width);
+    const w=Math.max(1,view.clientWidth),h=Math.max(1,view.clientHeight),ratio=Math.min(2,devicePixelRatio||1,1800/w);
+    // 挂载时手动 resize 与观察器的首个通知通常同尺寸。不要重置三张画布或中断拖动。
+    if(w===width&&h===height&&ratio===pixel)return;
+    if(drag)finish();width=w;height=h;pixel=ratio;
     for(const c of [canvas,sky,space]){c.width=Math.round(width*pixel);c.height=Math.round(height*pixel);}
-    ctx.setTransform(pixel,0,0,pixel,0,0);const bg=sky.getContext('2d');bg.setTransform(pixel,0,0,pixel,0,0);night(bg,width,height);dirty=true;
+    ctx.setTransform(pixel,0,0,pixel,0,0);const bg=sky.getContext('2d',{alpha:false,willReadFrequently:true});bg.setTransform(pixel,0,0,pixel,0,0);night(bg,width,height);dirty=true;
     if(band.edit!==-1)update();
   }
   on(document,'visibilitychange',()=>{if(document.hidden&&(band.audio||band.run)){hush(true);update();}});
@@ -1511,15 +1538,27 @@ export default function mount({root,store}) {
   // 先将不会变化的岛屿和建筑绘制到一张有限大小的离屏画布。
   // 只随 2D 首次使用/尺寸改变重建；花、瓶、前景遮挡和角色仍逐帧分层。
   let island=null,canopy=null,detail=null;
-  function drawFlat(cam,hop){
+  function prepareDetail(spot){
+    // 近景独立按目标分辨率重画。只保留正在看的那一块，不把整座岛盲目放大。
+    const u=Math.min(162,Math.ceil(pixel*Math.min(width/6.28,height*.33)*1.13));
+    const center=7*spot;
+    if(!detail||detail.spot!==spot||detail.u!==u){
+      const plate=document.createElement('canvas');plate.width=16*u;plate.height=13*u;
+      const project=(x,z)=>[(8+x-center)*u,(8+.64*z)*u];
+      // 进门时只绘一次的静态近景，避免大量小路径挤占切镜帧。主画布仍走默认加速。
+      drawGarden(plate.getContext('2d',{willReadFrequently:true}),{project,scale:u,local:spot},s,0,true);
+      detail={spot:spot,u,plate};
+    }
+  }
+  function drawFlat(cam,hop,dzTowardDoor=false){
     const k=Math.min(96,Math.ceil(1.74*pixel*camera({...s,x:0,z:2},width,height).scale));
     if(!island||island.width!==36*k){
       island=document.createElement('canvas');island.width=36*k;island.height=20*k;
       const project=(x,z)=>[(18+x)*k,(8+.64*z)*k];
-      drawGarden(island.getContext('2d'),{project,scale:k},s,0,true);
+      drawGarden(island.getContext('2d',{willReadFrequently:true}),{project,scale:k},s,0,true);
       // 瓦顶整层一次混合。逐片设置透明度会让重叠部位无法按同样的曲线退隐。
       canopy=document.createElement('canvas');canopy.width=6*k;canopy.height=7*k;
-      drawGarden(canopy.getContext('2d'),{project:()=>[3*k,6.4*k],scale:k},s,0,'roof');
+      drawGarden(canopy.getContext('2d',{willReadFrequently:true}),{project:()=>[3*k,6.4*k],scale:k},s,0,'roof');
     }
     const [x,z]=cam.project(0,0);
     const water=ctx.createLinearGradient(0,z+3.45*cam.scale,0,z+11.4*cam.scale);
@@ -1529,17 +1568,16 @@ export default function mount({root,store}) {
     const mist=ctx.createLinearGradient(0,seaStart-cam.scale*1.93,0,seaStart);
     mist.addColorStop(0,'#89e0f200');mist.addColorStop(.74,'#38a6c2a8');mist.addColorStop(1,'#296f98');
     ctx.fillStyle=mist;ctx.fillRect(0,seaStart-1.94*cam.scale,width,1.94*cam.scale);
+    // 带方向走近门洞时才烘焙下一块近景，避开双层缩放和透明混合同时开始的那一帧。
+    // 不等图片、不拦反向输入。旧档在室内、直接跳视口和缩放仍由下方同步兜底。
+    if(!cam.zoomIn&&cam.spot===null&&s.z>0&&s.z<1.48&&dzTowardDoor){
+      const spot=Math.round(s.x/7);
+      if(Math.abs(spot)<=1&&Math.abs(s.x-7*spot)<2.7)prepareDetail(spot);
+    }
     if(cam.zoomIn!==1)ctx.drawImage(island,x-18*cam.scale,z-8*cam.scale,36*cam.scale,20*cam.scale);
     if(cam.zoomIn){
-      // 近景独立按目标分辨率重画。只保留正在看的那一块，不把整座岛盲目放大。
-      const u=Math.min(162,Math.ceil(pixel*Math.min(width/6.28,height*.33)*1.13));
+      prepareDetail(cam.spot);
       const center=7*cam.spot;
-      if(!detail||detail.spot!==cam.spot||detail.u!==u){
-        const plate=document.createElement('canvas');plate.width=16*u;plate.height=13*u;
-        const project=(x,z)=>[(8+x-center)*u,(8+.64*z)*u];
-        drawGarden(plate.getContext('2d'),{project,scale:u,local:cam.spot},s,0,true);
-        detail={spot:cam.spot,u,plate};
-      }
       ctx.save();ctx.globalAlpha=cam.zoomIn;
       const [a,b]=cam.project(center,0);ctx.drawImage(detail.plate,a-8*cam.scale,b-8*cam.scale,16*cam.scale,13*cam.scale);ctx.restore();
     }
@@ -1609,7 +1647,7 @@ export default function mount({root,store}) {
       if(chart)overview();
       else{
         if(s.mode===3){if(!overlayOnly)gl.draw(cam,s,changed,hop);}
-        else drawFlat(cam,hop);
+        else drawFlat(cam,hop,dz<0);
         if(s.z>1.8)drift(ctx,cam,s);
         if(s.z>6.5)tideDetails(ctx,cam,s);
         marker(ctx,cam,s,path.at(-1)||target,planner,chosen,preview);
@@ -1650,11 +1688,15 @@ export default function mount({root,store}) {
   const watcher=new ResizeObserver(resize);watcher.observe(view);resize();mode(s.mode);
   if(protectedSave)save();else $('.save').textContent=restored?'已恢复本机家园':'此浏览器保存';
   raf=requestAnimationFrame(frame);
-  return ()=>{stopped=true;hush(true);finish();events.abort();watcher.disconnect();shell.disconnect();shifts.disconnect();cancelAnimationFrame(layoutFrame);root.style.removeProperty('--bw-head');cancelAnimationFrame(raf);if(saveTimer)save();island=canopy=null;gl?.close();};
+  return ()=>{stopped=true;hush(true);finish();events.abort();watcher.disconnect();shell.disconnect();shifts.disconnect();cancelAnimationFrame(layoutFrame);root.style.removeProperty('--bw-head');cancelAnimationFrame(raf);if(saveTimer)save();island=canopy=detail=null;gl?.close();};
 }
 
 // 星海只在尺寸变化时重绘，两版在同一片天空下。
 function night(c,w,h){
+  // 直接把天空底色烘到不透明画布，避免每帧把透明星点再混合到整幅 CSS 渐变上。
+  const dusk=c.createLinearGradient(0,0,0,h);
+  for(const [at,color] of [[0,'#22265e'],[.36,'#73569f'],[.58,'#f795a0'],[.8,'#345689'],[1,'#143d60']])dusk.addColorStop(at,color);
+  c.fillStyle=dusk;c.fillRect(0,0,w,h);
   const moonX=w*.78,moonY=h*.115,r=Math.min(w,h)*.082;
   const disk=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill();};
   const glow=c.createRadialGradient(moonX,moonY,r,moonX,moonY,5*r);glow.addColorStop(0,'#ffdbc682');glow.addColorStop(1,'#ffbfde00');
@@ -2481,6 +2523,13 @@ function tideDetails(c,cam,s){
     });
   }
 }
+// 浪点的位置和避让栈桥的范围不随潮位或镜头变；只更新振幅和视口投影。
+const waveSites=[];
+for(let i=0;i<62;i++){
+  const x=i*91%67*.419-13.8,z=6.2+(i*37%71)*.108;
+  if(onDeck(x,z)||onDeck(x-.53,z-.39)||onDeck(x+.53,z+.35)||onDeck(x,z+.47))continue;
+  waveSites.push([i,x,z]);
+}
 function drift(c,cam,s){
   const t=cam.time,{w,h}=cam,b=s.tide;
   function at(x,z,y,fn){
@@ -2491,9 +2540,7 @@ function drift(c,cam,s){
   }
   function disc(x,y,a,r,col,angle=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,r,angle,0,tau);c.fill();}
   function aura(r,col){const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col+'a9');g.addColorStop(1,col+'00');disc(0,0,r,r,g);}
-  for(let i=0;i<62;i++){
-    const x=i*91%67*.419-13.8,z=6.2+(i*37%71)*.108;
-    if(onDeck(x,z)||onDeck(x-.53,z-.39)||onDeck(x+.53,z+.35)||onDeck(x,z+.47))continue;
+  for(const [i,x,z] of waveSites){
     at(x,z,-.29,()=>{const l=.13+.08*Math.sin(t*1.49+i);disc(Math.sin(t+i)*.1,0,l,.021,'#b7ffedc9');disc(l,.081,l*.51,.016,'#a6ecffb0');});
   }
   for(let i=0;i<13;i++){

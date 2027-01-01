@@ -1,3 +1,34 @@
+# 首次过门返工（8279393818）
+
+`a31ab20` 对本次提交，同一台机器 Windows、Edge、DPR 1，无录制/截图/预走/时钟替换。每一档单独起 3 个新进程和临时配置，打开原试玩页，依次点花园→大道→小屋→大道→广场→大道。桌面鼠标、横屏触控模拟；3D 在首次呈现后点「3D」，不跳过默认 2D 首次建图。每一列是 12 次冷启动，共 72 段过门。原始记录：[软件旧](evidence/passages/soft-base.json) / [新](evidence/passages/soft-new.json) · [硬件旧](evidence/passages/iris-base.json) / [新](evidence/passages/iris-new.json)。
+
+|渲染与画面|旧进出 ms|新进出 ms|390–730 以外的次数 旧→新|新行走 / 过门分段最差 P95 ms|新过门最长帧 ms|
+|---|---:|---:|---:|---:|---:|
+|SwiftShader 844 2D|464–1369|461–541|5→0|564.4 / 236|236|
+|SwiftShader 844 3D|459–624|461–564|0→0|145.3 / 187.1|187.1|
+|SwiftShader 1366 2D|457–1768|468–563|8→0|1439.7 / 223.5|223.5|
+|SwiftShader 1366 3D|479–687|461–652|0→0|216.4 / 287.5|287.5|
+|Iris Xe 844 2D|465–469|465–468|0→0|25.1 / 43.8|71.7|
+|Iris Xe 844 3D|465–468|465–468|0→0|17.5 / 33.5|60.5|
+|Iris Xe 1366 2D|465–468|465–468|0→0|34.1 / 38.4|57.7|
+|Iris Xe 1366 3D|465–468|466–468|0→0|17.6 / 26.9|54.3|
+
+- 独立从首个页面 RAF 记 `firstFrame` 与 `startup`（首批最多 120 个采样，含启动，和实走有交叠），`click` 是发指令前的页面时刻，`firstMove` 是过点击时刻后首次观测到坐标变化的间隔。`walk` 从观察开始/前次结束到本次进入镜头移动前，含第一段冷入；`enter/exit` 从进度首次离开 0/1 的**前一帧**到另一端点，`all` 保留整趟。P95 取分段排序上分位；不是将平均 FPS 或视频采样反推成耗时。
+- 2D 离屏岛面、屋顶、局部高分图和静态天空走独立软件栅格，主画布与 3D 默认加速不变。尺寸不变时不清空三层画布；只在确实朝门靠近时备下一张近景，原地重进和尺寸切换仍可同步重建。镜头时钟、缩放分辨率、互动和旧档均不变。栈道遮挡按岛内 / 涨潮 / 退潮最多三份缓存，按家具几何失效；路径返回副本。旧新 690 条路径坐标一致，海岸寻路中位 3.885 → 0.360 ms（单独脚本，不是整帧）。
+- **限制**：改的是过门时长，不是消灭所有首次启动抖动。软件首趟整段仍有最长 2190.3 ms、首次移动最长 1581 ms，过门也有 287.5 ms 长帧。切换空白页和独立跟踪曾观察到合成器停止、等待栅格与驱动呈现的开销，不能将整个间隔断言为建图开销。实际 Edge 默认 WebGL 回报 Intel Iris Xe / D3D11，整趟 1366 3D 有一帧 234.8 ms 在过门前；硬件旧版也达到过门门槛，不能宣称所有设备都更快。未测真机、维护端组合版、外放或持久压力。
+- 原门槛 `lens.mjs` 两尺寸双视角、`lap.mjs` 三尺寸双视角六区、40 项模块单测及 4 项证据校验；games check、hub、modules、module-store、difficulty、game、game --production 和 build。下方为历次证据，旧采集数字不与本批混用。
+
+```powershell
+node tools/build.mjs
+# 新树内运行。把另一个干净 a31ab20 构建的绝对 HTML 路径放在 $old 变量，不用预先打开页面。
+node tests/bunny-world/passages.mjs $old soft-base.json 3
+node tests/bunny-world/passages.mjs current soft-new.json 3
+node tests/bunny-world/passages.mjs $old iris-base.json 3 '844-2,844-3,1366-2,1366-3' --native
+node tests/bunny-world/passages.mjs current iris-new.json 3 '844-2,844-3,1366-2,1366-3' --native
+node --test tests/bunny-world/performance.test.mjs tests/bunny-world/walk-graph.test.mjs
+```
+
+---
 # 六区连走 · 复验索引
 
 构建后执行 `node tests/bunny-world/lap.mjs`（Windows、Edge，触控为仿真）。用屏幕上实际可点的按钮，单局依次走 **花园 → 水族馆 → 画坊 → 小屋 → 大道 → 音乐台 → 焰火架 → 广场**。屋内先沿大道退出，不加常驻的传送按钮。检查各站实际坐标、交互可用、同一视角、页面不滚动、末站家园保存。作品回放、换视角、无损重进、错误存储和连续视频另见下列四节及各专项。本次只增加验证，不改 e8246c6 的玩法。

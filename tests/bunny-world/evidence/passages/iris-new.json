@@ -1,0 +1,1226 @@
+[
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 2,
+  "n": 1,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 179,
+    "leave": 1891,
+    "firstMove": 165,
+    "walk": {
+     "n": 63,
+     "p95": 25.1,
+     "max": 129
+    },
+    "enter": {
+     "ms": 467,
+     "n": 24,
+     "p95": 43.8,
+     "max": 71.7
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 17.7,
+     "max": 18.1
+    },
+    "all": {
+     "n": 144,
+     "p95": 18.9,
+     "max": 129
+    }
+   },
+   {
+    "id": 1,
+    "click": 2798,
+    "leave": 6098,
+    "firstMove": 46,
+    "walk": {
+     "n": 168,
+     "p95": 17.9,
+     "max": 21.1
+    },
+    "enter": {
+     "ms": 465,
+     "n": 28,
+     "p95": 17.8,
+     "max": 18.1
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.4
+    },
+    "all": {
+     "n": 266,
+     "p95": 17.8,
+     "max": 21.1
+    }
+   },
+   {
+    "id": 0,
+    "click": 7211,
+    "leave": 9183,
+    "firstMove": 48,
+    "walk": {
+     "n": 84,
+     "p95": 17.9,
+     "max": 20.6
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.4,
+     "max": 17.5
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 18.3,
+     "max": 18.4
+    },
+    "all": {
+     "n": 183,
+     "p95": 17.9,
+     "max": 71
+    }
+   }
+  ],
+  "observedAt": 178.20000000298023,
+  "firstFrame": 132,
+  "startup": {
+   "n": 119,
+   "p95": 32.8,
+   "max": 132
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 3,
+  "n": 1,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 418,
+    "leave": 2016,
+    "firstMove": 41,
+    "walk": {
+     "n": 68,
+     "p95": 17.5,
+     "max": 73.6
+    },
+    "enter": {
+     "ms": 467,
+     "n": 27,
+     "p95": 19.8,
+     "max": 50.5
+    },
+    "exit": {
+     "ms": 465,
+     "n": 28,
+     "p95": 17.1,
+     "max": 17.3
+    },
+    "all": {
+     "n": 152,
+     "p95": 17.5,
+     "max": 73.6
+    }
+   },
+   {
+    "id": 1,
+    "click": 2900,
+    "leave": 6200,
+    "firstMove": 41,
+    "walk": {
+     "n": 167,
+     "p95": 17.3,
+     "max": 17.6
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17,
+     "max": 23.3
+    },
+    "exit": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.4,
+     "max": 17.7
+    },
+    "all": {
+     "n": 265,
+     "p95": 17.4,
+     "max": 23.3
+    }
+   },
+   {
+    "id": 0,
+    "click": 7318,
+    "leave": 9284,
+    "firstMove": 39,
+    "walk": {
+     "n": 84,
+     "p95": 17.3,
+     "max": 17.7
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.6,
+     "max": 23
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.4
+    },
+    "all": {
+     "n": 184,
+     "p95": 17.4,
+     "max": 58.9
+    }
+   }
+  ],
+  "observedAt": 180.79999999701977,
+  "firstFrame": 129,
+  "startup": {
+   "n": 119,
+   "p95": 33.6,
+   "max": 146
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 2,
+  "n": 1,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 226,
+    "leave": 1789,
+    "firstMove": 133,
+    "walk": {
+     "n": 56,
+     "p95": 34.1,
+     "max": 41.6
+    },
+    "enter": {
+     "ms": 465,
+     "n": 25,
+     "p95": 38.4,
+     "max": 55.8
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 18.1,
+     "max": 18.6
+    },
+    "all": {
+     "n": 133,
+     "p95": 31.7,
+     "max": 55.8
+    }
+   },
+   {
+    "id": 1,
+    "click": 2662,
+    "leave": 5934,
+    "firstMove": 21,
+    "walk": {
+     "n": 165,
+     "p95": 17.8,
+     "max": 35.2
+    },
+    "enter": {
+     "ms": 466,
+     "n": 27,
+     "p95": 19.8,
+     "max": 46.7
+    },
+    "exit": {
+     "ms": 465,
+     "n": 28,
+     "p95": 17.4,
+     "max": 17.8
+    },
+    "all": {
+     "n": 260,
+     "p95": 17.8,
+     "max": 46.7
+    }
+   },
+   {
+    "id": 0,
+    "click": 7024,
+    "leave": 8984,
+    "firstMove": 8,
+    "walk": {
+     "n": 82,
+     "p95": 17.6,
+     "max": 24.6
+    },
+    "enter": {
+     "ms": 465,
+     "n": 27,
+     "p95": 19.1,
+     "max": 53.1
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.6
+    },
+    "all": {
+     "n": 180,
+     "p95": 17.6,
+     "max": 53.9
+    }
+   }
+  ],
+  "observedAt": 224.5,
+  "firstFrame": 162,
+  "startup": {
+   "n": 119,
+   "p95": 49.7,
+   "max": 161.7
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 3,
+  "n": 1,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 500,
+    "leave": 2061,
+    "firstMove": 13,
+    "walk": {
+     "n": 64,
+     "p95": 17.5,
+     "max": 234.8
+    },
+    "enter": {
+     "ms": 467,
+     "n": 27,
+     "p95": 18.6,
+     "max": 51.8
+    },
+    "exit": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.7,
+     "max": 17.8
+    },
+    "all": {
+     "n": 146,
+     "p95": 17.5,
+     "max": 234.8
+    }
+   },
+   {
+    "id": 1,
+    "click": 2927,
+    "leave": 6204,
+    "firstMove": 18,
+    "walk": {
+     "n": 166,
+     "p95": 17.5,
+     "max": 18
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.5,
+     "max": 26.2
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 16.9,
+     "max": 16.9
+    },
+    "all": {
+     "n": 263,
+     "p95": 17.4,
+     "max": 26.2
+    }
+   },
+   {
+    "id": 0,
+    "click": 7298,
+    "leave": 9242,
+    "firstMove": 14,
+    "walk": {
+     "n": 82,
+     "p95": 17.3,
+     "max": 17.7
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17,
+     "max": 20.4
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.4,
+     "max": 17.6
+    },
+    "all": {
+     "n": 179,
+     "p95": 17.6,
+     "max": 71.6
+    }
+   }
+  ],
+  "observedAt": 262,
+  "firstFrame": 190,
+  "startup": {
+   "n": 119,
+   "p95": 18.3,
+   "max": 195.5
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 2,
+  "n": 2,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 302,
+    "leave": 2028,
+    "firstMove": 180,
+    "walk": {
+     "n": 63,
+     "p95": 19,
+     "max": 36.7
+    },
+    "enter": {
+     "ms": 466,
+     "n": 27,
+     "p95": 23.6,
+     "max": 35.3
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 16.9,
+     "max": 17.2
+    },
+    "all": {
+     "n": 147,
+     "p95": 18.2,
+     "max": 36.7
+    }
+   },
+   {
+    "id": 1,
+    "click": 2918,
+    "leave": 6230,
+    "firstMove": 46,
+    "walk": {
+     "n": 167,
+     "p95": 17.1,
+     "max": 20
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.4,
+     "max": 18
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.9,
+     "max": 18.3
+    },
+    "all": {
+     "n": 267,
+     "p95": 17.4,
+     "max": 20
+    }
+   },
+   {
+    "id": 0,
+    "click": 7375,
+    "leave": 9357,
+    "firstMove": 41,
+    "walk": {
+     "n": 84,
+     "p95": 18.4,
+     "max": 20.4
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.8,
+     "max": 18.1
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.7
+    },
+    "all": {
+     "n": 185,
+     "p95": 17.8,
+     "max": 50.2
+    }
+   }
+  ],
+  "observedAt": 300,
+  "firstFrame": 180,
+  "startup": {
+   "n": 119,
+   "p95": 23.9,
+   "max": 180
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 3,
+  "n": 2,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 525,
+    "leave": 2109,
+    "firstMove": 41,
+    "walk": {
+     "n": 67,
+     "p95": 17,
+     "max": 72.6
+    },
+    "enter": {
+     "ms": 467,
+     "n": 27,
+     "p95": 27,
+     "max": 44.4
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.3
+    },
+    "all": {
+     "n": 151,
+     "p95": 17.1,
+     "max": 72.6
+    }
+   },
+   {
+    "id": 1,
+    "click": 3010,
+    "leave": 6327,
+    "firstMove": 39,
+    "walk": {
+     "n": 167,
+     "p95": 17,
+     "max": 19
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17,
+     "max": 22.8
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17,
+     "max": 17.1
+    },
+    "all": {
+     "n": 266,
+     "p95": 17,
+     "max": 22.8
+    }
+   },
+   {
+    "id": 0,
+    "click": 7441,
+    "leave": 9434,
+    "firstMove": 41,
+    "walk": {
+     "n": 84,
+     "p95": 17,
+     "max": 17.6
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.5,
+     "max": 20.8
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17,
+     "max": 17
+    },
+    "all": {
+     "n": 186,
+     "p95": 17.2,
+     "max": 45.8
+    }
+   }
+  ],
+  "observedAt": 271.69999998807907,
+  "firstFrame": 206,
+  "startup": {
+   "n": 119,
+   "p95": 35.4,
+   "max": 205.7
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 2,
+  "n": 2,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 283,
+    "leave": 1942,
+    "firstMove": 163,
+    "walk": {
+     "n": 58,
+     "p95": 24.3,
+     "max": 34.7
+    },
+    "enter": {
+     "ms": 467,
+     "n": 27,
+     "p95": 36.3,
+     "max": 36.6
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.5,
+     "max": 17.9
+    },
+    "all": {
+     "n": 141,
+     "p95": 21.4,
+     "max": 36.6
+    }
+   },
+   {
+    "id": 1,
+    "click": 2804,
+    "leave": 6067,
+    "firstMove": 11,
+    "walk": {
+     "n": 165,
+     "p95": 17.6,
+     "max": 25.8
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 19.6,
+     "max": 45.2
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.5,
+     "max": 17.9
+    },
+    "all": {
+     "n": 261,
+     "p95": 17.7,
+     "max": 45.2
+    }
+   },
+   {
+    "id": 0,
+    "click": 7158,
+    "leave": 9139,
+    "firstMove": 7,
+    "walk": {
+     "n": 82,
+     "p95": 17.5,
+     "max": 26.6
+    },
+    "enter": {
+     "ms": 466,
+     "n": 27,
+     "p95": 20.6,
+     "max": 50.8
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.7
+    },
+    "all": {
+     "n": 181,
+     "p95": 17.5,
+     "max": 71.5
+    }
+   }
+  ],
+  "observedAt": 281.40000000596046,
+  "firstFrame": 196,
+  "startup": {
+   "n": 119,
+   "p95": 30.1,
+   "max": 195.6
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 3,
+  "n": 2,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 447,
+    "leave": 1948,
+    "firstMove": 9,
+    "walk": {
+     "n": 64,
+     "p95": 17,
+     "max": 217.7
+    },
+    "enter": {
+     "ms": 467,
+     "n": 27,
+     "p95": 26.9,
+     "max": 49.1
+    },
+    "exit": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.7
+    },
+    "all": {
+     "n": 143,
+     "p95": 17.2,
+     "max": 217.7
+    }
+   },
+   {
+    "id": 1,
+    "click": 2823,
+    "leave": 6103,
+    "firstMove": 16,
+    "walk": {
+     "n": 166,
+     "p95": 17.2,
+     "max": 17.5
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.1,
+     "max": 29
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.3
+    },
+    "all": {
+     "n": 263,
+     "p95": 17.2,
+     "max": 29
+    }
+   },
+   {
+    "id": 0,
+    "click": 7205,
+    "leave": 9149,
+    "firstMove": 16,
+    "walk": {
+     "n": 83,
+     "p95": 17,
+     "max": 17.3
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17,
+     "max": 19.9
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.3,
+     "max": 17.3
+    },
+    "all": {
+     "n": 176,
+     "p95": 17.2,
+     "max": 72.8
+    }
+   }
+  ],
+  "observedAt": 218.5,
+  "firstFrame": 148,
+  "startup": {
+   "n": 119,
+   "p95": 26.5,
+   "max": 180.3
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 2,
+  "n": 3,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 638,
+    "leave": 2487,
+    "firstMove": 303,
+    "walk": {
+     "n": 63,
+     "p95": 18.2,
+     "max": 24.4
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.7,
+     "max": 24.2
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 17.4,
+     "max": 18.5
+    },
+    "all": {
+     "n": 151,
+     "p95": 18.1,
+     "max": 24.4
+    }
+   },
+   {
+    "id": 1,
+    "click": 3445,
+    "leave": 6761,
+    "firstMove": 47,
+    "walk": {
+     "n": 168,
+     "p95": 18,
+     "max": 21.7
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.8,
+     "max": 17.8
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 17.1,
+     "max": 17.7
+    },
+    "all": {
+     "n": 268,
+     "p95": 17.8,
+     "max": 21.7
+    }
+   },
+   {
+    "id": 0,
+    "click": 7900,
+    "leave": 9959,
+    "firstMove": 41,
+    "walk": {
+     "n": 84,
+     "p95": 17.9,
+     "max": 22.1
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.9,
+     "max": 21.2
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 17.3,
+     "max": 17.5
+    },
+    "all": {
+     "n": 187,
+     "p95": 17.7,
+     "max": 104.6
+    }
+   }
+  ],
+  "observedAt": 635.6000000089407,
+  "firstFrame": 350,
+  "startup": {
+   "n": 119,
+   "p95": 23.2,
+   "max": 350.3
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 3,
+  "n": 3,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 509,
+    "leave": 2112,
+    "firstMove": 52,
+    "walk": {
+     "n": 68,
+     "p95": 17.4,
+     "max": 79.3
+    },
+    "enter": {
+     "ms": 467,
+     "n": 25,
+     "p95": 33.5,
+     "max": 60.5
+    },
+    "exit": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.3,
+     "max": 17.4
+    },
+    "all": {
+     "n": 151,
+     "p95": 17.5,
+     "max": 79.3
+    }
+   },
+   {
+    "id": 1,
+    "click": 3014,
+    "leave": 6306,
+    "firstMove": 45,
+    "walk": {
+     "n": 167,
+     "p95": 17.5,
+     "max": 17.9
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17,
+     "max": 23.5
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17,
+     "max": 17
+    },
+    "all": {
+     "n": 263,
+     "p95": 17.4,
+     "max": 23.5
+    }
+   },
+   {
+    "id": 0,
+    "click": 7412,
+    "leave": 9389,
+    "firstMove": 47,
+    "walk": {
+     "n": 85,
+     "p95": 17.5,
+     "max": 17.8
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.4,
+     "max": 22.6
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.5
+    },
+    "all": {
+     "n": 185,
+     "p95": 17.4,
+     "max": 37
+    }
+   }
+  ],
+  "observedAt": 263.8999999910593,
+  "firstFrame": 213,
+  "startup": {
+   "n": 119,
+   "p95": 35.5,
+   "max": 212.7
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 2,
+  "n": 3,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 253,
+    "leave": 1888,
+    "firstMove": 135,
+    "walk": {
+     "n": 57,
+     "p95": 28.9,
+     "max": 38
+    },
+    "enter": {
+     "ms": 466,
+     "n": 26,
+     "p95": 35.3,
+     "max": 57.7
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.4,
+     "max": 17.9
+    },
+    "all": {
+     "n": 140,
+     "p95": 18.7,
+     "max": 57.7
+    }
+   },
+   {
+    "id": 1,
+    "click": 2770,
+    "leave": 6041,
+    "firstMove": 10,
+    "walk": {
+     "n": 164,
+     "p95": 17.8,
+     "max": 39.7
+    },
+    "enter": {
+     "ms": 466,
+     "n": 27,
+     "p95": 21.1,
+     "max": 52.8
+    },
+    "exit": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.3,
+     "max": 17.6
+    },
+    "all": {
+     "n": 261,
+     "p95": 17.8,
+     "max": 52.8
+    }
+   },
+   {
+    "id": 0,
+    "click": 7148,
+    "leave": 9106,
+    "firstMove": 14,
+    "walk": {
+     "n": 81,
+     "p95": 17.6,
+     "max": 37.3
+    },
+    "enter": {
+     "ms": 468,
+     "n": 28,
+     "p95": 19.9,
+     "max": 43.4
+    },
+    "exit": {
+     "ms": 468,
+     "n": 28,
+     "p95": 17.7,
+     "max": 17.8
+    },
+    "all": {
+     "n": 179,
+     "p95": 17.8,
+     "max": 70.7
+    }
+   }
+  ],
+  "observedAt": 251.80000001192093,
+  "firstFrame": 146,
+  "startup": {
+   "n": 119,
+   "p95": 38.4,
+   "max": 145.8
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 3,
+  "n": 3,
+  "renderer": "Edge default DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 498,
+    "leave": 2059,
+    "firstMove": 8,
+    "walk": {
+     "n": 64,
+     "p95": 17.5,
+     "max": 215.7
+    },
+    "enter": {
+     "ms": 468,
+     "n": 27,
+     "p95": 21.4,
+     "max": 54.3
+    },
+    "exit": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17.2,
+     "max": 17.6
+    },
+    "all": {
+     "n": 147,
+     "p95": 17.6,
+     "max": 215.7
+    }
+   },
+   {
+    "id": 1,
+    "click": 2933,
+    "leave": 6193,
+    "firstMove": 6,
+    "walk": {
+     "n": 165,
+     "p95": 17.3,
+     "max": 17.9
+    },
+    "enter": {
+     "ms": 466,
+     "n": 28,
+     "p95": 17,
+     "max": 25.3
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.4,
+     "max": 17.4
+    },
+    "all": {
+     "n": 262,
+     "p95": 17.2,
+     "max": 25.3
+    }
+   },
+   {
+    "id": 0,
+    "click": 7293,
+    "leave": 9242,
+    "firstMove": 13,
+    "walk": {
+     "n": 82,
+     "p95": 17.6,
+     "max": 20.1
+    },
+    "enter": {
+     "ms": 467,
+     "n": 28,
+     "p95": 18,
+     "max": 25.8
+    },
+    "exit": {
+     "ms": 467,
+     "n": 28,
+     "p95": 17.3,
+     "max": 17.5
+    },
+    "all": {
+     "n": 180,
+     "p95": 17.7,
+     "max": 64.8
+    }
+   }
+  ],
+  "observedAt": 268.40000000596046,
+  "firstFrame": 157,
+  "startup": {
+   "n": 119,
+   "p95": 21.1,
+   "max": 179.3
+  },
+  "device": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ }
+]
