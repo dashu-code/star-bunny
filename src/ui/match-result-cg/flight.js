@@ -104,7 +104,8 @@ function drawBunnyFlight(c,shot,progress,actor){
   const ax=won?x+25*jump:-116-34*crash,ay=won?y-72-98*jump:-91+165*crash+39*bounce+17*impact-7*breath;
   move(ax,ay,won?-.13-.35*jump:.47*(1-crash)+.14*bounce,won?k*.92:.84,()=>{
     c.scale(1+(won?.07*jump:.15*impact),1+(won?.10*jump:-.19*impact-.09*bounce));
-    if(won||shot.ship)actor(c,skin,t*4,won,jump);else rescued();
+    if(shot.ship){c.scale(1.36,1.36);actor(c,skin,t*4,won,jump)}
+    else if(won)actor(c,skin,t*4,won,jump);else rescued();
   });
   move(x,y,won?-.31*(1-fly):.09*bounce,k,()=>{
     path('M-115 -18Q0 29 115 -18L101 55Q91 85 0 87Q-88 85 -101 55Z',band(-10,110,'#fffefc','#a7c3e4','#67749f'),ink,6);
@@ -134,7 +135,8 @@ function drawBunnyFlight(c,shot,progress,actor){
     move(q.x*side,q.y+44*(1-dock),0,q.k,()=>{
       c.globalAlpha=clamp((dock-.20)/.80);
       oval(0,34,103,14,'#12244494',shot.rivalColor,3);
-      c.scale(-1,1);actor(c,shot.rival,t*4,true,0);
+      // 对手落位只做整段平移和淡入。整件着色后再合成，不给每个半透明渐变逐层叠加 alpha。
+      c.scale(-1,1);c.drawImage(shot.badge,-144,-176,288,312);
     });
   }
   move(211+73*(1-ease(.33,.61))+58*dock,-29-90*dock,0,1-.25*dock,()=>{

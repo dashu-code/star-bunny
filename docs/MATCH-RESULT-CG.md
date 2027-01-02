@@ -44,3 +44,20 @@ Windows、Node 24、独立空白 Edge 配置，手机尺寸为触控模拟；不
 |独立 AI 844×390 败|1728|2166|438|35|
 
 - `node tests/match-result-cg/interrupt.mjs`：844 横屏连续转竖再横、CDP 冻结/恢复到败局，单次计分且原按钮可用。`reconnect.mjs` 覆盖同席补收不重播、减少动态直达同一终态、弹层异常回落；`pair.mjs` 第三场客端先跳不打断房主，双方再战必须另点。实际 OS 进程被终止、实体手机、跨机时延和最终合版未测。
+
+## 同一场景原位落地 · 接 8304226238（替代上一节的交接方式）
+
+- 问题不只在 JS。第一次把 canvas 固定在菜单下仍有 104–106 ms 断帧；改用同一 document 时间线的透明度关键帧后，仍有 105/102 ms。独立 AI 1366 胜局另采合成跟踪，1713 ms 对手首次半透出现时，有一次 121 ms 的 `RasterDecoderImpl::DoEndRasterCHROMIUM::Flush`。改为开场时用同一个 actor 将对手实际皮肤画一次到透明小图（576×624，RGBA 约 1.37 MiB，仅当前结算持有），位移及淡入时只合成整件，主角持续演出。再采同段最长记录为 29 ms。这是本机观察，不能解释其他机器上所有长帧。[失败轮及只含事件名、时长和采样的对照](../tests/match-result-cg/evidence/continuous/profile.json)。
+- 从开场至菜单，同一画布、同一父节点；透明的模态层仅拦截输入，退出时不挪动场景。胜败仍为 1990/2130 ms，其中最后 430 ms 内，标题收起，23%–59% 比分显现，60%–98.5% 操作显现；最后才放开输入。跳过、低动态、后台或同席重入直达终帧，缺 Web Animations 时用原时钟。独立 AI 双方同屏，原统计和表情移到按需展开的详情，操作旧节点，关闭归位；不新建计分/嘲讽通路。
+- `node --test tests/match-result-cg/*.test.mjs` 16 项。`landing.mjs` 每档另开空白 Edge 配置、自然落地、点详情、发言、收起、再战。追加检查父节点、解锁前一段所有帧和解锁后一帧、0.02–0.98 间至少三个不同透明度、最长间隔 ≤100 ms、交接至可点 300–500 ms、按钮命中及边界。`seam-check.test.mjs` 固定 1905→2225 ms 和缺中间帧反例。下表每格依次是 **最大间隔 / 交接至可点 ms / 比分中间帧 / 操作中间帧**；不把静态画面间歇的录屏帧率等同 RAF。每份 JSON 的 frames 末列新增同父节点，firstGap、firstScore、firstAction、shown、endGap、unlock、longFrames、rect 记录分段和实际按钮位置。
+
+| 独立冷启 | [1](../tests/match-result-cg/evidence/continuous/landing-1.json) | [2](../tests/match-result-cg/evidence/continuous/landing-2.json) | [3](../tests/match-result-cg/evidence/continuous/landing-3.json) |
+|---|---|---|---|
+| 双人 844 胜 |21/435/7/9|24/439/7/8|19/436/8/8|
+| 双人 1366 败 |22/439/8/8|22/437/7/8|31/437/7/9|
+| AI 1366 胜 |21/437/8/8|22/420/8/8|20/436/8/8|
+| 双人 390 败 |22/421/8/8|20/436/7/9|21/439/8/9|
+| AI 844 败 |24/440/7/8|22/440/8/8|22/439/7/8|
+
+- 复跑 `engine`、`interrupt`、`reconnect`、`voyage`、`pair`、`badge`、`ai-film`（均在 `tests/match-result-cg/`，扩展名 `.mjs`）。低动态对手八套兔子和八套机身边缘透明、无拦截层、再战可点。[像素边距](../tests/match-result-cg/evidence/continuous/badge.json)。两树 games check、game、game --production 均通过。仍限同机、Edge、模拟触控；并发重负载、真机和异网未测。
+- 该版不拼接原速录像：[AI 先胜后败，双次发言和返回](../tests/match-result-cg/evidence/continuous/ai-series.webm)；同机回环 2:1 [房主](../tests/match-result-cg/evidence/continuous/blue-home.webm) / [客席](../tests/match-result-cg/evidence/continuous/blue-away.webm)，0:2 决胜段 [房主](../tests/match-result-cg/evidence/continuous/pink-home.webm) / [客席](../tests/match-result-cg/evidence/continuous/pink-away.webm)。均通过原 finish(i) 缩短比赛，仅指定小局结果，不改播放时钟。[终态](../tests/match-result-cg/evidence/continuous/seam-ai-844.jpg) / [展开](../tests/match-result-cg/evidence/continuous/seam-ai-844-detail.jpg)。
