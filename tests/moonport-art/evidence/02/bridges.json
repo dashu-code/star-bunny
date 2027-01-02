@@ -1,0 +1,22 @@
+{
+ "scores": [
+  "lost",
+  "won"
+ ],
+ "host": {
+  "width": 844,
+  "height": 390,
+  "duration": 70326,
+  "frames": 715,
+  "maxGap": 767,
+  "bytes": 10954849
+ },
+ "guest": {
+  "width": 1366,
+  "height": 768,
+  "duration": 9824,
+  "frames": 107,
+  "maxGap": 134,
+  "bytes": 1667779
+ }
+}

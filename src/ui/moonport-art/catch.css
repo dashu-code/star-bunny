@@ -1,0 +1,71 @@
+body:has(.app #game){background:linear-gradient(115deg,#102836,#1b404c 55%,#102431);color:#fff1d4}
+body:has(.app #game):before{display:none}
+body:has(.app #game) .app .stage{border:1px solid #678182;box-shadow:0 8px 0 #0c2232;border-radius:13px}
+.app #shade:not(.hidden){background:#091e2b8a;backdrop-filter:none}
+.app #shade .card{background:#132e3e;color:#fff4d4;box-shadow:0 5px #0a1d29;border:1px solid #758482;border-radius:11px}
+.app #shade .mascot{display:none}
+.app #shade .card:before{content:'';display:block;aspect-ratio:16/9;margin:0 auto 10px;max-height:clamp(95px,20dvh,170px);background:var(--parcel) center/cover;border-radius:6px}
+.app #shade .start{background:#ffb561;color:#242c37;border-radius:7px;box-shadow:0 3px #a45833}
+.app #shade .desc{color:#c4dbd9;line-height:1.46}
+.app #shade .classicGrade button[aria-pressed=true]{background:#82cdc1;color:#102835}
+.app .brand #hubBack{color:#ffe2a2;background:#0b2331;border:1px solid #4d6b78;border-radius:6px}
+.app .icon-btn,.app .move{background:#1c3747;color:#fff4db;border-color:#55727d}
+@media(orientation:landscape) and (max-height:540px){
+ body .app #shade:not(.hidden){background:#0c2332ee}
+ body .app #shade .card{width:min(98%,815px);display:grid;grid-template-columns:45% 1fr;align-items:center;justify-content:center;column-gap:14px;padding:12px 14px;text-align:left}
+ body .app #shade .card:before{grid-area:1/1/6/2;width:100%;margin:0;align-self:center;max-height:unset;background-size:contain;background-repeat:no-repeat}
+ body .app #shade .card>*{grid-column:2}body .app #shade .card h1{margin:0 0 4px}
+ body .app #shade .desc{font-size:13px;margin:0 0 8px}body .app #shade .card .tiny{display:none}
+ body .app #shade #gradeBar{margin-block:0 7px}body .app #shade .card .start{margin:0;min-height:44px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ body .app #shade .card{grid-template-columns:41% 1fr;column-gap:9px;padding:8px}
+ body .app #shade .desc{font-size:12px;line-height:1.35}
+}
+.app .stage:has(#shade:not(.hidden)) #game{visibility:hidden}
+.app .brand #hubBack{padding-inline:8px}
+@media(orientation:landscape) and (max-height:540px){
+ body .app .stage:has(#shade:not(.hidden)){box-shadow:none;border-color:transparent;background:none}
+ body .app #shade:not(.hidden){background:transparent}
+}
+@media(max-width:380px){.app .brand #hubBack{font-size:12px;padding-inline:4px}}
+
+.orderRack{display:none}
+@media(min-aspect-ratio:3/2) and (min-width:540px) and (min-height:300px){
+ body .app:has(#shade.hidden) .orderRack{position:fixed;display:flex;inset:50% 0 auto;z-index:0;pointer-events:none;transform:translateY(-50%);justify-content:center;gap:calc(100dvh * 2/3 + 5vw);font-variant-numeric:tabular-nums}
+ .orderRack section{flex:none;width:min(23vw,215px);color:#fff5dc;display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.7vh,13px);text-align:center;line-height:1.2;text-shadow:0 2px #122536}
+ .orderRack section:before{content:'';width:60%;height:3px;background:linear-gradient(90deg,transparent,#b99367 35%,#efb568 65%,transparent)}
+ .orderRack small{font-size:clamp(12px,3.7vh,20px);color:#d7e5de;letter-spacing:.15em}
+ .orderRack b{font-size:clamp(22px,6.45vh,43px);font-weight:900;white-space:nowrap;color:#ffcf7b}
+ .orderRack strong{font-size:clamp(15px,4.4vh,23px)}.orderRack section:first-child strong{color:#ffac9b;letter-spacing:.17em}
+ .orderRack :is(span,em){font:700 clamp(12px,3.4vh,18px)/1.25 system-ui;color:#a7e1d3;min-height:1.25em}
+ .orderRack em{font-size:clamp(11px,3.2vh,17px);color:#ffcb95}
+ .orderRack progress{width:86%;height:10px;accent-color:#ffc272}
+ body .app .stage:has(#shade.hidden){width:min(500px,calc((100dvh - 132px)*2/3))}
+ body .app .stage:has(#shade:not(.hidden)){background:transparent;border-color:transparent;box-shadow:none;overflow:visible}
+ body .app #shade:not(.hidden){background:none;padding:0}
+ body .app #shade:not(.hidden) .card{width:min(87vw,885px);display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);column-gap:clamp(12px,2vw,32px);align-items:center;text-align:left;padding:clamp(9px,3.2vh,29px);grid-auto-rows:min-content}
+ body .app #shade:not(.hidden) .card:before{grid-area:1/1/6/2;width:100%;max-height:none;background-size:contain;background-repeat:no-repeat;margin:0}
+ body .app #shade .card>*{grid-column:2}
+ body .app #shade .card .desc{max-width:none;margin-left:0}
+ body .app #shade .card h1{margin-top:0}
+ body .app:has(.shade:not(.hidden)) .controls{visibility:hidden}
+}
+@media(min-aspect-ratio:3/2) and (min-width:540px) and (min-height:300px) and (max-height:540px){
+ body .app .stage:has(#shade.hidden){width:calc(100dvh*2/3)}
+ body .app #shade:not(.hidden) .card{width:min(94vw,850px);padding:clamp(8px,2vh,13px);column-gap:10px;grid-template-columns:45% 1fr}
+ body .app #shade .card .desc{margin-bottom:5px}
+}
+@media(orientation:landscape) and (max-height:540px) and (pointer:fine){
+ body:has(.app #game){padding:0}body .app .stage{width:calc(100dvh*2/3)}
+ body .app .topline,body .app .controls,body .app .shade:not(.hidden){position:fixed;inset:6px 8px auto;z-index:5;width:auto}
+ body .app .shade:not(.hidden){inset:54px 8px 6px;z-index:4}body .app .controls{inset:auto 8px 8px;pointer-events:none}
+ body .app .controls .move{pointer-events:auto}body .app :is(.best,.control-hint,.brand span){display:none}
+ body .app .touch-controls{width:100%}body .app #dash{margin-left:auto}
+}
+
+@media(min-aspect-ratio:3/2) and (min-width:540px) and (min-height:541px){
+ body .app .stage:has(#shade:not(.hidden)){width:min(94vw,910px);height:min(64dvh,500px);aspect-ratio:auto}
+ body .app #shade:not(.hidden){overflow:auto;place-items:center;grid-template-columns:minmax(0,1fr)}
+ body .app:has(.shade:not(.hidden)) .topline{width:min(87vw,885px);padding:0}
+}

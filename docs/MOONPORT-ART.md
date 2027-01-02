@@ -61,3 +61,43 @@ node tests/moonport-art/bake.mjs
 ```
 
 第 01 组仅请求复核入口关系、四幅画和功能合看，不用这些封面冒充单人、双人六卡、多人六卡、准备页或场内动作已经完成。新版远征两星复验和专属图仍留原渠道。
+
+## 02 · 选关 / 工作室 / 双人场地
+
+在同一个试玩目录里连续体验。本组不变更 #25 / #26 / #29–33 的交付，不用重新下载图片。`cards` 只接第 01 组，供同机位比较；`new` 接全部当前增量。下列拼页每对左旧右新，均为同尺寸、完整视窗。竖持每行两对。实玩取同开局时间带而非同一帧，随机掉落和赛道镜像会不同。
+
+|机位|单人菜单、陪练准备、接星准备、航段中|双人九卡、对战准备、穿门实战|
+|---|---|---|
+|844×390|[看实机](../tests/moonport-art/evidence/02/studio-844.jpg)|[看实机](../tests/moonport-art/evidence/02/matches-844.jpg)|
+|1366×768|[看实机](../tests/moonport-art/evidence/02/studio-1366.jpg)|[看实机](../tests/moonport-art/evidence/02/matches-1366.jpg)|
+|390×844|[看实机](../tests/moonport-art/evidence/02/studio-390.jpg)|[看实机](../tests/moonport-art/evidence/02/matches-390.jpg)|
+
+- [单人画稿](../src/ui/moonport-art/single.mjs) → [成图](../src/ui/moonport-art/plates)：机舱对视、峡谷接星、桌面推箱。峡谷与[姿态 / 道具透明表](../src/ui/moonport-art/plates/catcher.webp)只在经典页用；移动、待机、冲刺各自绘制，火尾朝向跟随速度，转向保留真实碰撞半径和模拟随机数消费顺序。横握把积分、剩余时间、连击和道具计时放到两侧，保留原 480×720 操作区，不把纵向落物拉宽。实测发现旧标题透出、桌面准备卡被切掉、[568 三张单人卡](../tests/moonport-art/evidence/02/next-solo-568.jpg)底边超出，已逐个复测。竖持使用原 HUD。
+- [街机十一题](../tests/moonport-art/evidence/02/materials.jpg)：#26 原选关图保留，另画铜管节点、继电灯、封蜡信封、天线底、拼轨、货盘、木板、刻度和数字键。先让原模块生成可见内容，再处理现有 SVG 及焦点，不取谜底；每次重建不重复叠层。提示与文字统一使用白虚框。四尺寸下实点 66 次选题、提示、落子或尝试输入、换题、返回，另进每日入口 6 次。[记录](../tests/moonport-art/evidence/02/units.json)；不是 66 局通关，首击选柱或输入一位不会立即计步。
+- [双人画稿](../src/ui/moonport-art/versus.mjs) → [去文字图](../tests/moonport-art/evidence/02/next-shapes-844.jpg)：余下六图新画。伸手抓星链、抱晶芯穿过货架、滚轮争地、伸手摘冠、格挡碰剑、七格轮盘。另三幅沿用 #33。卡片等比完整展示，目标文案与画分列。844 / 812 / 932 横屏和两档桌面三排九卡，568 / 667 横屏两列下滑，竖屏一列。[八尺寸](../tests/moonport-art/evidence/02/shelves.json)。
+- [场地与反馈](../src/ui/moonport-art/courts.js)：圆顶观测站、双向货运带、滨海弯道、木质印刷台、王室长廊与日夜擂台。轮盘只负责抽签，不伪造第十张地图。地面按类型和门序坐标缓存，不拿客机频繁替换的对象当键；叠加圆印 / 方印、步幅、收脚、反向扬尘。减弱动态效果时新增脚步和扬尘停用。原 #32 的三个真实分岔和 #33 球场仍独立；擂台保留实际平台、跳跃与近战动作。接触试验后给擂台伤害飘字、过门分、晶芯充能区和玩家标签增加避让，触控夺芯基地提示挪到摇杆上方。极端人堆和多条同时得分仍可能靠近。
+- [兔兔九入口](../tests/moonport-art/evidence/02/suit-games.jpg) / [独立 AI 九入口](../tests/moonport-art/evidence/02/hull-games.jpg) / [记录](../tests/moonport-art/evidence/02/arenas.json)：两种载具分别从真实入口实点，移动、反向、长按暂停并退回准备。顺序均为争星、据点、夺芯、竞速、涂地、球赛、追冠、擂台、随机。随机抽中已有场地为正常表现，并非独立第九个战场。没有改动技能、计分、碰撞、种子、关卡、网络字段或存档。
+
+### 隔离接入清单
+
+- [single.mjs](../tests/moonport-art/single.mjs)：`ui/art-direction/plates.js`、`ui/hub.js` 单人延迟加载；`entry/hub.list`、`ui/arcade.js`、`ui/styles/hub.css` 街机材质；`games/classic/page.html`、`rules.js` 仅渲染；`games/ai/page.html`、`menu.js` 仅准备页；`ui/styles/duel.css` 与 AI 共用车库颜色。车库从第一帧直接可见，取消原进场暗场。
+- [versus.mjs](../tests/moonport-art/versus.mjs)：`ui/art-direction/plates.js`、`port.js` 入口索引，`entry/shared.list` 两端共用绘制；`ui/styles/{hub,duel}.css`；`ui/duel.js`、`games/ai/view.js` 底板、角色和浮字；`characters/equipment.js` 取消虚线闭环但保留目标指引，`modes/side-games.js` 实际所有权印记；`games/arena/view.js` 底景与头标。所有接点只在临时副本；装配前按唯一锚点检查，不复制完整共享文件交付。
+
+### 02 组实机与开销
+
+- [本机原速 37.155 s](../tests/moonport-art/evidence/02/workshop.webm)：从大厅进[经典航段](../tests/moonport-art/evidence/02/parcel-play.jpg)，左右、冲刺、暂停回大厅；旋线、推箱、选柱；独立 AI 换模式、换机体、[实战涂地](../tests/moonport-art/evidence/02/press-play.jpg)、退回。部分帧在最后的非球赛联机赛后返回和夺芯充能避让修正前采集，片内未走这两条分支。
+- [穿门全程 70.326 s](../tests/moonport-art/evidence/02/bridges.webm) / [客机原速 9.824 s 片段](../tests/moonport-art/evidence/02/bridges-guest.webm)：本机两个 Edge 配置通过原 `room.cs` 回环，[触屏房主](../tests/moonport-art/evidence/02/bridge-seat-0.jpg)与[桌面客人](../tests/moonport-art/evidence/02/bridge-seat-1.jpg)使用相同门序、不同席位提示。实录常规时间打平，金星加时，最终 15:16，[房主负](../tests/moonport-art/evidence/02/finish-seat-0.jpg) / [客机胜](../tests/moonport-art/evidence/02/finish-seat-1.jpg)。初录发现非球赛嘲讽展开隐藏整条页脚，也藏起返回。临时装配沿用 `ui/art-direction/football.js` 的 `postResultExit`，不再限定球赛。真实好友托管、在局禁返和战报均不改。重录双方分别成功点回大厅；车库开启不再黑一帧。原速由采集时间戳决定，不保证重跑必然加时或相同胜者。
+- [扫帧](../tests/moonport-art/evidence/02/scan.json)：283 + 715 + 107 张采样无近全黑或近全白。不等同每次刷新都完美；导航时仍拍到原壳在脚本切换模板前的短暂默认标题（例如穿门片约 1.84 s），下一组跟进。触控仅 Edge 指尖模拟，未测跨设备、弱网、手机真机、真人盲评。
+- [同机数据](../tests/moonport-art/evidence/02/speed.json)：第 01 组 → 本组，主文件 2,899,541 → 3,501,755 B；独立 AI 835,413 → 940,208 B；经典 126,168 → 370,377 B。各页五次交替载入，load / 可见封面解码后首回调中位数（ms）：单人 101/138 → 102/131，双人 96/131 → 96/139，经典 58/66 → 55/83，AI 90/90 → 102/136。经典只测封面，不含场景就绪；AI 新图有首启增量，不宣称提速。停录后每端每场两次左右移动、每次两段采样，P95 最大值穿门 17.0 → 16.9 ms、经典 17.1 → 17.2 ms、AI 17.0 → 17.2 ms。本组单帧最大 50 ms，短样本不代表所有硬件。
+- 原树和组装版各跑 `tools/games.mjs check`、`tests/game.mjs`、`tests/game.mjs --production`、`tests/content.mjs` 和 `tests/hub.mjs` 全部通过。以下从原树运行，`$d` 为本说明开头取得的临时装配目录。每次使用新的输出目录。
+
+```powershell
+$env:VISUAL_OUT = Join-Path $env:TEMP ('Check02-' + [guid]::NewGuid())
+node tests/moonport-art/routes.mjs $d
+node tests/moonport-art/contact.mjs
+node tests/moonport-art/journeys.mjs $d
+node tests/moonport-art/scan.mjs workshop bridges bridges-guest
+node tests/moonport-art/speed.mjs $d
+node tests/moonport-art/print.mjs (Join-Path $env:VISUAL_OUT 'single') single
+node tests/moonport-art/print.mjs (Join-Path $env:VISUAL_OUT 'duel') versus
+```

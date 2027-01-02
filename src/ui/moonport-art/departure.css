@@ -1,0 +1,12 @@
+body:has(#menu){background:#102938;color:#fff1da}
+body:has(#menu):before{display:none}
+#board #menu h1{font-size:6.15cqw;transform:skewX(-6deg);color:#fff5d8;filter:drop-shadow(0 .4cqw #854933) drop-shadow(0 .4cqw #122f3f);-webkit-text-stroke:.12cqw currentColor}
+#board #menu h1 b,#menu #eyebrow{color:#ffbc6d}
+#menu #subtitle{color:#fff3de;text-shadow:0 2px 3px #0a2635}
+#menu #vs{text-shadow:0 .25cqw #b16944,0 .58cqw #452c2b;color:#ffdf9a}
+#menu .name{text-shadow:0 2px 3px #091c27}
+#menu #actions button{border-radius:1.1cqw}
+#menu #go:not(.team-ready){color:#212934;background:#ffba65;border-color:#ffe7a1;box-shadow:0 .5cqw #995336}
+#menu #actions .alt{background:#204351;border-color:#96aa9f}
+#menu #hint{color:#d9e7dc}
+body:has(#menu) :is(#modeLaunch,#skinLaunch,#help,#bookBtn,#sound,#full,#hubBack){background:#143143e8;border-color:#718280;color:#ffedc8}

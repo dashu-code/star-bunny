@@ -1,0 +1,76 @@
+/* 工作室的两级入口。平面文字不压在画面上，触屏保留标题和一句动词。 */
+body:has(#games.solo){background:#102734;--mint:#ffbb6c;color:#fff2db;--rule:#47636a}
+body:has(#games.solo):before{display:none}
+body:has(#games.solo) header{background:#102532}
+body:has(#games.solo) :is(button,nav a:first-child){background:#1d3848;border-color:#41616b;border-radius:7px}
+body:has(#games.solo) .heading{margin:2vh 0 13px}
+body:has(#games.solo) :is(#summary,#caption){display:none}
+#games.solo .mode[data-plate]{align-items:stretch;flex-direction:column;background:#203f50;border-radius:10px;box-shadow:0 5px 0 #091d2b;color:#fff4dd}
+#games.solo .mode[data-plate] .portPlate{position:static;aspect-ratio:16/9;width:100%;height:auto}
+#games.solo .mode[data-plate] :is(i,canvas,small){display:none}
+#games.solo .mode[data-plate] .copy{padding:clamp(11px,1.6vw,23px);margin:0}
+#games.solo .mode[data-plate] p{margin:6px 0 18px;line-height:1.48;color:#deebdc}
+#games.solo .mode[data-plate] .enter{color:#ffbd75}
+#games.solo .mode[data-plate]:is(:hover,:focus-visible){outline:2px solid #ffb25d;outline-offset:2px}
+@media(orientation:landscape){#games.solo{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.5vw,19px)}}
+@media(max-height:540px) and (orientation:landscape){
+ body:has(#games.solo) .wrap{width:96%}
+ body:has(#games.solo) .top{height:46px;gap:7px}body:has(#games.solo) .top button{font-size:12px;padding:0 8px;height:34px}
+ body:has(#games.solo) nav{gap:2px;margin-top:6px}body:has(#games.solo) nav a{font-size:12px;padding:5px 7px}
+ body:has(#games.solo) .heading{margin:7px 0}body:has(#games.solo) h1{font-size:19px}
+ #games.solo .mode[data-plate] strong{font-size:16px}#games.solo .mode[data-plate] .copy{padding:8px 10px}
+ #games.solo .mode[data-plate] p{margin:5px 0 0;font-size:12px}#games.solo .enter{display:none}
+}
+@media(max-width:730px) and (orientation:portrait){
+ #games.solo{grid-template-columns:1fr;gap:12px}#games.solo .mode[data-plate]{display:grid;grid-template-columns:46% 1fr;align-items:center;min-height:98px}
+ #games.solo .mode[data-plate] :is(.enter,p){font-size:12px}#games.solo .mode[data-plate] .copy{padding:10px 11px}
+ #games.solo .mode[data-plate] p{margin:4px 0}#games.solo .mode[data-plate] strong{font-size:16px}
+}
+#arcade{border-radius:13px;--mint:#fdbe67;--rule:#506978;color:#fff4dc;background:#172f3e;border:1px solid #6b8a90;box-shadow:0 8px 0 #081723}
+#arcade::backdrop{background:#081928cc;backdrop-filter:none}
+#arcade .arcTop{background:#172f3ef5}#arcade :is(p,.arcNote){color:#d1e1da}
+#arcade #arcTime,#arcade .arcTop small{color:#ffca7c}#arcade .arcTop :is(h2,small){letter-spacing:.03em}
+#arcade .arcLibrary button:has(>.postScene){background:#254554;border-radius:7px;border-color:#466673;color:#fff4dd}
+#arcade .arcLibrary button#arcDaily{background:#784837;border-color:#d98c5b}
+#arcade .arcLibrary button small{color:#d2e1de}
+#arcade .arcTools button[aria-pressed=true],#arcade .arcGo{background:#ffb466;color:#1a303d}
+#arcade #arcBoard[data-work]{padding:clamp(5px,1.1vmin,10px);border:3px solid #b6784b;box-shadow:0 3px #6b432d,inset 0 0 0 2px #ffdc95;border-radius:12px;gap:3px;background:#142837}
+#arcade #arcBoard .vtile{border-radius:9%;border:0;background:#355c6c;box-shadow:inset 0 -3px #10202d88,inset 0 2px #b2dbd63d;color:#c3d5d3}
+#arcade #arcBoard .vtile.lit{background:#15736e;color:#fff0b6}
+#arcade #arcBoard .vtile.suggested{outline:3px dashed #fff;outline-offset:-4px;box-shadow:inset 0 0 0 5px #102739}
+#arcade #arcBoard .vtile:focus-visible{outline:3px solid white;outline-offset:-2px}
+#arcade #arcBoard .vtile:active{transform:translateY(1px)}
+#arcade #arcBoard[data-work=wires]{gap:2px}#arcade #arcBoard[data-work=wires] .vtile:not(.lit){color:#d99758}
+#arcade #arcBoard[data-work=lights] .vtile{border-radius:22%;background:#1d384b}
+#arcade #arcBoard[data-work=lights] .lit{background:#a15d37}
+#arcade #arcBoard[data-work=twins]{background:#794938}
+#arcade #arcBoard[data-work=twins] .vtile:not(:has(text)){background:repeating-linear-gradient(110deg,#e7ac64 1%,#f8ce8a 5%,#ffdfaa 7%);color:#8f4326}
+#arcade #arcBoard[data-work=trail]{gap:1px;background:#142d33}
+#arcade #arcBoard[data-work=trail] .vtile{background:#356268;box-shadow:none;border-radius:0;color:#ffdc89}
+#arcade #arcBoard[data-work=trail] .lit{background:#224544}
+#arcade #arcBoard[data-work=relays] .vtile{background:radial-gradient(ellipse at bottom,#1d4b4e,#162e44);border:1px dotted #719193}
+#arcade #arcBoard[data-work=tower] .vtile{background:linear-gradient(#233f50 70%,#664a44);border:1px solid #6e8089}
+#arcade #arcBoard[data-work=tower] .lit{border:2px solid #f5bf77;background:#635344}
+#arcade #arcBoard[data-work=flash] .vtile{border-radius:50%;background:#2a5567;border:2px solid #638897}
+#arcade #arcBoard[data-work=flash] .lit{border-color:#ddad64;color:#ffe5a1}
+#arcade #arcBoard[data-work=cargo]{background:#714632}
+#arcade #arcBoard[data-work=cargo] .vtile{background:repeating-linear-gradient(7deg,#eabd82,#efc78d 12%,#e1ae74 21%);box-shadow:inset 0 -3px #c38152}
+#arcade #arcBoard[data-work=cargo] .vtile.lit{background:#2e736e}
+#arcade #arcBoard[data-work=quota] .vtile{background:#2e4a58;border-radius:4px}
+#arcade #arcBoard[data-work=quota] .lit{background:#ffdb91;color:#673720;box-shadow:inset 0 -4px #d6934d}
+#arcade #arcBoard[data-work=mines] .vtile{background:#385261;color:#f9eac9}#arcade #arcBoard[data-work=mines] .lit{background:#142a3a;color:#a7ded0;box-shadow:none}
+#arcade #arcBoard[data-work=code] button{background:#365e6c;box-shadow:inset 0 -3px #173143;border-color:#9eaf9b;border-radius:6px}
+#arcade #arcBoard[data-work=code] h2{background:#0c2531;color:#ffce82;border-radius:8px}
+@media(orientation:landscape) and (max-height:540px){
+ #arcade:has(.arcPlay){overflow:auto}#arcade .arcPlay{grid-template-columns:minmax(0,1fr) min(47%,calc(100dvh - 93px));gap:10px}
+ #arcade .arcCopy{padding:0 6px 0 1px}#arcade .arcCopy p{line-height:1.4}
+ #arcade .arcPlay #arcBoard{padding:4px;border-width:2px;box-shadow:inset 0 0 0 1px #ffe4a5}
+}
+
+/* 窄横握时导航已显示分区名，给海报和说明让行，三张卡不需要再往下拖。 */
+@media (orientation:landscape) and (max-height:355px){
+ body:has(#games.solo) .heading{display:none}
+ body:has(#games.solo) nav{margin-block:4px 6px}
+ #games.solo .mode[data-plate] .copy{padding:6px 8px}
+ #games.solo .mode[data-plate] p{margin:3px 0 0;line-height:1.35}
+}
