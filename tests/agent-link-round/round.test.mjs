@@ -147,3 +147,51 @@ await test('独立进程同一清单：草稿通过 → 新稿 → 待答 → �
   if(i===3)assert(c.stdout.includes('仍有未核项'));
  }
 });
+
+await isolated(source,async read=>{
+ const progress=text=>[...fixture(),event(7,'orchard','progress',2,'dev',text)];
+ const result=(rows,prefix)=>assert(audit(read(rows)).lines.some(s=>s.startsWith(prefix)),JSON.stringify(audit(read(rows)).lines));
+ const accept=stage(8,7,'可继续下一组。','orchard');
+ await test('正式送审以前缀为准，冒号后的准备页不是计划；意见不改正式号',()=>{
+  for(const text of ['待复验：本轮已交两颗卫星。','请阶段复验：准备页布局已改好。','阶段复验：首轮只交准备页。','**待复验**:准备场景还原。','请阶段复验准备页。','实测后回传。\n待复验：计划页也改好了。']){
+   const a=progress(text);result(a,'orchard 等维护·阶段待复验');
+   const b=read([...a,accept]);assert.equal(b.items[0].last,7);assert.equal(b.items[0].reviewed,7);
+   result([...a,accept],'orchard 开发可办·阶段通过可继续');
+  }
+ });
+ await test('引用、示例、否定、未送审或未来计划不能阶段通过；明确阻塞单列',()=>{
+  for(const text of ['> 待复验：首轮','`待复验：已交。`','```md\n请阶段复验：准备页。\n```','示例：待复验：未交。','上次说“请阶段复验：准备页”。','他说「阶段复验：两星。」','待复验列表还在整理。','还没送审。','暂不请阶段复验。','计划稍后请阶段复验。','如果通过再请阶段复验。','准备请阶段复验。','计划：阶段复验：两星。','无需阶段复验：两星。','待复验：暂未送审。','部分完成：还在开发。']){
+   const a=progress(text);result(a,'orchard 开发可办·正式开发');assert.throws(()=>read([...a,accept]),/并行链异常 8/);
+  }
+  const stuck=progress('阻塞：缺维护端确认。');result(stuck,'orchard 阻塞');assert.deepEqual(audit(read(stuck)).summary.blocked,['orchard']);
+  assert.throws(()=>read([...stuck,accept]));
+  result([...stuck,event(8,'orchard','progress',7,'dev','已解除阻塞，继续制作。')],'orchard 开发可办·正式开发');
+ });
+ await test('补充要求先核对，单纯已读不冲意见，不能重复 advance 或改游标',()=>{
+  const note=(text,id=15)=>line(id,'lead','<!-- bunny-parallel-note-v1 ring 3 12 -->\n'+text);
+  for(const text of ['已读，保持原意见。','仅确认收到。','已收到，不用补测。','引用：`补充要求：增加一项。`'])result([...fixture(2),note(text)],'ring 开发可办·待正式交付');
+  for(const text of ['补充要求：还需增加四端联调再交。','请补录两端实战。','收到，还需要重测。','新增必改：四端联调。','这项必须补充。']){
+   const a=[...fixture(2),note(text),note('已读。',16)];
+   result(a,'ring 开发可办·增补待核');assert.equal(read(a).items[1].prev,12);
+   assert.throws(()=>read([...a,stage(17,12)]));
+   a.push(parallel(17,'ring',3,12,'progress','dev','已读。'));result(a,'ring 开发可办·增补待核');
+   a.push(parallel(18,'ring',3,17,'draft'));result(a,'ring 等维护·草稿待复验');
+   result([...a,stage(19,18)],'ring 开发可办·待正式交付');
+  }
+ });
+ await test('同段和换行的意向、待确认、否认均非签收；旧版合签也逐项检查',()=>{
+  const signed=words=>{const a=fixture();a[3].body=a[3].body.replace('并行接手。',words);return a};
+  for(const words of ['并行接手，待确认。','并行接手。未接手。','并行接手。\n暂不接手。','并行接手；尚未确认。','并行接手，等待负责人确认。','并行接手。并未接手。','并行接手。实际没有接手。','并行接手。取消接手。'])assert.throws(()=>read(signed(words)),/并行链异常 4/);
+  assert.equal(read(signed('已并行接手。准备页布局待确认。')).items[1].prev,4);
+  const a=[...fixture().slice(0,2),event(3,'sky','new',0),line(4,'lead','<!-- parallel-owner-3 -->\n3 sky 明确并行授权。')];
+  for(const words of ['并行接手，待确认。','并行接手。未接手。'])assert.throws(()=>read([...a,line(5,'dev',`<!-- queue-parallel-4-dev -->\n接 4。3 sky ${words} codex/demo@${'a'.repeat(40)} codex/sky`)]));
+ });
+});
+await test('四个独立进程沿同一清单：待复验→收到意见→继续→再送审',()=>{
+ const state=join(mkdtempSync(join(tmpdir(),'Round-stage-')),'round');
+ for(const [i,expect] of ['等维护·阶段待复验','开发可办·阶段通过可继续','开发可办·阶段通过可继续','等维护·阶段待复验'].entries()){
+  const p=spawnSync(process.execPath,[fileURLToPath(new URL('fixture.mjs',import.meta.url)),source,state,'stage-'+i],{windowsHide:true,encoding:'utf8',timeout:25000});
+  assert.equal(p.status,i===3?2:0,p.stderr);assert(p.stdout.includes('orchard '+expect+' 正式:working@'+[7,7,9,10][i]),p.stdout);
+  if(i===3)assert(p.stdout.includes('部分完成：'));
+ }
+});

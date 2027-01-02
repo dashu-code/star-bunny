@@ -41,6 +41,13 @@ export async function isolated(source,work){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [source,state,step]=process.argv.slice(2);
  try{await isolated(source,read=>{
+  if(step.startsWith('stage-')){
+   const i=+step.slice(6),rows=[...fixture(),event(7,'orchard','progress',2,'dev','待复验：本轮已交两颗卫星。')];
+   if(i>=1)rows.push(line(8,'lead','<!-- bunny-stage-review-v1 orchard 7 advance -->\n请继续下一组。'));
+   if(i>=2)rows.push(event(9,'orchard','progress',7,'dev','已读，正在完成第二组。'));
+   if(i>=3)rows.push(event(10,'orchard','progress',9,'dev','请阶段复验：准备页布局已改好。'));
+   process.exitCode=processRound({state,action:['start','check','check','end'][i],fetch:()=>read(rows)});return;
+  }
   if(step.startsWith('repeat-')){
    const i=+step.slice(7),rows=fixture(2);
    if(i>=1)rows.push(parallel(15,'ring',3,12,'draft'));

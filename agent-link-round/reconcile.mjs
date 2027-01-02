@@ -18,16 +18,38 @@ function baseline(t,body){
  const branch=new RegExp('(?:^|[^a-z0-9./-])codex/'+t.key+'(?![a-z0-9./-])');
  return hashes.length>0&&hashes.every(v=>v===t.sha)&&refs.every(m=>m[1]===t.base)&&branch.test(clean);
 }
-// 只分类经原 replay 验证的开发端进展，不从自然语言创建权限或推进正式状态。
+// 仅分类原 replay 已验证的进展。引用、示例和代码都不是本次送审或授权。
+function prose(text){
+ return text.replace(/```[^]*?(?:```|(?![^]))|`[^`\n]*`|^\s*>.*$|“[^”]*”|「[^」]*」|『[^』]*』|"[^"\n]*"/gm,' ').replaceAll('**','').trim();
+}
+const inactive=/(?:暂不|不(?:是|用|要|必|再|算|需|请|申请|送审)|尚未|无需|未到|后再|计划|打算|准备|稍后|示例|例如|如果|未送审|暂未|尚不|以后|将会|先不|下次)/;
 function request(text){
- const prose=text.replace(/```[^]*?```|`[^`]*`|^\s*>.*$/gm,'');
- for(const part of prose.split(/[，,。；;！？\n]/)){
-  if(/暂不|不(?:是|用|要|必|再|算|需)|尚未|无需|未到|后再|计划|准备|稍后|示例|如果|未送审|暂未/.test(part))continue;
-  if(/请(?:维护端|负责人)?(?:明确|答复|回复|裁定|解答)|等(?:待)?(?:维护端|负责人)(?:答复|回复|裁定)|待答复/.test(part))return 'ask';
-  if(/(?:请|申请|提请)(?:维护端|负责人)?(?:再|重新)?(?:阶段|分组|本批|本轮)?(?:复验|复审|验收|复核|审阅)/.test(part)||
-    /(?:阶段|分组|本批|本轮)(?:复验|送审|提审)[:：]|已送审|待阶段复验/.test(part))return 'draft';
+ const body=prose(text);
+ if(/^阻塞\s*[:：]/.test(body))return 'blocked';
+ for(const part of body.split(/[，,。；;！？\n]/).map(s=>s.trim())){
+  // 否定/计划应看请求动词之前；不要因“请阶段复验：准备页”中的宾语而丢单。
+  const ask=/(?:请(?:维护端|负责人)?(?:明确|答复|回复|裁定|解答)|等(?:待)?(?:维护端|负责人)(?:答复|回复|裁定)|待答复)/.exec(part);
+  const prefix=/^(?:待复验|(?:阶段|分组|本批|本轮)(?:复验|送审|提审))\s*[:：]/.exec(part);
+  const draft=/(?:请|申请|提请)(?:维护端|负责人)?(?:再|重新)?(?:阶段|分组|本批|本轮)?(?:复验|复审|验收|复核|审阅)|已送审|待阶段复验/.exec(part);
+  const match=prefix||[ask,draft].filter(Boolean).sort((a,b)=>a.index-b.index)[0];
+  if(!match||inactive.test(part.slice(0,match.index)))continue;
+  const object=part.slice(match.index+match[0].length).replace(/^[\s:：]+/,'');
+  if(/^(?:暂未|未|没有|不|尚未|还没)(?:实际)?(?:送审|提交|申请复验)/.test(object))continue;
+  return match===ask?'ask':'draft';
  }
  return '';
+}
+// 维护端 note 不改历史意见、正式状态和并行号。仅新要求使旧的“可交”暂不可沿用。
+function supplement(text){
+ return prose(text).split(/[，,。；;！？\n]/).some(s=>{
+  const m=/补充要求|新增(?:必改|要求)|必改项|还需|仍需|必须|请(?:再|另|务必)?(?:补|增加|完善|改|修|重测)|(?:补|改)完再交/.exec(s);
+  return m&&!inactive.test(s.slice(0,m.index))&&!/(?:无|没有|不再|免于|不必)\s*$/.test(s.slice(0,m.index));
+ });
+}
+function disputed(text){
+ const s=prose(text);
+ return /(?:未|没有|拒绝|取消|不|撤回|暂缓)(?:正式|实际|并行)?接手/.test(s)||
+  /并行接手[。；，：\s,:;]*(?:仅意向|尚未确认|未确认|待(?:维护端|负责人)?确认|等待(?:维护端|负责人)?确认|需(?:维护端|负责人)?确认)/.test(s);
 }
 // 整稿转正式交付；单组通过不打开正式领取窗口。兼容原版只有 advance 和简短确认的整稿。
 function scope(text){
@@ -36,7 +58,7 @@ function scope(text){
  return /分组|本组|首组|第.{1,4}组|首批|本批|下一(?:组|阶段|批)|(?:可以|允许|请|可)继续|继续(?:开发|下|扩)|不(?:是|代表)整单|非整单|未完待续/.test(text)?'group':'whole';
 }
 function pending(t,what,id){
- t.pending=what;t.pendingId=id;t.stage='';delete t.scope;delete t.reviewed;
+ t.pending=what;t.pendingId=id;t.stage='';delete t.scope;delete t.reviewed;delete t.supplement;
 }
 function clauses(t,id,text,kind){
  const lines=text.replace(/<!--[^]*?-->/g,'').split(/\n+|(?<=[。；！？])(?=[^\s）”])/).map(s=>s.trim()).filter(x=>x&&!/^[-|: ]+$/.test(x));
@@ -72,7 +94,7 @@ export function collect(load,api,now=Date.now()){
    const t=items.get(e.key);
    if(e.action==='progress'){
     const kind=request(e.text);
-    if(kind)pending(t,kind,e.id);
+    if(kind||t.pending==='blocked')pending(t,kind||'progress',e.id);
    }else if(e.action!=='new')pending(t,e.action,e.id);
    continue;
   }
@@ -94,7 +116,7 @@ export function collect(load,api,now=Date.now()){
    for(const t of group){
     // 旧合签兼容逐行或同段分号、句号分隔。每项须自带键、原单、接手、自己的基线与分支。
     const rows=tail.flatMap(s=>s.split(/[；;]/)).filter(s=>s.includes(t.key)&&references(s,t.origin)&&/(?:^|[^不未禁止])并行接手/.test(s));
-    check(t.prev===t.origin&&rows.length===1&&baseline(t,rows[0]),invalid);
+    check(t.prev===t.origin&&rows.length===1&&!disputed(rows[0])&&baseline(t,rows[0]),invalid);
     judge(t,c,'dev');t.receipt=t.prev=c.id;t.phase='progress';
    }continue;
   }
@@ -105,6 +127,7 @@ export function collect(load,api,now=Date.now()){
     const [,key,root,prev]=head.match(patterns.note),t=items.get(key);
     check(t?.origin===+root&&t.prev===+prev&&c.id>t.prev,invalid);
     judge(t,c,'lead');clauses(t,c.id,detail,'note');
+    if(t.stage==='advance'&&supplement(detail))t.supplement=c.id;
    }continue;
   }
   m=patterns.stage.exec(line);
@@ -125,7 +148,7 @@ export function collect(load,api,now=Date.now()){
   const formalRow=data.tasks.get(key).history.filter(e=>e.id<c.id).at(-1);
   check(formalRow?.action==='new',invalid);
   const signed=/^(?:已)?并行接手(?:[。；，：\s,:;]|$)/.test(text.replaceAll('**',''));
-  check(!signed||+prev===t.origin,invalid);
+  check(!signed||(+prev===t.origin&&!disputed(text)),invalid);
   if(!t.grant){
    const original=data.tasks.get(key).history[0].text;
    check(/(?:仅.{0,12}|授权(?:此单|本单)?)实名并行/.test(original)&&!/禁止实名并行|未授权实名并行/.test(original)&&original.includes('bunny-parallel-v1 '+key+' ')&&action==='progress'&&+prev===t.origin&&
