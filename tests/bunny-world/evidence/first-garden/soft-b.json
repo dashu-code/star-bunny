@@ -1,0 +1,1226 @@
+[
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 2,
+  "n": 1,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 493,
+    "leave": 4490,
+    "firstMove": 1560,
+    "walk": {
+     "n": 23,
+     "p95": 173,
+     "max": 1394.2
+    },
+    "enter": {
+     "ms": 477,
+     "n": 4,
+     "p95": 136.9,
+     "max": 136.9
+    },
+    "exit": {
+     "ms": 561,
+     "n": 5,
+     "p95": 130.1,
+     "max": 130.1
+    },
+    "all": {
+     "n": 48,
+     "p95": 151.8,
+     "max": 1394.2
+    }
+   },
+   {
+    "id": 1,
+    "click": 6192,
+    "leave": 12816,
+    "firstMove": 326,
+    "walk": {
+     "n": 50,
+     "p95": 195.6,
+     "max": 226.6
+    },
+    "enter": {
+     "ms": 484,
+     "n": 4,
+     "p95": 137.7,
+     "max": 137.7
+    },
+    "exit": {
+     "ms": 562,
+     "n": 4,
+     "p95": 159.5,
+     "max": 159.5
+    },
+    "all": {
+     "n": 77,
+     "p95": 159.5,
+     "max": 226.6
+    }
+   },
+   {
+    "id": 0,
+    "click": 15041,
+    "leave": 19580,
+    "firstMove": 349,
+    "walk": {
+     "n": 27,
+     "p95": 203.2,
+     "max": 224
+    },
+    "enter": {
+     "ms": 550,
+     "n": 4,
+     "p95": 184,
+     "max": 184
+    },
+    "exit": {
+     "ms": 478,
+     "n": 4,
+     "p95": 130.5,
+     "max": 130.5
+    },
+    "all": {
+     "n": 56,
+     "p95": 203.2,
+     "max": 665.4
+    }
+   }
+  ],
+  "observedAt": 491.40000000596046,
+  "firstFrame": 386,
+  "startup": {
+   "n": 51,
+   "p95": 240.4,
+   "max": 1394.4
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 3,
+  "n": 1,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 3108,
+    "leave": 5143,
+    "firstMove": 275,
+    "walk": {
+     "n": 31,
+     "p95": 256.4,
+     "max": 1713
+    },
+    "enter": {
+     "ms": 512,
+     "n": 8,
+     "p95": 94.7,
+     "max": 94.7
+    },
+    "exit": {
+     "ms": 519,
+     "n": 9,
+     "p95": 67.1,
+     "max": 67.1
+    },
+    "all": {
+     "n": 61,
+     "p95": 94.7,
+     "max": 1713
+    }
+   },
+   {
+    "id": 1,
+    "click": 6196,
+    "leave": 9693,
+    "firstMove": 161,
+    "walk": {
+     "n": 57,
+     "p95": 77.6,
+     "max": 78.9
+    },
+    "enter": {
+     "ms": 472,
+     "n": 8,
+     "p95": 89.2,
+     "max": 89.2
+    },
+    "exit": {
+     "ms": 497,
+     "n": 9,
+     "p95": 60.7,
+     "max": 60.7
+    },
+    "all": {
+     "n": 92,
+     "p95": 77.5,
+     "max": 89.2
+    }
+   },
+   {
+    "id": 0,
+    "click": 10901,
+    "leave": 13038,
+    "firstMove": 150,
+    "walk": {
+     "n": 30,
+     "p95": 73.3,
+     "max": 74.5
+    },
+    "enter": {
+     "ms": 482,
+     "n": 8,
+     "p95": 96.4,
+     "max": 96.4
+    },
+    "exit": {
+     "ms": 481,
+     "n": 9,
+     "p95": 63.8,
+     "max": 63.8
+    },
+    "all": {
+     "n": 66,
+     "p95": 74.5,
+     "max": 430.8
+    }
+   }
+  ],
+  "observedAt": 625.3000000119209,
+  "firstFrame": 411,
+  "startup": {
+   "n": 63,
+   "p95": 256.3,
+   "max": 1659.2
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 2,
+  "n": 1,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 204,
+    "leave": 4257,
+    "firstMove": 397,
+    "walk": {
+     "n": 18,
+     "p95": 1503.5,
+     "max": 1503.5
+    },
+    "enter": {
+     "ms": 509,
+     "n": 6,
+     "p95": 113.7,
+     "max": 113.7
+    },
+    "exit": {
+     "ms": 500,
+     "n": 6,
+     "p95": 121.7,
+     "max": 121.7
+    },
+    "all": {
+     "n": 39,
+     "p95": 177.9,
+     "max": 1503.5
+    }
+   },
+   {
+    "id": 1,
+    "click": 5284,
+    "leave": 9611,
+    "firstMove": 71,
+    "walk": {
+     "n": 47,
+     "p95": 137.5,
+     "max": 175.2
+    },
+    "enter": {
+     "ms": 500,
+     "n": 5,
+     "p95": 130.8,
+     "max": 130.8
+    },
+    "exit": {
+     "ms": 517,
+     "n": 7,
+     "p95": 95.8,
+     "max": 95.8
+    },
+    "all": {
+     "n": 72,
+     "p95": 130.8,
+     "max": 175.2
+    }
+   },
+   {
+    "id": 0,
+    "click": 10988,
+    "leave": 13752,
+    "firstMove": 7,
+    "walk": {
+     "n": 23,
+     "p95": 159.7,
+     "max": 173
+    },
+    "enter": {
+     "ms": 436,
+     "n": 6,
+     "p95": 103.2,
+     "max": 103.2
+    },
+    "exit": {
+     "ms": 509,
+     "n": 6,
+     "p95": 106.3,
+     "max": 106.3
+    },
+    "all": {
+     "n": 49,
+     "p95": 173,
+     "max": 312.6
+    }
+   }
+  ],
+  "observedAt": 200.09999999403954,
+  "firstFrame": 500,
+  "startup": {
+   "n": 40,
+   "p95": 248.2,
+   "max": 1516.8
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 3,
+  "n": 1,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 2111,
+    "leave": 4171,
+    "firstMove": 99,
+    "walk": {
+     "n": 23,
+     "p95": 193.5,
+     "max": 195.7
+    },
+    "enter": {
+     "ms": 520,
+     "n": 6,
+     "p95": 130.4,
+     "max": 130.4
+    },
+    "exit": {
+     "ms": 533,
+     "n": 7,
+     "p95": 97.8,
+     "max": 97.8
+    },
+    "all": {
+     "n": 45,
+     "p95": 130.4,
+     "max": 195.7
+    }
+   },
+   {
+    "id": 1,
+    "click": 5149,
+    "leave": 9077,
+    "firstMove": 7,
+    "walk": {
+     "n": 46,
+     "p95": 79,
+     "max": 105.6
+    },
+    "enter": {
+     "ms": 534,
+     "n": 6,
+     "p95": 141.1,
+     "max": 141.1
+    },
+    "exit": {
+     "ms": 558,
+     "n": 7,
+     "p95": 98.8,
+     "max": 98.8
+    },
+    "all": {
+     "n": 72,
+     "p95": 105.6,
+     "max": 141.1
+    }
+   },
+   {
+    "id": 0,
+    "click": 10480,
+    "leave": 12857,
+    "firstMove": 10,
+    "walk": {
+     "n": 23,
+     "p95": 84.7,
+     "max": 101.3
+    },
+    "enter": {
+     "ms": 477,
+     "n": 6,
+     "p95": 129.9,
+     "max": 129.9
+    },
+    "exit": {
+     "ms": 519,
+     "n": 7,
+     "p95": 83.8,
+     "max": 83.8
+    },
+    "all": {
+     "n": 49,
+     "p95": 111,
+     "max": 259.7
+    }
+   }
+  ],
+  "observedAt": 358.80000001192093,
+  "firstFrame": 247,
+  "startup": {
+   "n": 47,
+   "p95": 246.7,
+   "max": 1581.6
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 2,
+  "n": 2,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 576,
+    "leave": 4191,
+    "firstMove": 1510,
+    "walk": {
+     "n": 23,
+     "p95": 164.1,
+     "max": 1352.7
+    },
+    "enter": {
+     "ms": 510,
+     "n": 7,
+     "p95": 87,
+     "max": 87
+    },
+    "exit": {
+     "ms": 502,
+     "n": 7,
+     "p95": 82.3,
+     "max": 82.3
+    },
+    "all": {
+     "n": 51,
+     "p95": 136.5,
+     "max": 1352.7
+    }
+   },
+   {
+    "id": 1,
+    "click": 5286,
+    "leave": 9295,
+    "firstMove": 153,
+    "walk": {
+     "n": 51,
+     "p95": 84.2,
+     "max": 115.5
+    },
+    "enter": {
+     "ms": 482,
+     "n": 7,
+     "p95": 82.7,
+     "max": 82.7
+    },
+    "exit": {
+     "ms": 476,
+     "n": 6,
+     "p95": 98.6,
+     "max": 98.6
+    },
+    "all": {
+     "n": 83,
+     "p95": 84.3,
+     "max": 115.5
+    }
+   },
+   {
+    "id": 0,
+    "click": 10694,
+    "leave": 13182,
+    "firstMove": 154,
+    "walk": {
+     "n": 26,
+     "p95": 107.7,
+     "max": 157.2
+    },
+    "enter": {
+     "ms": 518,
+     "n": 7,
+     "p95": 83.6,
+     "max": 83.6
+    },
+    "exit": {
+     "ms": 525,
+     "n": 7,
+     "p95": 85.9,
+     "max": 85.9
+    },
+    "all": {
+     "n": 57,
+     "p95": 107.7,
+     "max": 531.5
+    }
+   }
+  ],
+  "observedAt": 574.3000000119209,
+  "firstFrame": 474,
+  "startup": {
+   "n": 54,
+   "p95": 236.8,
+   "max": 1352.8
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 3,
+  "n": 2,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 2285,
+    "leave": 4378,
+    "firstMove": 274,
+    "walk": {
+     "n": 29,
+     "p95": 249.1,
+     "max": 1611.3
+    },
+    "enter": {
+     "ms": 478,
+     "n": 7,
+     "p95": 108,
+     "max": 108
+    },
+    "exit": {
+     "ms": 502,
+     "n": 8,
+     "p95": 73.6,
+     "max": 73.6
+    },
+    "all": {
+     "n": 58,
+     "p95": 206.7,
+     "max": 1611.3
+    }
+   },
+   {
+    "id": 1,
+    "click": 5436,
+    "leave": 9379,
+    "firstMove": 166,
+    "walk": {
+     "n": 52,
+     "p95": 82.6,
+     "max": 83.3
+    },
+    "enter": {
+     "ms": 500,
+     "n": 7,
+     "p95": 114,
+     "max": 114
+    },
+    "exit": {
+     "ms": 478,
+     "n": 7,
+     "p95": 75.9,
+     "max": 75.9
+    },
+    "all": {
+     "n": 81,
+     "p95": 86.5,
+     "max": 114
+    }
+   },
+   {
+    "id": 0,
+    "click": 10608,
+    "leave": 12907,
+    "firstMove": 148,
+    "walk": {
+     "n": 27,
+     "p95": 86,
+     "max": 94.6
+    },
+    "enter": {
+     "ms": 501,
+     "n": 7,
+     "p95": 114.1,
+     "max": 114.1
+    },
+    "exit": {
+     "ms": 515,
+     "n": 8,
+     "p95": 72.4,
+     "max": 72.4
+    },
+    "all": {
+     "n": 59,
+     "p95": 105.1,
+     "max": 458.3
+    }
+   }
+  ],
+  "observedAt": 253.59999999403954,
+  "firstFrame": 168,
+  "startup": {
+   "n": 60,
+   "p95": 168.4,
+   "max": 1540.9
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 2,
+  "n": 2,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 330,
+    "leave": 4526,
+    "firstMove": 241,
+    "walk": {
+     "n": 17,
+     "p95": 1507.6,
+     "max": 1507.6
+    },
+    "enter": {
+     "ms": 484,
+     "n": 5,
+     "p95": 147.2,
+     "max": 147.2
+    },
+    "exit": {
+     "ms": 496,
+     "n": 5,
+     "p95": 181.1,
+     "max": 181.1
+    },
+    "all": {
+     "n": 37,
+     "p95": 222.4,
+     "max": 1507.6
+    }
+   },
+   {
+    "id": 1,
+    "click": 5620,
+    "leave": 10767,
+    "firstMove": 31,
+    "walk": {
+     "n": 46,
+     "p95": 132.3,
+     "max": 280.8
+    },
+    "enter": {
+     "ms": 569,
+     "n": 5,
+     "p95": 153.2,
+     "max": 153.2
+    },
+    "exit": {
+     "ms": 527,
+     "n": 6,
+     "p95": 191.3,
+     "max": 191.3
+    },
+    "all": {
+     "n": 70,
+     "p95": 153.2,
+     "max": 280.8
+    }
+   },
+   {
+    "id": 0,
+    "click": 12251,
+    "leave": 15335,
+    "firstMove": 33,
+    "walk": {
+     "n": 23,
+     "p95": 166,
+     "max": 188.6
+    },
+    "enter": {
+     "ms": 427,
+     "n": 5,
+     "p95": 119.1,
+     "max": 119.1
+    },
+    "exit": {
+     "ms": 621,
+     "n": 6,
+     "p95": 140.7,
+     "max": 140.7
+    },
+    "all": {
+     "n": 49,
+     "p95": 169.7,
+     "max": 304.7
+    }
+   }
+  ],
+  "observedAt": 328.40000000596046,
+  "firstFrame": 217,
+  "startup": {
+   "n": 39,
+   "p95": 352,
+   "max": 1509.2
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 3,
+  "n": 2,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 2149,
+    "leave": 4404,
+    "firstMove": 105,
+    "walk": {
+     "n": 24,
+     "p95": 162.6,
+     "max": 252.1
+    },
+    "enter": {
+     "ms": 561,
+     "n": 6,
+     "p95": 139,
+     "max": 139
+    },
+    "exit": {
+     "ms": 488,
+     "n": 6,
+     "p95": 97.5,
+     "max": 97.5
+    },
+    "all": {
+     "n": 45,
+     "p95": 139,
+     "max": 252.1
+    }
+   },
+   {
+    "id": 1,
+    "click": 5404,
+    "leave": 9957,
+    "firstMove": 11,
+    "walk": {
+     "n": 46,
+     "p95": 102.2,
+     "max": 125.7
+    },
+    "enter": {
+     "ms": 473,
+     "n": 5,
+     "p95": 162.5,
+     "max": 162.5
+    },
+    "exit": {
+     "ms": 561,
+     "n": 6,
+     "p95": 123.1,
+     "max": 123.1
+    },
+    "all": {
+     "n": 70,
+     "p95": 123.1,
+     "max": 162.5
+    }
+   },
+   {
+    "id": 0,
+    "click": 11397,
+    "leave": 14202,
+    "firstMove": 12,
+    "walk": {
+     "n": 23,
+     "p95": 113.5,
+     "max": 115
+    },
+    "enter": {
+     "ms": 535,
+     "n": 6,
+     "p95": 146.4,
+     "max": 146.4
+    },
+    "exit": {
+     "ms": 490,
+     "n": 6,
+     "p95": 92,
+     "max": 92
+    },
+    "all": {
+     "n": 48,
+     "p95": 115.8,
+     "max": 334.2
+    }
+   }
+  ],
+  "observedAt": 385.2000000178814,
+  "firstFrame": 237,
+  "startup": {
+   "n": 47,
+   "p95": 236.5,
+   "max": 1659.6
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 2,
+  "n": 3,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 294,
+    "leave": 4044,
+    "firstMove": 1840,
+    "walk": {
+     "n": 21,
+     "p95": 157.8,
+     "max": 1518.3
+    },
+    "enter": {
+     "ms": 479,
+     "n": 7,
+     "p95": 81.4,
+     "max": 81.4
+    },
+    "exit": {
+     "ms": 504,
+     "n": 6,
+     "p95": 96.3,
+     "max": 96.3
+    },
+    "all": {
+     "n": 46,
+     "p95": 124.6,
+     "max": 1518.3
+    }
+   },
+   {
+    "id": 1,
+    "click": 5204,
+    "leave": 9773,
+    "firstMove": 221,
+    "walk": {
+     "n": 51,
+     "p95": 99.5,
+     "max": 134.5
+    },
+    "enter": {
+     "ms": 492,
+     "n": 6,
+     "p95": 95.7,
+     "max": 95.7
+    },
+    "exit": {
+     "ms": 543,
+     "n": 6,
+     "p95": 118.6,
+     "max": 118.6
+    },
+    "all": {
+     "n": 79,
+     "p95": 99.5,
+     "max": 134.5
+    }
+   },
+   {
+    "id": 0,
+    "click": 11151,
+    "leave": 14044,
+    "firstMove": 194,
+    "walk": {
+     "n": 29,
+     "p95": 106.2,
+     "max": 166.4
+    },
+    "enter": {
+     "ms": 525,
+     "n": 6,
+     "p95": 96.3,
+     "max": 96.3
+    },
+    "exit": {
+     "ms": 565,
+     "n": 6,
+     "p95": 119.9,
+     "max": 119.9
+    },
+    "all": {
+     "n": 58,
+     "p95": 121.9,
+     "max": 490.4
+    }
+   }
+  ],
+  "observedAt": 291.69999998807907,
+  "firstFrame": 209,
+  "startup": {
+   "n": 48,
+   "p95": 208.8,
+   "max": 1516.2
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mode": 3,
+  "n": 3,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 2406,
+    "leave": 4523,
+    "firstMove": 269,
+    "walk": {
+     "n": 31,
+     "p95": 238.2,
+     "max": 1438.1
+    },
+    "enter": {
+     "ms": 517,
+     "n": 8,
+     "p95": 97,
+     "max": 97
+    },
+    "exit": {
+     "ms": 533,
+     "n": 7,
+     "p95": 92.8,
+     "max": 92.8
+    },
+    "all": {
+     "n": 58,
+     "p95": 185.9,
+     "max": 1438.1
+    }
+   },
+   {
+    "id": 1,
+    "click": 5580,
+    "leave": 9606,
+    "firstMove": 197,
+    "walk": {
+     "n": 51,
+     "p95": 99.8,
+     "max": 106.5
+    },
+    "enter": {
+     "ms": 512,
+     "n": 7,
+     "p95": 113.2,
+     "max": 113.2
+    },
+    "exit": {
+     "ms": 494,
+     "n": 7,
+     "p95": 76.1,
+     "max": 76.1
+    },
+    "all": {
+     "n": 81,
+     "p95": 97.2,
+     "max": 113.2
+    }
+   },
+   {
+    "id": 0,
+    "click": 10997,
+    "leave": 13328,
+    "firstMove": 146,
+    "walk": {
+     "n": 27,
+     "p95": 77.9,
+     "max": 88.3
+    },
+    "enter": {
+     "ms": 496,
+     "n": 7,
+     "p95": 106,
+     "max": 106
+    },
+    "exit": {
+     "ms": 514,
+     "n": 8,
+     "p95": 78.2,
+     "max": 78.2
+    },
+    "all": {
+     "n": 61,
+     "p95": 88.3,
+     "max": 445.6
+    }
+   }
+  ],
+  "observedAt": 650.8000000119209,
+  "firstFrame": 555,
+  "startup": {
+   "n": 61,
+   "p95": 153.4,
+   "max": 1367.1
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 2,
+  "n": 3,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 839,
+    "leave": 7380,
+    "firstMove": 1019,
+    "walk": {
+     "n": 17,
+     "p95": 1105.6,
+     "max": 1105.6
+    },
+    "enter": {
+     "ms": 635,
+     "n": 4,
+     "p95": 242.6,
+     "max": 242.6
+    },
+    "exit": {
+     "ms": 609,
+     "n": 4,
+     "p95": 243.3,
+     "max": 243.3
+    },
+    "all": {
+     "n": 36,
+     "p95": 610.1,
+     "max": 1105.6
+    }
+   },
+   {
+    "id": 1,
+    "click": 9061,
+    "leave": 15211,
+    "firstMove": 88,
+    "walk": {
+     "n": 46,
+     "p95": 185.3,
+     "max": 205.5
+    },
+    "enter": {
+     "ms": 515,
+     "n": 5,
+     "p95": 159.7,
+     "max": 159.7
+    },
+    "exit": {
+     "ms": 513,
+     "n": 5,
+     "p95": 202.3,
+     "max": 202.3
+    },
+    "all": {
+     "n": 69,
+     "p95": 185.3,
+     "max": 205.5
+    }
+   },
+   {
+    "id": 0,
+    "click": 16668,
+    "leave": 19855,
+    "firstMove": 85,
+    "walk": {
+     "n": 24,
+     "p95": 152.7,
+     "max": 213.4
+    },
+    "enter": {
+     "ms": 433,
+     "n": 5,
+     "p95": 124.1,
+     "max": 124.1
+    },
+    "exit": {
+     "ms": 503,
+     "n": 5,
+     "p95": 138.4,
+     "max": 138.4
+    },
+    "all": {
+     "n": 49,
+     "p95": 168.9,
+     "max": 294.8
+    }
+   }
+  ],
+  "observedAt": 834.3000000119209,
+  "firstFrame": 563,
+  "startup": {
+   "n": 38,
+   "p95": 1106.7,
+   "max": 1274
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mode": 3,
+  "n": 3,
+  "renderer": "Edge SwiftShader DPR1",
+  "blankReady": false,
+  "trips": [
+   {
+    "id": -1,
+    "click": 2184,
+    "leave": 4303,
+    "firstMove": 101,
+    "walk": {
+     "n": 24,
+     "p95": 163.4,
+     "max": 196.5
+    },
+    "enter": {
+     "ms": 472,
+     "n": 5,
+     "p95": 140,
+     "max": 140
+    },
+    "exit": {
+     "ms": 523,
+     "n": 6,
+     "p95": 105.5,
+     "max": 105.5
+    },
+    "all": {
+     "n": 44,
+     "p95": 140,
+     "max": 196.5
+    }
+   },
+   {
+    "id": 1,
+    "click": 5341,
+    "leave": 9972,
+    "firstMove": 11,
+    "walk": {
+     "n": 46,
+     "p95": 93.8,
+     "max": 121.5
+    },
+    "enter": {
+     "ms": 523,
+     "n": 5,
+     "p95": 165.3,
+     "max": 165.3
+    },
+    "exit": {
+     "ms": 542,
+     "n": 6,
+     "p95": 109.9,
+     "max": 109.9
+    },
+    "all": {
+     "n": 70,
+     "p95": 123.5,
+     "max": 165.3
+    }
+   },
+   {
+    "id": 0,
+    "click": 11436,
+    "leave": 14182,
+    "firstMove": 12,
+    "walk": {
+     "n": 23,
+     "p95": 109.7,
+     "max": 116.7
+    },
+    "enter": {
+     "ms": 455,
+     "n": 5,
+     "p95": 148.1,
+     "max": 148.1
+    },
+    "exit": {
+     "ms": 537,
+     "n": 6,
+     "p95": 101,
+     "max": 101
+    },
+    "all": {
+     "n": 48,
+     "p95": 116.7,
+     "max": 284.4
+    }
+   }
+  ],
+  "observedAt": 365.09999999403954,
+  "firstFrame": 253,
+  "startup": {
+   "n": 46,
+   "p95": 252.9,
+   "max": 1661.2
+  },
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ }
+]

@@ -1,0 +1,117 @@
+{
+  "previous": "db7c71bdb10737bd481b768075c32ece816a016d",
+  "results": [
+    {
+      "spacing": 0.05,
+      "mask": false,
+      "high": false,
+      "before": {
+        "area": 138.93,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 258.3075,
+        "isolated": 1.05
+      },
+      "ratio": 1.8593
+    },
+    {
+      "spacing": 0.05,
+      "mask": false,
+      "high": true,
+      "before": {
+        "area": 138.93,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 252.1025,
+        "isolated": 1.05
+      },
+      "ratio": 1.8146
+    },
+    {
+      "spacing": 0.05,
+      "mask": true,
+      "high": false,
+      "before": {
+        "area": 138.29,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 245.8125,
+        "isolated": 3.69
+      },
+      "ratio": 1.7775
+    },
+    {
+      "spacing": 0.05,
+      "mask": true,
+      "high": true,
+      "before": {
+        "area": 138.29,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 239.6075,
+        "isolated": 3.69
+      },
+      "ratio": 1.7326
+    },
+    {
+      "spacing": 0.025,
+      "mask": false,
+      "high": false,
+      "before": {
+        "area": 139.030625,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 257.7875,
+        "isolated": 1.05
+      },
+      "ratio": 1.8542
+    },
+    {
+      "spacing": 0.025,
+      "mask": false,
+      "high": true,
+      "before": {
+        "area": 139.030625,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 251.47625,
+        "isolated": 1.05
+      },
+      "ratio": 1.8088
+    },
+    {
+      "spacing": 0.025,
+      "mask": true,
+      "high": false,
+      "before": {
+        "area": 138.390625,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 245.644375,
+        "isolated": 3.58
+      },
+      "ratio": 1.775
+    },
+    {
+      "spacing": 0.025,
+      "mask": true,
+      "high": true,
+      "before": {
+        "area": 138.390625,
+        "isolated": 1.05
+      },
+      "after": {
+        "area": 239.333125,
+        "isolated": 3.58
+      },
+      "ratio": 1.7294
+    }
+  ]
+}

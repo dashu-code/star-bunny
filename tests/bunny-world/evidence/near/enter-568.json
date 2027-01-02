@@ -1,0 +1,58 @@
+[
+  {
+    "width": 568,
+    "height": 320,
+    "mode": 2,
+    "trips": [
+      {
+        "point": "garden",
+        "enter": 457,
+        "exit": 496,
+        "step": 0.33599999999999997,
+        "video": null
+      },
+      {
+        "point": "square",
+        "enter": 480,
+        "exit": 497,
+        "step": 0.33599999999999997,
+        "video": null
+      },
+      {
+        "point": "cabin",
+        "enter": 472,
+        "exit": 492,
+        "step": 0.33599999999999997,
+        "video": null
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "mode": 3,
+    "trips": [
+      {
+        "point": "garden",
+        "enter": 504,
+        "exit": 462,
+        "step": 0.3360000000000001,
+        "video": null
+      },
+      {
+        "point": "square",
+        "enter": 477,
+        "exit": 492,
+        "step": 0.2805600000000122,
+        "video": null
+      },
+      {
+        "point": "cabin",
+        "enter": 496,
+        "exit": 463,
+        "step": 0.3360000000000001,
+        "video": null
+      }
+    ]
+  }
+]
