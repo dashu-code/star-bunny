@@ -1,0 +1,17 @@
+{
+ "stage": "first wave: 4 faces clicked as each drawer became ready",
+ "observed": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "shutdown": {
+  "w": 390,
+  "h": 844,
+  "touch": true,
+  "code": null,
+  "signal": null,
+  "ms": 140
+ }
+}

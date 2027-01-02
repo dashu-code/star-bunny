@@ -1,4 +1,5 @@
 // 所有共享接线都发生在临时目录；不装配未公开路线，不用工作盘中的“最新版”猜依赖。
+import {compact} from './compact.mjs';
 import {shore} from './shore.mjs';
 import {league} from './league.mjs';
 import {solo} from './single.mjs';
@@ -78,7 +79,13 @@ export async function assemble(stage='new',{probe=false}={}){
   dir=await dependencies(dir,stage);if(stage!=='matched')hang(dir);
   if(['routes','league','new'].includes(stage)){solo(files(dir));versus(files(dir))}
   if(['league','new'].includes(stage))league(files(dir));
-  if(stage==='new')shore(files(dir));
+  if(stage==='new'){
+   shore(files(dir));compact(files(dir));
+   if(probe){
+    const start='bind();refit.bind();refresh();connect();requestAnimationFrame(frame);';
+    files(dir).edit('entry/party-loop.js',start,'window.__crewLens={get s(){return s},get me(){return me},draw,arkRescue,trailRoutes};'+start);
+   }
+  }
   execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,windowsHide:true});
  }
  return dir;

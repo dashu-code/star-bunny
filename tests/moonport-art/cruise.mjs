@@ -12,6 +12,29 @@ async function park(b){
  const cmd=b.tap(await b.point('#abandon'));await wait(225);await b.cdp('Page.handleJavaScriptDialog',{accept:true});await cmd;
  await b.until(see('#back'));await wait(420);
 }
+async function openFace(b,k){
+ if(await b.run(see('#crewFaces')))await b.click('#crewFaces');
+ const face='#faces button:nth-child('+k+'):enabled';
+ await b.until(see(face));return b.point(face,.5,.5,false);
+}
+async function emote(b,k){await b.tap(await openFace(b,k))}
+// 各席先过原冷却并展开。等四端都可点后同步发，防止操作面板本身的时间差吞掉展示窗口。
+async function wave(each){
+ const points=await each((q,i)=>openFace(q,i+1)),start=performance.now();
+ const timings=await each(async(q,i)=>{await q.tap(points[i]);return Math.round(performance.now()-start)});
+ const seen=await each(async q=>{
+  await q.until('document.querySelectorAll("#emotes b").length===4',1800);
+  const stamp=await q.run(`Array.from(document.querySelectorAll('#emotes b'),el=>[el.dataset.voice,el.textContent.trim(),Math.round(el.getBoundingClientRect().width)])`);
+  return {ms:Math.round(performance.now()-start),stamp};
+ });
+ const n=await each(clearance);console.log('voices',n);save('voices',{timings,seen,n});
+ assert(n.every(x=>x===4));
+ for(const {stamp} of seen){
+  assert.deepEqual(stamp.map(row=>row[0]),['1P','2P','3P','4P']);
+  assert.deepEqual(stamp.map(row=>row[1]),seen[0].stamp.map(row=>row[1]));assert(stamp.every(row=>row[2]>=32));
+ }
+ await each((q,i)=>q.shot('voices-'+i));
+}
 async function demo(){
  const b=await browser(844,390);let place;
  try{
@@ -25,7 +48,7 @@ async function demo(){
    if(i===4){await b.click('#ability');await tap(b,.235,.437);await b.click('#dash');await wait(1560)}
    if(i===5)for(let j=0;j<9;j++){await b.click('#dash',100);await wait(220)}
    if(i===2||i===1){await tap(b,.52,.52,1120);await b.click('#shield');await b.click('#dash');await b.click('#ability');await wait(300)}
-   await b.shot('filled-'+i);await b.click('#faces button:nth-child(3)');await wait(650);await b.shot('reaction-'+i);assert.equal(await clearance(b),1);await wait(751);
+   await b.shot('filled-'+i);await emote(b,3);await wait(650);await b.shot('reaction-'+i);assert.equal(await clearance(b),1);await wait(751);
    await park(b);await b.click('#back');await b.until(home);await wait(573);console.log('return',i);
   }
   save('visits',await stop());
@@ -63,14 +86,19 @@ async function race(){
    await b.key(k,false);
    if(count===1||count===10)await each((q,i)=>q.shot('convoy-'+count+'-'+i));
    if(count%6===3&&await a.run(see('#dash'))){await a.click('#dash');await b.key('KeyE',true);await b.key('KeyE',false)}
-   if(count===4){await d.click('#faces button');await wait(341);await a.shot('fourth-wave');assert.equal(await clearance(a),1)}
-   if(count===8){await each((q,i)=>q.click(`#faces button:nth-child(${i+1})`));await wait(272);const n=await each(clearance);console.log('voices',n);await each((q,i)=>q.shot('voices-'+i));assert(n.every(n=>n===4))}
+   if(count===4){await emote(d,1);await wait(341);await a.shot('fourth-wave');assert.equal(await clearance(a),1)}
+   if(count===8)await wave(each);
   }
   assert(count>3);await all(see('#results:not([hidden])'));await wait(3570);
   const board=await each(q=>q.run(`document.querySelector('#results p').textContent`));assert.equal(new Set(board).size,1);assert.match(board[0],/轨道拉锯/);
   await each((q,i)=>q.shot('score-'+i));const movie=await stop();
   await a.click('#results .cta');await all(see('#lobby:not([hidden])'));await a.click('#back');await a.until(home);
   save('convoy',{count,board,movie,returned:true});
- }finally{link.close();await each(q=>q.close())}
+ }catch(e){console.error('四端实战失败',e);throw e}
+ finally{
+  link.close();const settled=await Promise.allSettled(team.map(q=>q.close()));
+  const errors=settled.filter(v=>v.status==='rejected').map(v=>v.reason);
+  if(errors.length)throw new AggregateError(errors,'回环浏览器未正常退出');
+ }
 }
 if(part!=='room')await demo();if(part!=='local')await race();

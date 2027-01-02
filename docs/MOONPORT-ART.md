@@ -164,3 +164,34 @@ node $q/coast-tools.mjs $d passages check 3
 node $q/coast-tools.mjs $d software check 3
 node $q/tour.mjs $d match
 ```
+
+## 03b · 六款多人实战读得清，转屏能操作（接 8304478786）
+
+横握进入多人，选「轨道拉锯」。先找浅金底的自己，照顶栏本队方向推车；动一下、开盾、展开顶栏发表情。转到竖屏时看场地上方的目标、下方操作带。再试方舟零件架和冷却井，或在星图点时差框再点岔口。表情抽屉不挤主操作，发出、点回场地、暂停及转屏时自动收起。
+
+|屏幕|同机位左旧右新（不同局，内容可随机）|转屏实机与抽屉|方舟同舱四席夹具|场地 CSS 像素 / 最小测得字号|
+|---|---|---|---|---|
+|844 × 390|[六款](../tests/moonport-art/evidence/03b/pair-844.jpg)|[实机](../tests/moonport-art/evidence/03b/rotate-844.jpg) · [表情](../tests/moonport-art/evidence/03b/faces-844.jpg)|[六处](../tests/moonport-art/evidence/03b/crowd-844.jpg)|621 × 342 / 12.42|
+|568 × 320|[旧版留有三款](../tests/moonport-art/evidence/03b/pair-568.jpg)|[实机](../tests/moonport-art/evidence/03b/rotate-568.jpg) · [表情](../tests/moonport-art/evidence/03b/faces-568.jpg)|[六处](../tests/moonport-art/evidence/03b/crowd-568.jpg)|471 × 259 / 12.56|
+|390 × 844|[六款](../tests/moonport-art/evidence/03b/pair-390.jpg)|[实机](../tests/moonport-art/evidence/03b/rotate-390.jpg) · [表情](../tests/moonport-art/evidence/03b/faces-390.jpg)|[六处](../tests/moonport-art/evidence/03b/crowd-390.jpg)|372 × 205 / 12.40|
+|1366 × 768|[六款](../tests/moonport-art/evidence/03b/pair-1366.jpg)|[桌面](../tests/moonport-art/evidence/03b/desk.jpg)|桌面仍用完整操作带|不计入上面三档的最小值|
+
+- 保持 1200 × 660 可点区域等比完整，竖屏并未拉伸地图。把身份、目标、装备或节拍放进可用空间。车边和传核席标避让角色；方舟同舱只在画面上拉开，脚下短线指回原点，最上层绘制房名及作业，不能挡住装件、注水或部件库存。星图的时差、预演与航段信息跟随原选点。见 [桥接层](../src/ui/moonport-art/bridge.js)、[方舟](../src/ui/moonport-art/engineers.js)、[星图](../src/ui/moonport-art/course.js)。仅在 [临时装配](../tests/moonport-art/compact.mjs) 接 `entry/party.list`、`ui/crew-preview.js` 样式和倒计时、`ui/lobby.js` 刷新、`ui/squad.js` HUD、四款新版 `*-view.js`。不更改输入、规则、网络、存档或 CG；`entry/party-loop.js` 的观察入口仅限 fit 单独装配，不进试玩。
+- [36 组测量](../tests/moonport-art/evidence/03b/fit.json)：六场各竖→短横→横，截取真实绘制的一帧，以字体、当前变换和屏幕缩放求 CSS 字号、边界和同排相交；可见主操作中心命中且至少 44 × 44。移动三款实按后验坐标，星图验两次选点，温室和合奏实点按钮。另 18 组为方舟三档各六处四人同点的**瞬时绘制夹具**，查四席、铭牌与遮挡，图是画布原像素，并非自然对局或手机截图。[常规回归](../tests/moonport-art/evidence/03b/touch.json) 八档 48 准备、五档 30 开局，含 1024。原树和隔离树各过 games check、game、game --production、hub、content。
+- [六款原速进退 82.818 秒](../tests/moonport-art/evidence/03b/visits.webm) · [实际局内](../tests/moonport-art/evidence/03b/live.jpg) · [四端轨道 67.161 秒](../tests/moonport-art/evidence/03b/convoy.webm) · [四端表情](../tests/moonport-art/evidence/03b/four-seats.jpg) · [落屏明细](../tests/moonport-art/evidence/03b/voices.json) · [战报](../tests/moonport-art/evidence/03b/score-0.jpg)。同机原开房程序，四个隔离 Edge，67 轮输入，四端均收到四个不同席位表情、同为红队领先终场，片后四端回房、房主回首页。[战报核对](../tests/moonport-art/evidence/03b/convoy.json) · [原速采样](../tests/moonport-art/evidence/03b/scan.json) 803 + 672 帧无近全黑白，后者末段静态战报的采样空隙达 3849 ms，不是 RAF 统计。无实体触屏、异机弱网、真人协作或低端设备保证。
+- 保留[首轮错峰失败](../tests/moonport-art/evidence/03b/missed.json)及[截图](../tests/moonport-art/evidence/03b/missed.jpg)：各端抽屉就绪先后不同，同屏只观测到一枚，失败收尾有一端未获得退出码，不能断言吞发或正常退出。现等全部可点再同时发，验每席文字、宽度与遮挡；关端异常不再吞掉。修复贴顶按钮悬停越界，冷却等待原始 enabled。依赖 #33 同一工具再跑[双端球赛](../tests/moonport-art/evidence/03b/match-tour.json) 26 轮一胜一负；[终版 19 个退出记录](../tests/moonport-art/evidence/03b/closed.json)全部为 0。本机未复现维护端退出 13，未取得其原始日志。
+- [对照](../tests/moonport-art/evidence/03b/crew-time.json)：父提交 `1ca8dca` → 本次，主文件 3,980,927 → 3,997,211 B，独立 AI / 经典不变。844 停录交错各五次 load / 图解码后首回调中位数（ms）：首页 202/331 → 243/386、多人成组 101/143 → 119/153、方舟 109/126 → 128/147、温室 117/137 → 111/149。首页仍只解码五幅，本轮首页实测较慢，不作加速结论。六场各两段运动 RAF 的最高 P95 均为 16.9 ms，最长 33.3 → 33.4 ms。
+
+```powershell
+# $d 为开头的无观察入口装配；$old 为 1ca8dca 同样独立装配，不能拿 routes 代替同画面基线
+$q = 'tests/moonport-art'
+$env:VISUAL_OUT = Join-Path $env:TEMP ('Check03b-' + [guid]::NewGuid())
+$env:BUNNY_CLOSE_LOG = '1'
+node $q/fit.mjs
+node $q/crew.mjs $d $old all current
+node $q/cruise.mjs $d
+node $q/scan.mjs visits convoy
+node $q/crew-time.mjs $d $old --same-art
+node $q/tour.mjs $d match
+node $q/fit-prints.mjs  # 可选再传旧组 crew 的原帧目录，增加左右对照图
+```

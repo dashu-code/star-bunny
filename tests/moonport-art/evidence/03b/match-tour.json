@@ -1,0 +1,13 @@
+{
+ "results": [
+  "lost",
+  "won"
+ ],
+ "hands": 26,
+ "width": 844,
+ "height": 390,
+ "duration": 60411,
+ "frames": 622,
+ "maxGap": 1150,
+ "bytes": 9094932
+}

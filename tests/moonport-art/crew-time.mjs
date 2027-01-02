@@ -20,7 +20,7 @@ try{
   for(const i of [1,0,0,1,0,1,1,0,0,1]){
    await b.goto(file(dirs[i],0,hash));await b.until('!!window.viewStamp');
    const q=await b.run(`({...viewStamp,load:Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)})`);
-   assert.equal(q.n,i?[5,6,1,1][j]:j?0:5,hash);samples.push({hash,i,...q});
+   assert.equal(q.n,i||process.argv.includes('--same-art')?[5,6,1,1][j]:j?0:5,hash);samples.push({hash,i,...q});
   }
  }
  for(const id of [0,1,2,3,4,5])for(const i of [0,1]){

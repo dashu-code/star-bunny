@@ -27,7 +27,7 @@ async function details(b,w){
 async function checkPlay(b,i,w){
  const go=['#dash','#shield','#ability','[data-extra=up]','[data-extra=down]','[data-extra=harvest]'];
  const keys=[3,3,3,5,4,1][i],buttons=i===4?[...go.slice(0,3),go[5]]:go.slice(0,keys);
- for(const selector of [...buttons,'#pause','#field','#faces button:last-child']){
+ for(const selector of [...buttons,'#pause','#field',w<1000?'#crewFaces':'#faces button:last-child']){
   await b.point(selector,.5,.5,false);
   if(buttons.includes(selector)&&w<1000)assert(await b.run(`document.querySelector('${selector}').getBoundingClientRect().height>=43.9`),selector);
  }
@@ -65,7 +65,7 @@ for(const [w,h]of [[844,390],[390,844],[1366,768],[568,320],[667,375],[812,375],
      }
     }
     await shot('desk'+i);
-    if(!full&&!(w===568&&[1,3,4].includes(i)))continue;
+    if(!full&&w!==568&&w!==1024)continue;
     await b.click('#start');await b.until(visible('#arena:not([hidden])'));await wait(3500);await shot('field'+i);
     if(index){const keys=await checkPlay(b,i,w);await shot('motion'+i);rows.push({...at,screen:'match',keys})}
     console.log(stamp,w,i);
@@ -79,6 +79,6 @@ for(const [w,h]of [[844,390],[390,844],[1366,768],[568,320],[667,375],[812,375],
  writeFileSync(join(output,'crew-'+w+'.json'),JSON.stringify(rows.filter(r=>r.w===w),null,1)+'\n');
 }
 if(subset==='all'){
- assert.equal(rows.filter(x=>x.screen==='ready').length,48);assert.equal(rows.filter(x=>x.screen==='match').length,21);
+ assert.equal(rows.filter(x=>x.screen==='ready').length,48);assert.equal(rows.filter(x=>x.screen==='match').length,30);
  writeFileSync(join(output,'touch.json'),JSON.stringify(rows,null,1)+'\n');
 }
