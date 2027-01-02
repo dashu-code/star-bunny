@@ -1,3 +1,35 @@
+# 首入花园专项（8304044654）
+
+在 `e80e380` 上复现并对比。只收敛门口工作量，不改原 passages 脚本、时钟、碰撞、地图、内容或存档。维护端 AMD 的 833 / 750 / 950 ms 并非我方实测；本机 Iris Xe / D3D11 复现的是首入慢帧，不能据此保证 AMD 已通过。
+
+- 从大道去花园，旧版斜穿邮局旁时错误地先建邮局再建花园。现在按终点和门口共同判定；键盘仍看位置和方向。3D 只在玩家已实际走近时构建两翼的静态缓冲，不提前画。所有过门仍从真实进入开始，按 S 立即后退。
+- 1366 的 2D 第一张近景 `drawImage` 调用在原版三次为 49 / 47 / 40.4 ms，第二趟 0.2 / 0.4 / 0.1。新版让动态画布与近景采用一致的 2D 栅格提示，不强制浏览器关闭加速；同样 2592×2106 的近景首张为 14.4 / 13.9 / 14.3，第二趟 11.8 / 12.2 / 12。代价是重复绘制不再接近零，故同时核对其余站点、两次进出和长帧。测的是 API 调用墙钟，不等于 GPU 完成时间。保留画面内全部物件，剔除完全在外的动态装饰；花色色块用描边和星标标选中，保留焦点环。
+- 计时与诊断分开。[记录](evidence/first-garden/) 中 `iris/soft` 为原 passages，`door-` 为另开进程、只给测试临时 HTML 插入成对计时标记的同门往返。`before` 是旧版双尺寸 2D；`a` 为试过的加速近景方案（软件 1366 首进一次 784 ms、帧隙 436 ms，未采用）；`b` 为本次提交。无录屏、预走、跳帧、改时钟或预等空白页。新旧各配置均独立跑 3 次，DPR 1、新进程、新配置。
+
+|原 passages|首次点击到首次位移 ms|三站进出 ms|分段最高 P95 ms|过门最长帧隙 ms|
+|---|---:|---:|---:|---:|
+|旧 Iris 844 2D|231–272|465–469|50.3|73.1|
+|旧 Iris 1366 2D|11–200|466–469|72.9|92.2|
+|新 Iris 844 2D|174–203|465–468|18.4|37.6|
+|新 Iris 1366 2D|11–111|465–471|32.7|39.4|
+|新 Iris 844 3D|48–56|465–467|37.5|30.6|
+|新 Iris 1366 3D|12–20|466–468|18.3|32.8|
+
+旧硬件 6/54 段 P95 >50，新硬件 0/108，72 次进出均在 390–730、门内无 >200。并非全程零卡顿：1366 3D 走到门前仍有 292.1 ms 孤帧。SwiftShader 仅验证原过门时间（72/72，427–635 ms），门内最大间隔 243.3 ms、首移最慢 1840 ms，不能算硬件达标。`door-` 另列点击、首移、建图（含地点、尺寸、调用和整帧）、首次混合、步行、入门、回街、再入；Iris 24 次进出最大帧隙 39.6 ms。`turn.json` 和 `gate-*.jpg` 为另开的双视角、双尺寸实按，在首进半途退至大道后再次走入。未测 AMD 实机、真实手机、多机。
+
+```powershell
+node tools/build.mjs
+$t = 'tests/bunny-world'
+node "$t/passages.mjs" current hardware.json 3 844-2,844-3,1366-2,1366-3 --native
+node "$t/passages.mjs" current software.json 3
+node "$t/garden-entry.mjs" current both.json 3 844-2,1366-2 --native
+node "$t/garden-entry.mjs" current both-soft.json 3
+node "$t/garden-turn.mjs" . --native
+node --test --test-concurrency=1 (Get-ChildItem "$t/*.test.mjs").FullName
+```
+
+对照只将 `current` 换成相应旧版独立构建 HTML 路径。单独复跑 AMD 用原 `passages.mjs current amd.json 3 1366-2 --native`。快照断言只核对随附数据，不代替浏览器复跑。
+
 # 首次过门返工（8279393818）
 
 `a31ab20` 对本次提交，同一台机器 Windows、Edge、DPR 1，无录制/截图/预走/时钟替换。每一档单独起 3 个新进程和临时配置，打开原试玩页，依次点花园→大道→小屋→大道→广场→大道。桌面鼠标、横屏触控模拟；3D 在首次呈现后点「3D」，不跳过默认 2D 首次建图。每一列是 12 次冷启动，共 72 段过门。原始记录：[软件旧](evidence/passages/soft-base.json) / [新](evidence/passages/soft-new.json) · [硬件旧](evidence/passages/iris-base.json) / [新](evidence/passages/iris-new.json)。

@@ -546,6 +546,14 @@ const lamps=[[-3,0],[3,0],[-9.8,1.3],[9.9,1.3],[-4,4.6],[4,4.6]];
 const tau=Math.PI*2;
 // 镜头只属于本次挂载。不要向 home 塞帧计时、门锁或画面状态。
 function doorway(s){return inGarden(s)?-1:square(s)?0:inside(s)?1:null;}
+// 沿街斜穿广场边缘不代表要进邮局。导航只认终点对应的门，键盘仍按当前位置预备。
+// 此提示只用于静态绘制；实际进出仍由 stepLens 判定。
+function approach(s,dz,goal){
+  if(!(dz<0&&s.z>0&&s.z<1.48))return null;
+  const spot=Math.round(s.x/7)||0;
+  if(Math.abs(spot)>1||Math.abs(s.x-7*spot)>=2.7)return null;
+  return !goal||doorway({x:goal[0],z:goal[1]})===spot?spot:null;
+}
 function lensAt(s){const site=doorway(s);return {site,enter:site!==null,amount:site===null?0:1};}
 function stepLens(lens,s,delta,reduced=false){
   const before=lens.amount,place=doorway(s);
@@ -675,8 +683,9 @@ export default function mount({root,store}) {
     .bw .strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-height:44px}
     .bw .garden{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
     .bw .colors{background:#0c192e;padding:4px;border-radius:28px;gap:4px}
-    .bw .swatch{background:var(--tone);min-width:34px;min-height:34px;padding:0;border-radius:50%;border:4px solid #0c192e;box-shadow:inset 0 -5px #12103224}
-    .bw .swatch[aria-pressed=true]{outline:2px solid white;outline-offset:-2px;background:var(--tone);border-color:#0c192e}
+    /* 首次进园时不叠加五枚圆形内阴影、外轮廓和厚描边。选中色仍有白圈和星标。 */
+    .bw .swatch{background:var(--tone);min-width:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid #0c192e}
+    .bw .swatch[aria-pressed=true]{background:var(--tone);border-color:white}
     .bw .swatch[aria-pressed=true]:after{content:'✦';color:#161734;font-size:18px}.bw .swatch:focus-visible{box-shadow:0 0 0 3px #ffda84}
     .bw .plots{position:absolute;bottom:calc(100% + 6px);right:8px;display:grid;grid-template-columns:repeat(5,39px);touch-action:none;gap:4px;background:#101e35f2;border:1px solid #517899;padding:8px;border-radius:14px;box-shadow:0 8px 24px #12214550}
     .bw .plots button{font-size:21px;padding:0;line-height:1;color:var(--tone);touch-action:none}.bw .plots button.current{border-color:#fff5a3}
@@ -783,7 +792,9 @@ export default function mount({root,store}) {
     <span class="help" aria-live="polite"></span>
   </div>`;
   const $=q=>root.querySelector(q), all=q=>[...root.querySelectorAll(q)];
-  const canvas=$('.ink'),ctx=canvas.getContext('2d'),sky=$('.sky'),space=$('.space'),view=$('.view');
+  // 2D 动态层与高分近景保持同一栅格路径，避免进门首帧把整张花田从 CPU 传给 GPU。
+  // 不禁用浏览器加速：天空/岛屿沿用原路径，3D 的 space 仍为独立 WebGL 画布。
+  const canvas=$('.ink'),ctx=canvas.getContext('2d',{willReadFrequently:true}),sky=$('.sky'),space=$('.space'),view=$('.view');
   let width=0,height=0,pixel=1,gl=null,dirty=true,changed=true,stopped=false,raf=0,saveTimer=0;
   let chart=false,chartCam=null;
   const lens=lensAt(s);
@@ -1545,12 +1556,11 @@ export default function mount({root,store}) {
     if(!detail||detail.spot!==spot||detail.u!==u){
       const plate=document.createElement('canvas');plate.width=16*u;plate.height=13*u;
       const project=(x,z)=>[(8+x-center)*u,(8+.64*z)*u];
-      // 进门时只绘一次的静态近景，避免大量小路径挤占切镜帧。主画布仍走默认加速。
       drawGarden(plate.getContext('2d',{willReadFrequently:true}),{project,scale:u,local:spot},s,0,true);
       detail={spot:spot,u,plate};
     }
   }
-  function drawFlat(cam,hop,dzTowardDoor=false){
+  function drawFlat(cam,hop,upcoming=null){
     const k=Math.min(96,Math.ceil(1.74*pixel*camera({...s,x:0,z:2},width,height).scale));
     if(!island||island.width!==36*k){
       island=document.createElement('canvas');island.width=36*k;island.height=20*k;
@@ -1570,10 +1580,7 @@ export default function mount({root,store}) {
     ctx.fillStyle=mist;ctx.fillRect(0,seaStart-1.94*cam.scale,width,1.94*cam.scale);
     // 带方向走近门洞时才烘焙下一块近景，避开双层缩放和透明混合同时开始的那一帧。
     // 不等图片、不拦反向输入。旧档在室内、直接跳视口和缩放仍由下方同步兜底。
-    if(!cam.zoomIn&&cam.spot===null&&s.z>0&&s.z<1.48&&dzTowardDoor){
-      const spot=Math.round(s.x/7);
-      if(Math.abs(spot)<=1&&Math.abs(s.x-7*spot)<2.7)prepareDetail(spot);
-    }
+    if(upcoming!==null)prepareDetail(upcoming);
     if(cam.zoomIn!==1)ctx.drawImage(island,x-18*cam.scale,z-8*cam.scale,36*cam.scale,20*cam.scale);
     if(cam.zoomIn){
       prepareDetail(cam.spot);
@@ -1646,8 +1653,9 @@ export default function mount({root,store}) {
       ctx.clearRect(0,0,width,height);
       if(chart)overview();
       else{
-        if(s.mode===3){if(!overlayOnly)gl.draw(cam,s,changed,hop);}
-        else drawFlat(cam,hop,dz<0);
+        const upcoming=cam.spot===null?approach(s,dz,path.at(-1)||target):null;
+        if(s.mode===3){if(!overlayOnly)gl.draw(cam,s,changed,hop,upcoming);}
+        else drawFlat(cam,hop,upcoming);
         if(s.z>1.8)drift(ctx,cam,s);
         if(s.z>6.5)tideDetails(ctx,cam,s);
         marker(ctx,cam,s,path.at(-1)||target,planner,chosen,preview);
@@ -1872,6 +1880,12 @@ function drawGarden(c,cam,s,hop,background,canopy){
   // 邮政信箱与门前的绣球花带，保留花圃的可编辑空间。
   const layers=[];let drawPlayer;
   function add(x,z,fn,size=1){
+    // 近景推镜仍会遍历全岛。只剔除画面外的动态装饰，不处理静态图集、地图和玩家。
+    // 以落脚点向上留两倍余量，覆盖树冠、帆与灯柱；与交互、排序无关。
+    if(!background&&cam.w){
+      const [a,b]=project(x,z),pad=3.3*k*size;
+      if(a<-pad||a>cam.w+pad||b<-pad||b>cam.h+pad*2)return;
+    }
     const dist=Math.abs(x-7*(cam.local??cam.spot??0)),outside=dist>2.73||z>1.7;
     if((close&&outside)||(!background&&cam.zoomIn===1&&outside))return;
     layers.push({z,draw:()=>{c.save();if(!background&&outside&&cam.zoomIn)c.globalAlpha*=1-cam.zoomIn;sprite(x,z,fn,size);c.restore();}});
@@ -3218,7 +3232,13 @@ function makeSpace(canvas){
   const limit=g.getUniformLocation(program,'limit');
   const batches=[],spans=[],objects=layers.map(()=>g.createBuffer()),count=[],opacity=g.getUniformLocation(program,'opacity');
   let decor='',pose='',garden='',bay='',craft='',sail=-1;
-  function draw(c,s,changed,hop){
+  function upload(i,s,nextSail){
+    const name=layers[i],actor=name==='actor',data=mesh(s,actor,name,nextSail);
+    count[i]=data.length/6;
+    if(!actor&&!name.startsWith('fish')&&name!=='ship')batches[i]=sceneryRuns(data);
+    g.bufferData(g.ARRAY_BUFFER,data,name==='flowers'||name==='room'?g.DYNAMIC_DRAW:g.STATIC_DRAW);
+  }
+  function draw(c,s,changed,hop,upcoming){
     g.viewport(0,0,canvas.width,canvas.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
     g.uniform4f(view,c.sn,c.cs,c.sp,c.cp);g.uniform4f(cam,c.cx,c.cz,c.dist,0);
     const projection=k=>g.uniform4f(screen,2*c.focus/c.w,2*c.focus/c.h,1-2*c.mid/c.h,k);
@@ -3238,7 +3258,13 @@ function makeSpace(canvas){
         return;
       }
       if(fish&&(!c.ocean||s.z<4||s.x>5))return;
-      if(scene&&name!=='nook'+c.spot)return;
+      if(scene&&name!=='nook'+c.spot){
+        // 花园两翼约两万三角形，仅走近该门且缓冲为空才上传。镜头开始前绝不提交绘制。
+        if(upcoming===-1&&name==='nook-1'&&count[i]===undefined){
+          g.bindBuffer(g.ARRAY_BUFFER,buffer);upload(i,s,nextSail);
+        }
+        return;
+      }
       const alpha=scene?c.zoomIn:name==='cover'?(1-reveal(s))*(1-c.zoomIn):1;
       if(alpha<=0||(name==='ship'&&!c.ship))return;
       if(c.zoomIn===1&&(name==='bay'||name==='ship')){
@@ -3250,9 +3276,7 @@ function makeSpace(canvas){
       if(bounds)g.uniform4f(limit,...bounds);else g.uniform4f(limit,0,0,0,0);
       g.bindBuffer(g.ARRAY_BUFFER,buffer);
       if(count[i]===undefined||(name==='craft'&&craft!==nextCraft)||(name==='bay'&&bay!==nextBay)||(name==='ship'&&sail!==nextSail)||(actor&&nextPose!==pose)||(name==='flowers'&&garden!==nextGarden)||(name==='room'&&decor!==nextRoom)){
-        const data=mesh(s,actor,name,nextSail);count[i]=data.length/6;
-        if(!actor&&!fish&&name!=='ship')batches[i]=sceneryRuns(data);
-        g.bufferData(g.ARRAY_BUFFER,data,name==='flowers'||name==='room'?g.DYNAMIC_DRAW:g.STATIC_DRAW);
+        upload(i,s,nextSail);
       }
       if(!count[i])return;
       locations.forEach((n,j)=>{g.enableVertexAttribArray(n);g.vertexAttribPointer(n,3,g.FLOAT,false,24,j*12);});
