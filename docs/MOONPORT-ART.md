@@ -101,3 +101,32 @@ node tests/moonport-art/speed.mjs $d
 node tests/moonport-art/print.mjs (Join-Path $env:VISUAL_OUT 'single') single
 node tests/moonport-art/print.mjs (Join-Path $env:VISUAL_OUT 'duel') versus
 ```
+
+## 03 · 多人六站 / 场内与手册
+
+[六图](../tests/moonport-art/evidence/03/plates.jpg) · [原件](../src/ui/moonport-art/plates) · [绘制源](../src/ui/moonport-art/league.mjs) · [844 横屏入口](../tests/moonport-art/evidence/03/crew-shelf-844.jpg) · [同机位去字](../tests/moonport-art/evidence/03/crew-plain-844.jpg) · [触控手册](../tests/moonport-art/evidence/03/sheet-844.jpg) · [六场操作](../tests/moonport-art/evidence/03/six.jpg)
+
+从首页的多人入口选一站，本机练习可点 AI 补位。横屏靠右按技能，左边按场内移动；星图先选航标再预演，花市点格子换种，合奏可直接点场地。退出练习请长按暂停再确认。与第 02 组 `routes` 对照，以下每对左旧右新，拍摄时间相对开场固定，状态随实际输入、AI 而变。
+
+|机位|选关与准备|方舟、轨道、过载|星图、温室、合奏|
+|---|---|---|---|
+|844×390|[六站](../tests/moonport-art/evidence/03/counter-844.jpg)|[动线](../tests/moonport-art/evidence/03/fields-0-844.jpg)|[合作](../tests/moonport-art/evidence/03/fields-1-844.jpg)|
+|1366×768|[六站](../tests/moonport-art/evidence/03/counter-1366.jpg)|[动线](../tests/moonport-art/evidence/03/fields-0-1366.jpg)|[合作](../tests/moonport-art/evidence/03/fields-1-1366.jpg)|
+|390×844|[六站](../tests/moonport-art/evidence/03/counter-390.jpg)|[动线](../tests/moonport-art/evidence/03/fields-0-390.jpg)|[合作](../tests/moonport-art/evidence/03/fields-1-390.jpg)|
+
+- [隔离接线](../tests/moonport-art/league.mjs)：只在临时副本操作。`entry/main.js` 共用六张 608×323 WebP（314,446 B，逐张比对构建后仅内联一次）。`ui/main.html` 与主页入口在路由未确定时先显示信封，避免导航闪出双人模板。`ui/hub.js`、`ui/art-direction/port.js` 和 `ui/handbook.js` 接图、标题和 #31 原四款说明，去掉过期的限时冲分提示。`entry/party.list`、`ui/party-input.js`、`ui/crew-preview.js`、`ui/lobby.js`、`ui/guards.js` 接准备图、按设备提示、返回、表情与窄屏侧栏。默认仅解码当前准备图，展开时才读同组另外两张；坏图仍能进入。
+- [场景绘制](../src/ui/moonport-art/teamwork.js)：`ui/squad.js`、`characters/party.js` 和四个 `*-view.js`。方舟六舱有叶轮、散热、设备和管线；轨道用实际曲线与 126 占圈标出推车，沿路提示车位与两队终点；过载显示六轮、持核锁定和眩晕。星图用双船与航标，花市用分格木箱和天气，合奏用锤落拍和接力。静态底板按当前场景复用，动态动作读原状态；不接管游戏时钟、碰撞、物品、轮次或 #30 演出。
+- [入口→六次实玩→退出→返回 82.755 s](../tests/moonport-art/evidence/03/visits.webm)：844×390，按方舟、星图、温室、合奏、过载、轨道顺序操作，含 AI、表情与长按暂停。首录时表情压在舱名和第一声部上，改成实战利用顶栏空间，短屏多发用席标，赛后仍回原层。[六场发表情](../tests/moonport-art/evidence/03/signals.jpg) / [合奏图](../tests/moonport-art/evidence/03/reaction-5.jpg)。[八尺寸触达记录](../tests/moonport-art/evidence/03/touch.json)：48 个准备页、三种主视窗全六款和 568 横屏三款实战，共 21 次操作；另核触屏提示、手册、图损坏回退和双人模板可见性。未做真人盲评。
+- [四端](../tests/moonport-art/evidence/03/four.jpg) · [同发四表情](../tests/moonport-art/evidence/03/voices-0.jpg) · [战报](../tests/moonport-art/evidence/03/score-0.jpg) · [轨道完整开场至战报 67.123 s](../tests/moonport-art/evidence/03/convoy.webm)：Windows 本机 `room.cs`，四个独立 Edge 临时配置，无 AI；844 横屏房主、1366 键鼠、667 横屏、390 竖屏分别选皮肤并准备。实战四端各收到四个表情且不压场地和按钮，四端均为红队领先终场。为免拍入邀请信息，四端视频不录准备和退回，片尾后另点战报、检查全员回房、房主点回首页。[四端结果](../tests/moonport-art/evidence/03/convoy.json) · [单机片信息](../tests/moonport-art/evidence/03/visits.json) · [扫帧](../tests/moonport-art/evidence/03/scan.json)。原时间戳，784 + 540 张采样没有近全白/全黑；不代表无丢帧。指尖为浏览器触控模拟，不是实体手机、跨机、弱网或人工对战测试。
+- [第一轮](../tests/moonport-art/evidence/03/crew-time-first.json) / [独立重测](../tests/moonport-art/evidence/03/crew-time.json)：第 02 → 03 组主文件 3,501,755 → 3,958,439 B，AI 940,208 → 940,397 B，经典 370,377 → 370,477 B。844 横屏，停录交替各五次，重测 load / 图解码后首回调中位数（ms）：首页 123/200 → 108/166，多人 124/127 → 109/121，方舟 116/117 → 122/140，温室 112/112 → 121/145。首页仍只解码 5 图。首轮首页 108/186 → 130/207，准备图有成本，不能推断加速。每场开局后两段运动 RAF，首轮轨道 P95 峰值 66.7 → 50.1 ms，单帧最大 83.5 → 66.7 ms；同一构建再跑六场，P95 峰值 16.9 → 16.9 ms，单帧最大 83.1 → 33.2 ms。不删首轮异常，尚未定位偶发尖峰，不能保证低端设备帧率。
+- 原树与装配各过 `tools/games.mjs check`、`tests/game.mjs`、`tests/game.mjs --production`、`tests/content.mjs`、`tests/hub.mjs`。单独复现使用本说明开头的 `$d`，不要并行录屏和采样。
+
+```powershell
+$env:VISUAL_OUT = Join-Path $env:TEMP ('Check03-' + [guid]::NewGuid())
+node tests/moonport-art/crew.mjs $d
+node tests/moonport-art/cruise.mjs $d
+node tests/moonport-art/crew-prints.mjs
+node tests/moonport-art/scan.mjs visits convoy
+node tests/moonport-art/crew-time.mjs $d
+node tests/moonport-art/print.mjs (Join-Path $env:VISUAL_OUT 'league') league
+```

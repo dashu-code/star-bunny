@@ -1,0 +1,5 @@
+/* 页面初始解析时只有双人模板。其它页面会在同一轮脚本中卸下首个 style。 */
+html[data-port-loading]{background:radial-gradient(ellipse at 50% 40%,#203e50,#102737 68%)}
+html[data-port-loading] body{background:none!important}
+html[data-port-loading] body>main{visibility:hidden}
+html[data-port-loading]:before{content:'';position:fixed;left:50%;top:50%;width:52px;height:36px;transform:translate(-50%,-50%) rotate(-9deg);border-radius:5px;border:3px solid #f3c280;box-shadow:0 4px #081f2b;background:linear-gradient(36deg,transparent 48%,#f3c280 49% 55%,transparent 56%) left top/51% 62% no-repeat,linear-gradient(-36deg,transparent 48%,#f3c280 49% 55%,transparent 56%) right top/51% 62% no-repeat,#294f5c}

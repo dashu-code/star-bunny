@@ -1,4 +1,5 @@
 // 所有共享接线都发生在临时目录；不装配未公开路线，不用工作盘中的“最新版”猜依赖。
+import {league} from './league.mjs';
 import {solo} from './single.mjs';
 import {versus} from './versus.mjs';
 import {root,extract,load} from './source.mjs';
@@ -68,13 +69,14 @@ function hang(dir){
  style('ui/moonport-art/home.css');
 }
 export async function assemble(stage='new',{probe=false}={}){
- if(!['old','prev','pilot','matched','cards','new'].includes(stage))throw Error('未知对照版本');
+ if(!['old','prev','pilot','matched','cards','routes','new'].includes(stage))throw Error('未知对照版本');
  const source=base();extract(source,'base','src','tools','tests','examples','兔兔对战','VERSION','relay');
  extract(source,stage==='prev'?'prev':'pilot','src/ui/art-direction','tests/art-direction/assemble.mjs');
  let dir=(await load(source,'tests/art-direction/assemble.mjs')).assemble({old:stage==='old',probe});
- if(['new','cards','matched'].includes(stage)){
+ if(['new','routes','cards','matched'].includes(stage)){
   dir=await dependencies(dir);if(stage!=='matched')hang(dir);
-  if(stage==='new'){solo(files(dir));versus(files(dir))}
+  if(['routes','new'].includes(stage)){solo(files(dir));versus(files(dir))}
+  if(stage==='new')league(files(dir));
   execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,windowsHide:true});
  }
  return dir;
