@@ -23,6 +23,21 @@ function prose(text){
  return text.replace(/```[^]*?(?:```|(?![^]))|`[^`\n]*`|^\s*>.*$|“[^”]*”|「[^」]*」|『[^』]*』|"[^"\n]*"/gm,' ').replaceAll('**','').trim();
 }
 const inactive=/(?:暂不|不(?:是|用|要|必|再|算|需|请|申请|送审)|尚未|无需|未到|后再|计划|打算|准备|稍后|示例|例如|如果|未送审|暂未|尚不|以后|将会|先不|下次)/;
+// 「复测」也可能是自测、环境检查或试探，不把它直接加进通用送审动词。
+// 只兼容相邻的两个陈述：本稿明确交付/已核新头 → 指定本轮或具体批次复测。
+function deliveredRetest(body){
+ if(/(?:暂不|未|不算|不是|并非|尚未|还没|无需|以后再)(?:正式|阶段)?(?:送审|提审)|是否送审/.test(body))return false;
+ const parts=body.split(/[，,。；;！\n]+/).map(s=>s.trim());
+ for(let i=1;i<parts.length;i++){
+  const delivery=parts[i-1],goal=parts[i];
+  if(!/(?:已核新头(?:\s+[0-9a-f]{7,40})?|已交付(?:本轮|本批|本组|本阶段))$/i.test(delivery))continue;
+  const context=(parts[i-2]||'')+'，'+delivery;
+  if(inactive.test(context)||/拟|假设|演示|引用|上次|此前|否认|并非|并不/.test(context))continue;
+  if(!/^请(?:维护端|负责人)?复测(?:本轮|本批|本组|本阶段|(?:前|第)[一二两三四五六七八九十\d]+(?:站|轮|组|关|星|批|章))/.test(goal))continue;
+  if(!/工具|环境|连通|是否|后再|再决定|示例|暂不|以后|可用|脚本|[?？]/.test(goal))return true;
+ }
+ return false;
+}
 function request(text){
  const body=prose(text);
  if(/^阻塞\s*[:：]/.test(body))return 'blocked';
@@ -37,7 +52,7 @@ function request(text){
   if(/^(?:暂未|未|没有|不|尚未|还没)(?:实际)?(?:送审|提交|申请复验)/.test(object))continue;
   return match===ask?'ask':'draft';
  }
- return '';
+ return deliveredRetest(body)?'draft':'';
 }
 // 维护端 note 不改历史意见、正式状态和并行号。仅新要求使旧的“可交”暂不可沿用。
 function supplement(text){

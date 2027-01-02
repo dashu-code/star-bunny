@@ -41,6 +41,13 @@ export async function isolated(source,work){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [source,state,step]=process.argv.slice(2);
  try{await isolated(source,read=>{
+  if(step.startsWith('retest-')){
+   const i=+step.slice(7),rows=[...fixture(),event(7,'orchard','progress',2,'dev','首稿已送审。')];
+   if(i>=1)rows.push(line(8,'lead','<!-- bunny-stage-review-v1 orchard 7 revise -->\n补单人回归。'));
+   if(i>=2)rows.push(event(9,'orchard','progress',7,'dev','接阶段退修，已核新头 abcdef1，请复测前两站。'));
+   if(i>=3)rows.push(line(10,'lead','<!-- bunny-stage-review-v1 orchard 9 advance -->\n继续下一组。'));
+   process.exitCode=processRound({state,action:['start','check','check','end'][i],fetch:()=>read(rows)});return;
+  }
   if(step.startsWith('stage-')){
    const i=+step.slice(6),rows=[...fixture(),event(7,'orchard','progress',2,'dev','待复验：本轮已交两颗卫星。')];
    if(i>=1)rows.push(line(8,'lead','<!-- bunny-stage-review-v1 orchard 7 advance -->\n请继续下一组。'));

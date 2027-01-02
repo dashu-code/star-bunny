@@ -167,6 +167,30 @@ await isolated(source,async read=>{
   assert.throws(()=>read([...stuck,accept]));
   result([...stuck,event(8,'orchard','progress',7,'dev','已解除阻塞，继续制作。')],'orchard 开发可办·正式开发');
  });
+ await test('已交版本后请求定向复测是新稿；退修→核头→复测→阶段意见，正式号不变',()=>{
+  const first=progress('请阶段复验首批。'),revise=stage(8,7,'补上单人测试。','orchard','revise');
+  for(const text of ['接退修，隔离渠道已核新头 abcdef1，请复测前两站单人平衡。仅阶段回报。','已交付本轮， 请维护端复测本轮。','已核新头 `fedcba9`。请负责人复测本组准备页。']){
+   const rows=[...first,revise,event(9,'orchard','progress',7,'dev',text)];
+   result(rows,'orchard 等维护·阶段待复验');
+   assert.throws(()=>read([...rows,stage(10,7,'旧稿','orchard')]));
+   const next=[...rows,stage(10,9,'请继续下一组。','orchard')];
+   result(next,'orchard 开发可办·阶段通过可继续');
+   assert.deepEqual([read(next).items[0].last,read(next).items[0].reviewed],[9,9]);
+   assert.throws(()=>read([...next,stage(11,9,'重复','orchard')]));
+  }
+ });
+ await test('复测不能泛化为送审：无交付、工具、计划、引用、自测、延后决定都拒绝阶段通过',()=>{
+  for(const text of ['请复测前两站。','已核新头 abcdef1，我方复测前两站。','已核新头 abcdef1，请复测工具是否可用。',
+   '已核新头 abcdef1，请复测后再决定是否送审。','已核新头 abcdef1，请复测本轮后再决定是否送审。',
+   '已核新头 abcdef1，不要请维护端复测本轮。','之前拟写的例子：已核新头 abcdef1，请复测前两站。','已核新头 abcdef1，请复测本轮？','已核新头 abcdef1，请复测本轮吗？','示例，已核新头 abcdef1，请复测本轮。','已核新头 abcdef1，请复测。','已核新头 abcdef1，请复测本轮，这不是送审。','尚未交付本轮，请复测本轮。',
+   '示例：已核新头 abcdef1，请复测本轮。','已核新头 abcdef1，计划请负责人复测本轮。','已核新头 abcdef1。> 请复测本轮。',
+   '> 已核新头 abcdef1，请复测本轮。','已核新头 abcdef1。\n`请复测本轮`','已核新头 abcdef1，请复测本轮工具是否可用。',
+   '已核新头 abcdef1，请复测本轮。暂不送审。','已核新头 abcdef1，先看效果。请复测本轮。']){
+   const rows=progress(text);result(rows,'orchard 开发可办·正式开发');assert.throws(()=>read([...rows,accept]),/并行链异常 8/,text);
+  }
+  const tip=progress('已核新头 abcdef1，请维护端答复本轮范围。');result(tip,'orchard 等维护·进展待答');
+  const plain=[...fixture(),line(7,'dev','已核新头 abcdef1，请复测本轮。')];result(plain,'orchard 开发可办·正式开发');assert.throws(()=>read([...plain,accept]));
+ });
  await test('补充要求先核对，单纯已读不冲意见，不能重复 advance 或改游标',()=>{
   const note=(text,id=15)=>line(id,'lead','<!-- bunny-parallel-note-v1 ring 3 12 -->\n'+text);
   for(const text of ['已读，保持原意见。','仅确认收到。','已收到，不用补测。','引用：`补充要求：增加一项。`'])result([...fixture(2),note(text)],'ring 开发可办·待正式交付');
@@ -192,6 +216,14 @@ await test('四个独立进程沿同一清单：待复验→收到意见→继�
  for(const [i,expect] of ['等维护·阶段待复验','开发可办·阶段通过可继续','开发可办·阶段通过可继续','等维护·阶段待复验'].entries()){
   const p=spawnSync(process.execPath,[fileURLToPath(new URL('fixture.mjs',import.meta.url)),source,state,'stage-'+i],{windowsHide:true,encoding:'utf8',timeout:25000});
   assert.equal(p.status,i===3?2:0,p.stderr);assert(p.stdout.includes('orchard '+expect+' 正式:working@'+[7,7,9,10][i]),p.stdout);
+  if(i===3)assert(p.stdout.includes('部分完成：'));
+ }
+});
+await test('独立进程退修重交：定向复测等意见，允许新稿通过但不会宣布收工',()=>{
+ const state=join(mkdtempSync(join(tmpdir(),'Round-retest-')),'round');
+ for(const [i,expect] of ['等维护·阶段待复验','开发可办·阶段退修','等维护·阶段待复验','开发可办·阶段通过可继续'].entries()){
+  const p=spawnSync(process.execPath,[fileURLToPath(new URL('fixture.mjs',import.meta.url)),source,state,'retest-'+i],{windowsHide:true,encoding:'utf8',timeout:25000});
+  assert.equal(p.status,i===3?2:0,p.stderr);assert(p.stdout.includes('orchard '+expect+' 正式:working@'+[7,7,9,9][i]),p.stdout);
   if(i===3)assert(p.stdout.includes('部分完成：'));
  }
 });
