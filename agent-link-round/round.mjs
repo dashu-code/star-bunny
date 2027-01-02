@@ -21,11 +21,15 @@ function classify(t,busy){
  if(closed(t))return t.status==='done'?'正式验收':'已取消';
  if(t.status==='review')return '等维护·正式待验';
  if(t.status==='blocked')return '等维护·正式待答';
- if(t.status==='working')return '开发可办·正式开发';
- if(t.blocked)return '阻塞·需说明';
- if(t.stage==='advance')return busy?'阻塞·正式领取窗口':'开发可办·待正式交付';
+ if(t.status==='working'){
+  if(t.pending==='draft')return '等维护·阶段待复验';
+  if(t.pending==='ask')return '等维护·进展待答';
+  return t.stage==='revise'?'开发可办·阶段退修':t.stage==='advance'?'开发可办·阶段通过可继续':'开发可办·正式开发';
+ }
  if(t.pending==='draft')return '等维护·草稿待复验';
  if(t.pending==='ask')return '等维护·并行待答';
+ if(t.blocked)return '阻塞·需说明';
+ if(t.stage==='advance')return t.scope==='group'?'开发可办·分组通过可继续':busy?'阻塞·正式领取窗口':'开发可办·待正式交付';
  if(t.phase)return '开发可办·实名并行';
  return busy?'阻塞·核对并行授权':'开发可办·待认领';
 }

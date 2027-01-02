@@ -1,5 +1,5 @@
 // 只在测试进程里向真实只读 load 提供内存夹具。使用公开工具自带的两角色映射，不把账号或原始数据写进夹具和录像。
-import {execFileSync} from 'node:child_process';
+
 import {withReplay,repo,issue} from '../../agent-link-round/source.mjs';
 import {collect} from '../../agent-link-round/reconcile.mjs';
 import {processRound} from '../../agent-link-round/round.mjs';
@@ -20,8 +20,7 @@ export function fixture(step=0){
  return list;
 }
 export async function isolated(source,work){
- return withReplay(source,load=>{
-  const raw=execFileSync('git',['-C',source,'cat-file','blob','bf0a12b582d545d0d52c4a26dfbd03192e187f93'],{encoding:'utf8',windowsHide:true});
+ return withReplay(source,(load,raw)=>{
   const id={lead:+raw.match(/(\d+), 'lead'/)[1],dev:+raw.match(/(\d+), 'dev'/)[1],stranger:77};
   const board=+raw.match(/issue.id !== (\d+)/)[1];
   const read=(list,opt={})=>{
@@ -42,6 +41,13 @@ export async function isolated(source,work){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [source,state,step]=process.argv.slice(2);
  try{await isolated(source,read=>{
+  if(step.startsWith('repeat-')){
+   const i=+step.slice(7),rows=fixture(2);
+   if(i>=1)rows.push(parallel(15,'ring',3,12,'draft'));
+   if(i>=2)rows.push(parallel(16,'ring',3,15,'ask'),event(17,'orchard','revise',14),event(18,'orchard','progress',17,'dev','请阶段复验本组。'));
+   if(i>=3)rows.push(line(19,'lead','<!-- bunny-stage-review-v1 orchard 18 revise -->\n补分组验收。'));
+   process.exitCode=processRound({state,action:['start','check','check','end'][i],fetch:()=>read(rows)});return;
+  }
   const action=['start','check','end','end'][step];
   process.exitCode=processRound({state,action,detail:step==='3'?'ring':'',fetch:()=>read(fixture(Math.min(+step,2)),{offline:step==='2'})});
  })}catch(e){console.error('阻塞：'+e.message+'；不放行。');process.exitCode=3}

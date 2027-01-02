@@ -13,9 +13,30 @@ const patterns={
 const tag=/^<!-- (?:bunny-parallel|bunny-stage-review|parallel-owner-|queue-parallel-)/;
 const references=(body,id)=>new RegExp('(?:^|[^0-9])'+id+'(?![0-9])').test(body);
 function baseline(t,body){
- const hashes=body.match(/\b[0-9a-f]{40}\b/g)||[];
- const refs=[...body.matchAll(/(codex\/[a-z0-9.-]+|main)\s*@/g)];
- return hashes.length>0&&hashes.every(v=>v===t.sha)&&refs.every(m=>m[1]===t.base)&&body.includes('codex/'+t.key);
+ const clean=body.replaceAll('`',''),hashes=clean.match(/\b[0-9a-f]{40}\b/g)||[];
+ const refs=[...clean.matchAll(/(codex\/[a-z0-9.-]+|main)\s*@/g)];
+ const branch=new RegExp('(?:^|[^a-z0-9./-])codex/'+t.key+'(?![a-z0-9./-])');
+ return hashes.length>0&&hashes.every(v=>v===t.sha)&&refs.every(m=>m[1]===t.base)&&branch.test(clean);
+}
+// 只分类经原 replay 验证的开发端进展，不从自然语言创建权限或推进正式状态。
+function request(text){
+ const prose=text.replace(/```[^]*?```|`[^`]*`|^\s*>.*$/gm,'');
+ for(const part of prose.split(/[，,。；;！？\n]/)){
+  if(/暂不|不(?:是|用|要|必|再|算|需)|尚未|无需|未到|后再|计划|准备|稍后|示例|如果|未送审|暂未/.test(part))continue;
+  if(/请(?:维护端|负责人)?(?:明确|答复|回复|裁定|解答)|等(?:待)?(?:维护端|负责人)(?:答复|回复|裁定)|待答复/.test(part))return 'ask';
+  if(/(?:请|申请|提请)(?:维护端|负责人)?(?:再|重新)?(?:阶段|分组|本批|本轮)?(?:复验|复审|验收|复核|审阅)/.test(part)||
+    /(?:阶段|分组|本批|本轮)(?:复验|送审|提审)[:：]|已送审|待阶段复验/.test(part))return 'draft';
+ }
+ return '';
+}
+// 整稿转正式交付；单组通过不打开正式领取窗口。兼容原版只有 advance 和简短确认的整稿。
+function scope(text){
+ if(/(?:不得|禁止|暂不|不能|暂缓)(?:转|进入)?正式(?:交付|领取|提交)/.test(text))return 'group';
+ if(/(?:待|转|可|请)(?:按原单)?正式(?:交付|领取|提交)|等正式窗口/.test(text))return 'whole';
+ return /分组|本组|首组|第.{1,4}组|首批|本批|下一(?:组|阶段|批)|(?:可以|允许|请|可)继续|继续(?:开发|下|扩)|不(?:是|代表)整单|非整单|未完待续/.test(text)?'group':'whole';
+}
+function pending(t,what,id){
+ t.pending=what;t.pendingId=id;t.stage='';delete t.scope;delete t.reviewed;
 }
 function clauses(t,id,text,kind){
  const lines=text.replace(/<!--[^]*?-->/g,'').split(/\n+|(?<=[。；！？])(?=[^\s）”])/).map(s=>s.trim()).filter(x=>x&&!/^[-|: ]+$/.test(x));
@@ -28,10 +49,10 @@ export function collect(load,api,now=Date.now()){
  for(const c of data.comments){
   check(Number.isSafeInteger(c.id)&&c.id>0&&!comments.has(c.id),'重复或无效评论');comments.set(c.id,c);
  }
- const formal=new Set();
+ const formal=new Map();
  for(const e of data.events){
   const uid=comments.get(e.id).user.id;
-  check(!roles.has(e.actor)||roles.get(e.actor)===uid,'角色变化');roles.set(e.actor,uid);formal.add(e.id);
+  check(!roles.has(e.actor)||roles.get(e.actor)===uid,'角色变化');roles.set(e.actor,uid);formal.set(e.id,e);
  }
  // 角色只来自旧解析器已验证的作者，不以本机用户名、正文或 @ 称谓作准。
  check(Number.isSafeInteger(user)&&roles.get('dev')===user&&roles.get('lead')!==user,'不是已验证的开发端');
@@ -46,9 +67,17 @@ export function collect(load,api,now=Date.now()){
  };
  const approved=new Map(),records=[...comments.values()].sort((a,b)=>a.id-b.id);
  for(const c of records){
-  if(formal.has(c.id))continue;
+  const e=formal.get(c.id);
+  if(e){
+   const t=items.get(e.key);
+   if(e.action==='progress'){
+    const kind=request(e.text);
+    if(kind)pending(t,kind,e.id);
+   }else if(e.action!=='new')pending(t,e.action,e.id);
+   continue;
+  }
   const body=(c.body||'').replaceAll('\r\n','\n'),[line,...tail]=body.split('\n'),text=tail.join('\n').trim();
-   if(!tag.test(line))continue;
+  if(!tag.test(line))continue;
   const invalid='并行链异常 '+c.id;check(text,invalid);
   let m=patterns.owner.exec(line);
   if(m){
@@ -63,7 +92,8 @@ export function collect(load,api,now=Date.now()){
   if(m){
    const group=approved.get(+m[1]);check(group&&c.id>+m[1]&&references(text,m[1]),invalid);
    for(const t of group){
-    const rows=tail.filter(s=>s.includes(t.key)&&references(s,t.origin)&&s.includes('并行接手'));
+    // 旧合签兼容逐行或同段分号、句号分隔。每项须自带键、原单、接手、自己的基线与分支。
+    const rows=tail.flatMap(s=>s.split(/[；;]/)).filter(s=>s.includes(t.key)&&references(s,t.origin)&&/(?:^|[^不未禁止])并行接手/.test(s));
     check(t.prev===t.origin&&rows.length===1&&baseline(t,rows[0]),invalid);
     judge(t,c,'dev');t.receipt=t.prev=c.id;t.phase='progress';
    }continue;
@@ -79,19 +109,27 @@ export function collect(load,api,now=Date.now()){
   }
   m=patterns.stage.exec(line);
   if(m){
-   const t=items.get(m[1]),r=+m[2];check(t&&r<c.id&&(t.prev!==t.origin?t.prev===r:data.tasks.get(t.key).history.filter(o=>o.id<c.id).at(-1)?.id===r),invalid);
-   judge(t,c,'lead');t.stage=m[3];if(m[3]==='revise')t.pending='revise';clauses(t,c.id,text,'stage');continue;
+   const t=items.get(m[1]),r=+m[2],action=m[3];
+   check(t&&r<c.id,invalid);
+   const cursor=data.tasks.get(t.key).history.filter(o=>o.id<c.id).at(-1);
+   const parallel=cursor?.action==='new'&&t.prev!==t.origin;
+   check((parallel?t.prev===r:cursor?.id===r&&cursor.action==='progress')&&!t.reviewed,invalid);
+   if(action==='advance')check(t.pending==='draft'&&t.pendingId===r,invalid);
+   judge(t,c,'lead');t.stage=action;t.reviewed=r;t.pending=action;
+   if(action==='advance')t.scope=scope(text);
+   clauses(t,c.id,text,'stage');continue;
   }
   m=patterns.event.exec(line);check(m,invalid);
   const [,key,root,prev,action]=m,t=items.get(key),role=['revise','answer'].includes(action)?'lead':'dev';
-    check(t?.origin===+root&&c.id>+prev,invalid);
+  check(t?.origin===+root&&c.id>+prev,invalid);
   const formalRow=data.tasks.get(key).history.filter(e=>e.id<c.id).at(-1);
   check(formalRow?.action==='new',invalid);
-  check(!/^(?:并行接手|已并行接手)/.test(text)||+prev===t.origin,invalid);
+  const signed=/^(?:已)?并行接手(?:[。；，：\s,:;]|$)/.test(text.replaceAll('**',''));
+  check(!signed||+prev===t.origin,invalid);
   if(!t.grant){
    const original=data.tasks.get(key).history[0].text;
    check(/(?:仅.{0,12}|授权(?:此单|本单)?)实名并行/.test(original)&&!/禁止实名并行|未授权实名并行/.test(original)&&original.includes('bunny-parallel-v1 '+key+' ')&&action==='progress'&&+prev===t.origin&&
-    /^(并行接手|阻塞[:：])/.test(text)&&baseline(t,text),invalid);
+    (signed||/^阻塞[:：]/.test(text))&&baseline(t,text),invalid);
    t.grant=t.origin;
   }else if(+prev!==t.prev){
    // 旧链唯一无标签桥：本人原始开工 → 本人正文同时引用授权、开工、键 → 维护端精确引用。
@@ -102,7 +140,7 @@ export function collect(load,api,now=Date.now()){
   }
   check(+prev===t.prev,invalid);judge(t,c,role);
   if(role==='lead')clauses(t,c.id,text,action);
-  if(['draft','ask','revise','answer'].includes(action))t.pending=action;
+  if(action!=='progress')pending(t,action,c.id);
   if(action==='revise')t.stage='revise';
   t.prev=c.id;t.phase=action;t.blocked=/^阻塞[:：]/.test(text);
  }

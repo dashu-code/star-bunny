@@ -2,7 +2,9 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';import {tmpdir}from'node:os';import {join}from'node:path';
 import {line,event,parallel,fixture,isolated} from './fixture.mjs';
 import {audit,processRound} from '../../agent-link-round/round.mjs';
-import {github}from'../../agent-link-round/source.mjs';
+import {github,withReplay}from'../../agent-link-round/source.mjs';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 const source=process.env.BUNNY_TEAM_REPO;if(!source)throw Error('需指定 BUNNY_TEAM_REPO');
 await isolated(source,async read=>{
  await test('两条并行均识别；示例或声称已读不算接手',()=>{
@@ -47,4 +49,101 @@ await isolated(source,async read=>{
   assert.throws(()=>run('end'));assert.equal(run('start'),0);const first=readFileSync(state,'utf8');assert.throws(()=>run('start'));assert.throws(()=>run('end',{offline:true}));assert.equal(readFileSync(state,'utf8'),first);
   writeFileSync(state+'.lock','busy');assert.throws(()=>run('check'));unlinkSync(state+'.lock');assert.equal(run('end'),2);writeFileSync(state,'{}');assert.throws(()=>run('end'));
  });
+});
+
+const stage=(id,ref,body='转正式交付。',key='ring',action='advance')=>line(id,'lead',`<!-- bunny-stage-review-v1 ${key} ${ref} ${action} -->\n${body}`);
+await isolated(source,async read=>{
+ await test('旧阶段通过不压住新稿和问题；确认收到保留意见，不将待复验报作交付',()=>{
+  for(const action of ['draft','ask']){
+   const list=[...fixture(2),parallel(15,'ring',3,12,action)];
+   const r=audit(read(list));assert(r.summary.waiting.includes('ring'));
+   assert(!r.summary.work.includes('ring'));assert.equal(read(list).items[1].stage,'');
+   list.push(parallel(16,'ring',3,15,'progress','dev','已读，等回执。'));
+   assert(audit(read(list)).summary.waiting.includes('ring'));
+   if(action==='ask'){
+    list.push(parallel(17,'ring',3,16,'answer','lead','继续补验证。'));
+    assert(audit(read(list)).summary.work.includes('ring'));
+   }
+  }
+  const ack=[...fixture(2),parallel(15,'ring',3,12,'progress','dev','接 13，确认已读、保留本稿。')];
+  assert(audit(read(ack)).lines.some(x=>x.startsWith('ring 开发可办·待正式交付')));
+  assert.throws(()=>read([...ack,stage(16,15)]));
+ });
+ await test('错前序、旧稿、签收/提问/普通进展、伪造作者与重复意见均不能阶段放行',()=>{
+  const a=fixture(1);
+  for(const bad of [[stage(12,4)],[stage(12,10)],[parallel(12,'ring',3,10,'ask'),stage(13,12)],
+   [parallel(12,'ring',3,10,'draft'),stage(13,9)],[parallel(12,'ring',3,10,'draft'),{...stage(13,12),role:'dev'}],
+   [parallel(12,'ring',3,10,'draft'),stage(13,12),stage(14,12)],
+   [event(12,'orchard','progress',2,'dev','准备实现。'),stage(13,12,'可以。','orchard')]])assert.throws(()=>read([...a,...bad]));
+  assert.throws(()=>read([...fixture(),stage(7,4)]));
+  assert.throws(()=>read([...fixture(2),parallel(15,'ring',3,12,'draft'),stage(16,12)]));
+ });
+ await test('分组通过可以继续；整稿通过还要等 working 释放；正式提交仍按原链',()=>{
+  const a=fixture(2).slice(0,-2);
+  for(const text of ['只通过本组，请继续下一组。','首批可继续，不是整单。','通过阶段，暂不正式提交。']){
+   const s=audit(read([...a,stage(13,12,text)]));assert(s.summary.work.includes('ring'));
+   assert(s.lines.some(x=>x.includes('分组通过可继续')));
+  }
+  const whole=[...a,stage(13,12,'复验通过，待正式交付；非正式验收。')];
+  assert(audit(read(whole)).summary.blocked.includes('ring'));
+  whole.push(event(14,'orchard','submit',2,'dev'),event(15,'ring','claim',3,'dev'),event(16,'ring','submit',15,'dev'));
+  assert(audit(read(whole)).lines.some(x=>x.startsWith('ring 等维护·正式待验')));
+ });
+ await test('真正的 working 阶段送审、待答、进展按时间区分；长首段与重复已读不污染正式游标',()=>{
+  const run=words=>[...fixture(),event(7,'orchard','progress',2,'dev',words)];
+  for(const words of ['阶段复验：只交本轮成果，请复验。','请阶段复验两星，非整单提交。','复跑记录。'.repeat(200)+'请维护端复核本批。']){
+   const list=run(words),t=read(list).items[0];assert.equal(t.status,'working');assert.equal(t.last,7);
+   assert(audit(read(list)).lines.some(x=>x.startsWith('orchard 等维护·阶段待复验')));
+   const lead=stage(8,7,'需要重测','orchard','revise');
+   assert(audit(read([...list,lead])).summary.work.includes('orchard'));
+   list.push(lead,event(9,'orchard','progress',7,'dev','已读。'));
+   assert.equal(read(list).items[0].stage,'revise');
+   list.push(event(10,'orchard','progress',9,'dev','请阶段复验第二稿。'));
+   assert(audit(read(list)).summary.waiting.includes('orchard'));
+   assert.throws(()=>read([...list,stage(11,7,'过','orchard')]));
+  }
+  assert(audit(read(run('等待负责人答复。'))).lines.some(x=>x.startsWith('orchard 等维护·进展待答')));
+  for(const text of ['收到，正在处理。','现在暂不申请复验。','> 请阶段复验\n这是之前的话。','样式改好了，`请阶段复验` 是示例。'])assert(audit(read(run(text))).summary.work.includes('orchard'));
+ });
+ await test('原始授权长首段、同段签收和逐行旧合签逐项对照，未签/错项不互借基线',()=>{
+  const a=fixture();a[3].body=a[3].body.replace('并行接手。\n','已并行接手，'+('保留测试。'.repeat(75)));
+  assert.equal(read(a).items[1].prev,4);
+  for(const bad of ['没有并行接手','示例：并行接手','未并行接手']){
+   const b=fixture();b[3].body=b[3].body.replace('并行接手',bad);assert.throws(()=>read(b));
+  }
+  for(const sep of ['；','\n']){
+   const b=[...fixture().slice(0,2),event(3,'sky','new',0),event(4,'cave','new',0),line(5,'lead','<!-- parallel-owner-3-4 -->\n3 sky / 4 cave 明确并行授权。')];
+   const body='<!-- queue-parallel-5-dev -->\n接 5。'+['sky','cave'].map((k,i)=>`${3+i} ${k} 并行接手 codex/demo@${'a'.repeat(40)} codex/${k}`).join(sep);
+   assert.deepEqual(read([...b,line(6,'dev',body)]).items.map(t=>t.prev),[1,6,6]);
+   for(const wrong of [body.replace('codex/sky','codex/skylab'),body.replace('codex/demo@','`codex/oops` @'),body.replace('并行接手','未并行接手'),body.replace('a'.repeat(40),'b'.repeat(40))])assert.throws(()=>read([...b,line(6,'dev',wrong)]));
+  }
+ });
+});
+
+await test('离线原件逐一核验，缺件、变更、调包、相对路径均在调用前拒绝，不退回工作树',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'Team-pair-')),origin='files:'+dir;
+ const files=['team.mjs','team-state.mjs'];
+ const copy=files.map(name=>source.startsWith('files:')?readFileSync(join(source.slice(6),name)):
+  execFileSync('git',['--no-replace-objects','-C',source,'show','574c3cf62f46b9cee74eaaf671450fdfa57dcc8b:tools/'+name],{windowsHide:true,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}}));
+ let imports=0;const load=(where=origin)=>withReplay(where,()=>imports++);
+ await assert.rejects(load('files:relative'));await assert.rejects(load());
+ for(const [i,name] of files.entries())writeFileSync(join(dir,name),copy[i]);
+ await load();assert.equal(imports,1);
+ for(const [i,name] of files.entries()){
+  const file=join(dir,name);unlinkSync(file);await assert.rejects(load());
+  writeFileSync(file,Buffer.concat([copy[i],Buffer.from(' ')]));await assert.rejects(load(),/工具内容不符/);
+  writeFileSync(file,copy[1-i]);await assert.rejects(load(),/工具内容不符/);writeFileSync(file,copy[i]);
+ }
+ assert.equal(imports,1);
+ await isolated(source,read=>isolated(origin,offline=>assert.deepEqual(read(fixture(2)),offline(fixture(2)))));
+ for(const name of files)unlinkSync(join(dir,name));
+});
+await test('独立进程同一清单：草稿通过 → 新稿 → 待答 → 退修，正式阶段送审不误关',()=>{
+ const state=join(mkdtempSync(join(tmpdir(),'Round-sync-')),'round');
+ for(const [i,expect] of ['待正式交付','草稿待复验','并行待答','阶段退修'].entries()){
+  const c=spawnSync(process.execPath,[fileURLToPath(new URL('fixture.mjs',import.meta.url)),source,state,'repeat-'+i],{windowsHide:true,encoding:'utf8',timeout:25000});
+  assert.equal(c.status,i===3?2:0,c.stderr);assert(c.stdout.includes(expect),c.stdout);
+  if(i===2)assert(c.stdout.includes('阶段待复验'),c.stdout);
+  if(i===3)assert(c.stdout.includes('仍有未核项'));
+ }
 });
