@@ -1,6 +1,6 @@
 // Node 24 原生 CDP；每个端口用空白临时浏览器配置，不接入个人 Edge 或正式存档。
 import {spawn} from 'node:child_process';
-import {once} from 'node:events';
+import {appendFileSync} from 'node:fs';
 import {copyFileSync,cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -30,6 +30,39 @@ export async function room(dir){
  }
  child.kill();throw Error('回环房间未启动');
 }
+// 每条请求有持有事件循环的期限。回复、断连、发送异常和超时走同一清理出口。
+export function channel(ws,timeout=15000){
+ const pending=new Map();let seq=0,broken;
+ function settle(id,error,value){
+  const job=pending.get(id);if(!job)return;
+  clearTimeout(job.timer);pending.delete(id);if(error)job.no(error);else job.ok(value);
+ }
+ function fail(event){
+  broken??=Error('CDP '+event.type+' '+(event.code??''));
+  for(const [id,job] of pending){
+   // Browser.close 有时先收到 websocket close，只有随后进程确实正常退出才算成功。
+   if(event.type==='close'&&job.method==='Browser.close')settle(id,null,'socket-first');
+   else settle(id,broken);
+  }
+ }
+ ws.onclose=ws.onerror=fail;
+ const receive=m=>settle(m.id,m.error?Error(m.error.message):null,m.result);
+ const cdp=(method,params={})=>new Promise((ok,no)=>{
+  if(broken)return no(broken);
+  const id=++seq,timer=setTimeout(()=>settle(id,Error('CDP timeout '+method)),timeout);
+  pending.set(id,{method,timer,ok,no});
+  try{ws.send(JSON.stringify({id,method,params}))}catch(e){settle(id,e)}
+ });
+ return {cdp,receive};
+}
+export async function exited(child,ms=8000){
+ if(child.exitCode===null&&child.signalCode===null)await new Promise((ok,no)=>{
+  const finish=()=>{clearTimeout(timer);ok()};
+  const timer=setTimeout(()=>{child.off('exit',finish);no(Error('等待浏览器退出超时'))},ms);
+  child.once('exit',finish);
+ });
+ assert.equal(child.signalCode,null,'浏览器收到退出信号');assert.equal(child.exitCode,0,'浏览器异常退出');
+}
 export async function browser(w=800,h=358,touch=true){
  const bin=process.env.EDGE_PATH||join(process.env['ProgramFiles(x86)'],'Microsoft/Edge/Application/msedge.exe');
  assert(existsSync(bin),'请设置 EDGE_PATH');
@@ -41,20 +74,15 @@ export async function browser(w=800,h=358,touch=true){
   for(let i=0;i<150&&!existsSync(portFile);i++)await wait(80);
   const port=readFileSync(portFile,'utf8').split('\n')[0].trim();
   const [tab]=(await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).filter(t=>t.type==='page'&&t.url==='about:blank');
-  const ws=new WebSocket(tab.webSocketDebuggerUrl),pending=new Map(),errors=[];
+  const ws=new WebSocket(tab.webSocketDebuggerUrl),errors=[];
   await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no});
-  let seq=0,received,receiveFrame;
+  const {cdp,receive}=channel(ws);let received,receiveFrame;
   ws.onmessage=({data})=>{
-   const m=JSON.parse(data);if(m.method==='Page.screencastFrame'){void cdp('Page.screencastFrameAck',{sessionId:m.params.sessionId});receiveFrame?.(m.params)}
+   const m=JSON.parse(data);if(m.method==='Page.screencastFrame'){void cdp('Page.screencastFrameAck',{sessionId:m.params.sessionId}).catch(e=>errors.push(e.message));receiveFrame?.(m.params)}
    if(m.method==='Network.webSocketFrameReceived')received?.(m.params.response.payloadData);
    if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);
-   const task=pending.get(m.id);if(!task)return;pending.delete(m.id);
-   if(m.error)task.no(Error(m.error.message));else task.ok(m.result);
+   receive(m);
   };
-  function cdp(method,params={}){return new Promise((ok,no)=>{
-   const id=++seq;pending.set(id,{ok,no});ws.send(JSON.stringify({id,method,params}));
-   setTimeout(()=>{if(pending.delete(id))no(Error('CDP timeout '+method))},15000).unref();
-  })}
   async function run(expression){
    if(errors.length)throw Error(errors.join('\n'));
    const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -91,12 +119,17 @@ export async function browser(w=800,h=358,touch=true){
   }
   async function key(code,down){const key=code.replace('Key','').toLowerCase();await cdp('Input.dispatchKeyEvent',{type:down?'keyDown':'keyUp',code,key,windowsVirtualKeyCode:key.toUpperCase().charCodeAt(0)})}
   async function close(){
-   try{await cdp('Browser.close')}catch{child.kill()}
-   if(child.exitCode===null&&child.signalCode===null)await Promise.race([once(child,'exit'),wait(1600)]);
-   if(child.exitCode===null)child.kill();
-   // 只清理本次 mkdtemp 创建的专用配置目录。
-   if(resolve(profile).startsWith(resolve(tmpdir(),'Bunny-Mobile-Edge-')))try{rmSync(profile,{recursive:true,force:true,maxRetries:2})}catch{}
-   assert.deepEqual(errors,[]);
+   const start=performance.now(),record={w,h,touch};
+   try{
+    const result=await cdp('Browser.close');record.order=result==='socket-first'?result:'reply-first';
+    await exited(child);assert.deepEqual(errors,[]);
+   }finally{
+    if(child.exitCode===null&&child.signalCode===null)child.kill();
+    record.code=child.exitCode;record.signal=child.signalCode;record.ms=Math.round(performance.now()-start);
+    if(process.env.BUNNY_CLOSE_LOG==='1')appendFileSync(join(output,'close.jsonl'),JSON.stringify(record)+'\n');
+    // 只清理 mkdtemp 本次创建的专用目录，不用工作树或外部输入拼目标。
+    if(resolve(profile).startsWith(resolve(tmpdir(),'Bunny-Mobile-Edge-')))try{rmSync(profile,{recursive:true,force:true,maxRetries:2})}catch(e){console.warn('临时配置清理未完成',e.code)}
+   }
   }
   await cdp('Page.enable');await cdp('Runtime.enable');await size(w,h);if(touch)await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
   async function watch(fn){received=fn;await cdp('Network.enable')}

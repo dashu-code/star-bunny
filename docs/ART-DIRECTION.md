@@ -77,3 +77,20 @@ node tests/art-direction/proof.mjs tests/art-direction/evidence
 - [无探针八款双入口](../tests/art-direction/evidence/skins.jpg) / [112 对实测](../tests/art-direction/evidence/skins.json)：原车库选本人 0–7 和对手 7–0，倒计时两侧各裁 80×80（左上 224,308 / 896,308），每席只比较同队色的画面。断言核心区 46×51 像素，排除名牌、尾焰，固定草皮须相同，复选同款一致。两款像素 RGB 差绝对值之和超过 36 的最小像素数：独立 AI 两席 525、508；双人入口 66、62。AI 由原 ship 调 hull 恢复八机体，双人按四姿态重定位头饰。这里两席是离线本人及对手，不冒充联机验证；上方 room 实战另测回环双端。
 - [触控左门](../tests/art-direction/evidence/touch-left.jpg) / [右门](../tests/art-direction/evidence/touch-right.jpg)，减少动态 [左](../tests/art-direction/evidence/touch-left-quiet.jpg) / [右](../tests/art-direction/evidence/touch-right-quiet.jpg)。[AI 左](../tests/art-direction/evidence/ai-left.jpg) / [右](../tests/art-direction/evidence/ai-right.jpg)，减少动态 [左](../tests/art-direction/evidence/ai-left-quiet.jpg) / [右](../tests/art-direction/evidence/ai-right-quiet.jpg)。定位夹具射门起点在门前，原规则处理入网/重开，6 帧取球场 1:1 区域。[逐帧调用记录](../tests/art-direction/evidence/goals.json) 为时刻、实球画次、顶部进球字、场内回声、球坐标；8×49 帧每帧仅 1 球。`postGround` 只压网和画短折角，减少动态下固定折角。两个入口在 `if(p.txt)` 前仅过滤球赛射门与进球浮字，保留原顶部比分提示，击球判定和时序未改。
 - 触控只改场内瞄准、开场和持球状态提示；#28 原选关/准备页仍有空格文案，触控 844 横版画布约 515×283，通用底栏键帽、触控和外层放大由手机 / 维护端接线，未跨单改动。未测实体设备、跨网、真人盲评和维护端合版。
+
+## 稳定性复核 · 8304515172
+
+只动测试与本文，不改变 `3be5fac` 的游戏、图集和接线。[连续三轮日志](../tests/art-direction/evidence/stability/three.json) · [改前本机一次](../tests/art-direction/evidence/stability/old.json) · [同款连续读数](../tests/art-direction/evidence/stability/phase.json)。原始异常来自维护端同条意见：两次同款差 1、两次 `visual` 退出 13；未持有对方原机日志，不把我方旧脚本通过的一轮当作反证。
+
+- 实证：`phase.mjs` 固定一局 AI 左 0 右 7，观察 106 个实际倒数帧。和第一张相比 50 帧过原差值线。第 5 帧尾焰半径 35.886，第 15 帧 30.601，左席裁片 `(1,35)` RGB 差之和为 37，原判定 >36，恰差一个像素。动态尾焰根部仍在 46×51 **以内**。所以保留原固定延时读数，但断言改按真实倒数 2 的首个同姿态：双人两张静止帧、原坐标和面向，AI 双机各四道同半径渐变且 r ≥ 35.98。拍照时不参考像素，错过即失败。保留原画幅、同款 0、异款 >14、背景一致与全部 112 对。`poses-*.json` 列第一帧、原时刻、对齐帧和两个比较结果，`skins.json` 为全部差值。
+- 原 CDP 发送后只剩 unref 的超时，若 WebSocket 先断，请求无人结束。现在回包、发送异常、断开、超时统一结清挂起表并清计时器；只有已发送的 `Browser.close` 可以先断开，还必须等该独立进程正常退出。未复现原机 13，不据此断言唯一原因。`edge.test.mjs` 三组反例含超时、断连、异常退出、信号。`*.jsonl` 逐个记录三轮 45 个进程，实测全为回包在先、正常退出，最慢退出 2591 ms；没有把失败自动重试成通过。
+- `skins`/`visual` 三轮皆退出 0；同款各席 0；AI 最小 525/508，双人 66/62。每轮独立装配、五档大厅、三档球场和双端回环。独立样板未预热，首帧草皮+球各轮只有 0、0、2 / 18。预热遵守分工仅在 #35 的准备页接线；使用其第 04 组候选（前三组 `f017f90`、星球 `3a1e15f`）再独立开两入口，实测 [18/18 首帧有草皮和单球](../tests/art-direction/evidence/stability/integration.json)，复选与同位断言也通过。勿将未预热树当作合看版测试。
+
+```powershell
+node --test tests/art-direction/edge.test.mjs
+node tests/art-direction/phase.mjs
+node tests/art-direction/stability.mjs # 新空目录，不重试；也可显式给新输出目录和轮数
+node tests/art-direction/skins.mjs $combined # 可选，传 #35 无调试口的隔离构建目录，额外断言首帧
+```
+
+原树、独立装配的 games check、game、game --production、content、hub、difficulty 通过。未在维护机、真手机、校园网复测。旧视频对应未变的游戏版本。
