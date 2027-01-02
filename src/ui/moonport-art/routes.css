@@ -1,0 +1,18 @@
+/* 场地邮票：标题、目标在纸面一侧，不能遮住另一侧的动作。 */
+#games.versus .mode[data-plate]{border-radius:9px;box-shadow:0 4px #081a28;border-color:#47646e;background:#1d3b4c}
+#games.versus .mode[data-plate] p{color:#d7e5dc;line-height:1.42}
+#games.versus .mode[data-plate] .portPlate{object-fit:contain;object-position:center;mask-image:none;background:#132d3e}
+#games.versus .mode[data-plate]:is(:hover,:focus-visible){border-color:#ffbf71;outline:2px solid #ffbb64;outline-offset:2px}
+#games.versus .mode[data-plate] .enter{color:#ffcb81}
+@media (orientation:landscape) and (max-height:540px){
+ body:has(#games.versus) .wrap{width:96%}
+ body:has(#games.versus) :is(#caption,#summary,.heading){display:none}
+ body:has(#games.versus) .top{height:43px;gap:7px}body:has(#games.versus) .top button{font-size:12px;padding:0 8px;height:34px}
+ body:has(#games.versus) nav{gap:2px;margin:6px 0}body:has(#games.versus) nav a{font-size:12px;padding:5px 7px}
+ #games.versus .mode[data-plate] .copy{padding:7px 0 7px 8px}
+ #games.versus .mode[data-plate] .enter{display:none}
+ #games.versus .mode[data-plate]{min-height:clamp(80px,calc((100dvh - 108px)/3),124px)}
+}
+@media (max-width:733px) and (orientation:landscape){
+ #games.list.versus{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

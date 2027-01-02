@@ -1,0 +1,28 @@
+/* 画面与席位拆开：人数移至标题旁，手、耳、争球点和主要道具上方不再悬牌。 */
+#games.home .cover:not(.expedition)[data-plate]{--pad:clamp(9px,1.15vw,16px);background:#0e2633;align-items:end;container-type:size}
+#games.home [data-plate]:not(.expedition)>.portPlate{object-position:50% 7%;height:min(100%,77cqw);width:100%;mask-image:linear-gradient(black 76%,transparent 100%)}
+#games.home [data-plate]:not(.expedition):after{background:linear-gradient(0deg,#081e2c 0%,#081e2cf0 12%,#081e2c00 31%)}
+#games.home .cover:not(.expedition)[data-plate] .players{inset:auto var(--pad) var(--pad) auto;line-height:1.4;font-size:clamp(10px,5cqw,13px);height:1.9em;border:0;padding:0;gap:4px;color:#ffdfae;background:none;white-space:nowrap}
+#games.home .cover:not(.expedition)[data-plate] .players svg{color:#ffbf78;display:block}
+#games.home .cover:not(.expedition)[data-plate] strong{margin:0;font-size:clamp(16px,8cqw,23px);color:#fff4d9;letter-spacing:.02em}
+#games.home .cover:not(.expedition)[data-plate] .label span{display:none}
+@container (max-width:179px){
+ #games.home .cover:not(.expedition)[data-plate] .players svg{display:none}
+ #games.home .cover:not(.expedition)[data-plate] strong{font-size:14px;letter-spacing:0}
+}
+@container (max-aspect-ratio: 11/10){
+ #games.home [data-plate]:not(.expedition)>.portPlate{height:calc(100% - 26px);max-height:82cqw;top:0;mask-image:linear-gradient(black 84%,transparent)}
+}
+@container (min-aspect-ratio: 17/10){
+ #games.home [data-plate]:not(.expedition)>.portPlate{object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 21%,#000 79%,transparent)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #games.home .cover:not(.expedition)[data-plate]{--pad:7px}
+ #games.home .cover.expedition .label{margin-top:0;align-self:flex-end}
+ #games.home .cover.expedition .players{inset:auto 10px 12px auto;background:#102636dc}
+ #games.home .cover.expedition i{display:none}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #games.home .cover.expedition .label{margin:0;align-self:flex-end}
+ #games.home .cover.expedition .players{inset:auto 13px 13px auto}
+}

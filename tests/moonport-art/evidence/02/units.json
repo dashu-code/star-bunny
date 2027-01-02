@@ -1,0 +1,662 @@
+[
+ {
+  "w": 314,
+  "level": 1,
+  "name": "wires",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "lights",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "code",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "尝试 0 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "twins",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "trail",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "relays",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "tower",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 0 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "flash",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "cargo",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "quota",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 1,
+  "name": "mines",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "wires",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "lights",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "code",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "尝试 0 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "twins",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "trail",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "relays",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "tower",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 0 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "flash",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "cargo",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "quota",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 2,
+  "name": "mines",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "wires",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "lights",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "code",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "尝试 0 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "twins",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "trail",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "relays",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "tower",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 0 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "flash",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "cargo",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "quota",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 314,
+  "level": 3,
+  "name": "mines",
+  "h": 314,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "wires",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "lights",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "code",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "尝试 0 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "twins",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "trail",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "relays",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "tower",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 0 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "flash",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "cargo",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "quota",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 244,
+  "level": 3,
+  "name": "mines",
+  "h": 244,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "wires",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "lights",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "code",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "尝试 0 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "twins",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "trail",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "relays",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "tower",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 0 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "flash",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "cargo",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "quota",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 340,
+  "level": 3,
+  "name": "mines",
+  "h": 340,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "wires",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "lights",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "code",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "尝试 0 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "twins",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "trail",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "relays",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "tower",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 0 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "flash",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "cargo",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "quota",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ },
+ {
+  "w": 425,
+  "level": 3,
+  "name": "mines",
+  "h": 425,
+  "visible": true,
+  "hit": true,
+  "overX": 0,
+  "after": "操作 1 次"
+ }
+]

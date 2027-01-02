@@ -1,0 +1,803 @@
+[
+ {
+  "w": 1366,
+  "h": 768,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 93,
+    "y": 145.46875,
+    "w": 1180,
+    "h": 345.59375,
+    "bottom": 491.0625,
+    "right": 1273,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 93,
+    "y": 504.0625,
+    "w": 285.25,
+    "h": 184.3125,
+    "bottom": 688.375,
+    "right": 378.25,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 391.25,
+    "y": 504.0625,
+    "w": 285.25,
+    "h": 184.3125,
+    "bottom": 688.375,
+    "right": 676.5,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 689.5,
+    "y": 504.0625,
+    "w": 285.25,
+    "h": 184.3125,
+    "bottom": 688.375,
+    "right": 974.75,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 987.75,
+    "y": 504.0625,
+    "w": 285.25,
+    "h": 184.3125,
+    "bottom": 688.375,
+    "right": 1273,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",1180,346,\"hidden\"],[\"solo\",285,184,\"hidden\"],[\"versus\",285,184,\"hidden\"],[\"squad\",285,184,\"hidden\"],[\"relax\",285,184,\"hidden\"]]"
+  ]
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 16.875,
+    "y": 93,
+    "w": 393.0625,
+    "h": 286,
+    "bottom": 379,
+    "right": 409.9375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 416.9375,
+    "y": 93,
+    "w": 201.578125,
+    "h": 139.5,
+    "bottom": 232.5,
+    "right": 618.515625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 625.515625,
+    "y": 93,
+    "w": 201.59375,
+    "h": 139.5,
+    "bottom": 232.5,
+    "right": 827.109375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 416.9375,
+    "y": 239.5,
+    "w": 201.578125,
+    "h": 139.5,
+    "bottom": 379,
+    "right": 618.515625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 625.515625,
+    "y": 239.5,
+    "w": 201.59375,
+    "h": 139.5,
+    "bottom": 379,
+    "right": 827.109375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",393,286,\"hidden\"],[\"solo\",202,140,\"hidden\"],[\"versus\",202,140,\"hidden\"],[\"squad\",202,140,\"hidden\"],[\"relax\",202,140,\"hidden\"]]"
+  ]
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 13.65625,
+    "y": 136.875,
+    "w": 362.6875,
+    "h": 194,
+    "bottom": 330.875,
+    "right": 376.34375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 13.65625,
+    "y": 340.875,
+    "w": 176.34375,
+    "h": 162,
+    "bottom": 502.875,
+    "right": 190,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 200,
+    "y": 340.875,
+    "w": 176.34375,
+    "h": 162,
+    "bottom": 502.875,
+    "right": 376.34375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 13.65625,
+    "y": 512.875,
+    "w": 176.34375,
+    "h": 162,
+    "bottom": 674.875,
+    "right": 190,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 200,
+    "y": 512.875,
+    "w": 176.34375,
+    "h": 162,
+    "bottom": 674.875,
+    "right": 376.34375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",363,194,\"hidden\"],[\"solo\",176,162,\"hidden\"],[\"versus\",176,162,\"hidden\"],[\"squad\",176,162,\"hidden\"],[\"relax\",176,162,\"hidden\"]]"
+  ]
+ },
+ {
+  "w": 568,
+  "h": 320,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 11.359375,
+    "y": 93,
+    "w": 262.265625,
+    "h": 216,
+    "bottom": 309,
+    "right": 273.625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 280.625,
+    "y": 93,
+    "w": 134.5,
+    "h": 104.5,
+    "bottom": 197.5,
+    "right": 415.125,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 422.125,
+    "y": 93,
+    "w": 134.484375,
+    "h": 104.5,
+    "bottom": 197.5,
+    "right": 556.609375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 280.625,
+    "y": 204.5,
+    "w": 134.5,
+    "h": 104.5,
+    "bottom": 309,
+    "right": 415.125,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 422.125,
+    "y": 204.5,
+    "w": 134.484375,
+    "h": 104.5,
+    "bottom": 309,
+    "right": 556.609375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",262,216,\"hidden\"],[\"solo\",135,105,\"hidden\"],[\"versus\",134,105,\"hidden\"],[\"squad\",135,105,\"hidden\"],[\"relax\",134,105,\"hidden\"]]"
+  ]
+ },
+ {
+  "w": 667,
+  "h": 375,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 13.34375,
+    "y": 93,
+    "w": 309.1875,
+    "h": 271,
+    "bottom": 364,
+    "right": 322.53125,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 329.53125,
+    "y": 93,
+    "w": 158.5625,
+    "h": 132,
+    "bottom": 225,
+    "right": 488.09375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 495.09375,
+    "y": 93,
+    "w": 158.546875,
+    "h": 132,
+    "bottom": 225,
+    "right": 653.640625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 329.53125,
+    "y": 232,
+    "w": 158.5625,
+    "h": 132,
+    "bottom": 364,
+    "right": 488.09375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 495.09375,
+    "y": 232,
+    "w": 158.546875,
+    "h": 132,
+    "bottom": 364,
+    "right": 653.640625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",309,271,\"hidden\"],[\"solo\",159,132,\"hidden\"],[\"versus\",159,132,\"hidden\"],[\"squad\",159,132,\"hidden\"],[\"relax\",159,132,\"hidden\"]]"
+  ]
+ },
+ {
+  "w": 812,
+  "h": 375,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 16.234375,
+    "y": 93,
+    "w": 377.90625,
+    "h": 271,
+    "bottom": 364,
+    "right": 394.140625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 401.140625,
+    "y": 93,
+    "w": 193.796875,
+    "h": 132,
+    "bottom": 225,
+    "right": 594.9375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 601.9375,
+    "y": 93,
+    "w": 193.8125,
+    "h": 132,
+    "bottom": 225,
+    "right": 795.75,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 401.140625,
+    "y": 232,
+    "w": 193.796875,
+    "h": 132,
+    "bottom": 364,
+    "right": 594.9375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 601.9375,
+    "y": 232,
+    "w": 193.8125,
+    "h": 132,
+    "bottom": 364,
+    "right": 795.75,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",378,271,\"hidden\"],[\"solo\",194,132,\"hidden\"],[\"versus\",194,132,\"hidden\"],[\"squad\",194,132,\"hidden\"],[\"relax\",194,132,\"hidden\"]]"
+  ]
+ },
+ {
+  "w": 932,
+  "h": 430,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 18.640625,
+    "y": 93,
+    "w": 434.78125,
+    "h": 326,
+    "bottom": 419,
+    "right": 453.421875,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 460.421875,
+    "y": 93,
+    "w": 222.96875,
+    "h": 159.5,
+    "bottom": 252.5,
+    "right": 683.390625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 690.390625,
+    "y": 93,
+    "w": 222.96875,
+    "h": 159.5,
+    "bottom": 252.5,
+    "right": 913.359375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 460.421875,
+    "y": 259.5,
+    "w": 222.96875,
+    "h": 159.5,
+    "bottom": 419,
+    "right": 683.390625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 690.390625,
+    "y": 259.5,
+    "w": 222.96875,
+    "h": 159.5,
+    "bottom": 419,
+    "right": 913.359375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",435,326,\"hidden\"],[\"solo\",223,160,\"hidden\"],[\"versus\",223,160,\"hidden\"],[\"squad\",223,160,\"hidden\"],[\"relax\",223,160,\"hidden\"]]"
+  ]
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 30.71875,
+    "y": 142.78125,
+    "w": 962.546875,
+    "h": 345.59375,
+    "bottom": 488.375,
+    "right": 993.265625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 30.71875,
+    "y": 501.375,
+    "w": 230.875,
+    "h": 184.3125,
+    "bottom": 685.6875,
+    "right": 261.59375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 274.59375,
+    "y": 501.375,
+    "w": 230.890625,
+    "h": 184.3125,
+    "bottom": 685.6875,
+    "right": 505.484375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 518.484375,
+    "y": 501.375,
+    "w": 230.890625,
+    "h": 184.3125,
+    "bottom": 685.6875,
+    "right": 749.375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 762.375,
+    "y": 501.375,
+    "w": 230.890625,
+    "h": 184.3125,
+    "bottom": 685.6875,
+    "right": 993.265625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",963,346,\"hidden\"],[\"solo\",231,184,\"hidden\"],[\"versus\",231,184,\"hidden\"],[\"squad\",231,184,\"hidden\"],[\"relax\",231,184,\"hidden\"]]"
+  ]
+ },
+ {
+  "w": 1180,
+  "h": 820,
+  "q": [
+   {
+    "name": "harbor",
+    "x": 53.09375,
+    "y": 148.640625,
+    "w": 1073.796875,
+    "h": 369,
+    "bottom": 517.640625,
+    "right": 1126.890625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     1760,
+     616
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "solo",
+    "x": 53.09375,
+    "y": 530.640625,
+    "w": 258.6875,
+    "h": 196.796875,
+    "bottom": 727.4375,
+    "right": 311.78125,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "versus",
+    "x": 324.78125,
+    "y": 530.640625,
+    "w": 258.703125,
+    "h": 196.796875,
+    "bottom": 727.4375,
+    "right": 583.484375,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "squad",
+    "x": 596.484375,
+    "y": 530.640625,
+    "w": 258.703125,
+    "h": 196.796875,
+    "bottom": 727.4375,
+    "right": 855.1875,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   },
+   {
+    "name": "relax",
+    "x": 868.1875,
+    "y": 530.640625,
+    "w": 258.703125,
+    "h": 196.796875,
+    "bottom": 727.4375,
+    "right": 1126.890625,
+    "hit": true,
+    "titleFits": true,
+    "src": [
+     768,
+     516
+    ],
+    "old": "hidden"
+   }
+  ],
+  "first": [
+   "[[\"harbor\",1074,369,\"hidden\"],[\"solo\",259,197,\"hidden\"],[\"versus\",259,197,\"hidden\"],[\"squad\",259,197,\"hidden\"],[\"relax\",259,197,\"hidden\"]]"
+  ]
+ }
+]

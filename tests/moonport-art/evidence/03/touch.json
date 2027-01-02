@@ -1,0 +1,485 @@
+[
+ {
+  "w": 844,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 844,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 844,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 844,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 844,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 844,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 844,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 844,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 5
+ },
+ {
+  "w": 844,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 844,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 4
+ },
+ {
+  "w": 844,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 844,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 1
+ },
+ {
+  "w": 390,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 390,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 390,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 390,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 390,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 390,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 390,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 390,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 5
+ },
+ {
+  "w": 390,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 390,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 4
+ },
+ {
+  "w": 390,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 390,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 1
+ },
+ {
+  "w": 1366,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1366,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 1366,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1366,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 1366,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1366,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 1366,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1366,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 5
+ },
+ {
+  "w": 1366,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1366,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 4
+ },
+ {
+  "w": 1366,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1366,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 1
+ },
+ {
+  "w": 568,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 568,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 568,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 3
+ },
+ {
+  "w": 568,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 568,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 568,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 5
+ },
+ {
+  "w": 568,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 568,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "match",
+  "keys": 4
+ },
+ {
+  "w": 568,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 667,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 667,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 667,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 667,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 667,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 667,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 812,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 812,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 812,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 812,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 812,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 812,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 932,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 932,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 932,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 932,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 932,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 932,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1024,
+  "i": 0,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1024,
+  "i": 1,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1024,
+  "i": 2,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1024,
+  "i": 3,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1024,
+  "i": 4,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ },
+ {
+  "w": 1024,
+  "i": 5,
+  "stamp": "crew",
+  "screen": "ready",
+  "flash": 0
+ }
+]

@@ -1,0 +1,38 @@
+/* 保留八机体及它们原有的车库数据。只改静态门面；结算仍完全交给 #30。 */
+#app:not(.active){background:#102735;--lime:#ffbf70;--fg:#fff1d6;color:#fff1d6}
+#app:not(.active) #cover{background:linear-gradient(117deg,#0d202e 30%,#254755)}
+#app:not(.active) #cover::before,#app:not(.active) #cover::after{display:none}
+#app:not(.active) #cover .splash{margin:0;top:50%;right:1%;width:59%;height:100%;max-width:none;aspect-ratio:auto;transform:translateY(-50%);display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 14%)}
+#app:not(.active) .splash>svg,#app:not(.active) .splash:before,#app:not(.active) .splash:after{display:none}
+#app:not(.active) #cover .splash img{width:100%;height:auto;object-fit:contain;border-radius:10px;max-height:78%;mask-image:linear-gradient(transparent,black 8%,black 90%,transparent)}
+#app:not(.active) #cover .hero h1{font-size:clamp(27px,min(5vw,7.8vh),75px)!important;line-height:1.07;letter-spacing:.02em;font-weight:950;color:#ffce87;transform:skewX(-6deg);margin:0 0 1.9vh;text-shadow:0 4px #7b4635}
+#app:not(.active) #cover .hero .tagline{color:#e1e6cd}
+#app:not(.active) .pick button[aria-pressed=true]{color:#ffe7ac;border-color:#ffc172;box-shadow:inset 0 -2px #ffb15d;background:#654333}
+#app:not(.active) #start{background:#ffbb63;color:#152d38;clip-path:none;border-radius:6px;box-shadow:0 4px #94502b}
+#app:not(.active) #cover .hero #loadbar button{background:#224351;border:1px solid #54727b;color:#ffe8c2;clip-path:none;border-radius:5px}
+#app:not(.active) .pick button{clip-path:none;border-radius:6px}
+#app:not(.active) .hero .eyebrow{color:#d0ddd6}
+#app:not(.active) header #partyPractice{color:#ffe1aa;display:inline-flex;align-items:center;min-height:42px;padding:0 6px}
+@media(max-aspect-ratio:1/1){
+ #app:not(.active) #cover .splash{width:100%;height:41%;top:8%;right:0;transform:none;mask-image:linear-gradient(180deg,transparent,#000 8%,#000 84%,transparent)}
+ #app:not(.active) #cover .splash img{max-height:100%}
+ #app:not(.active) #cover .hero h1{font-size:clamp(30px,8vw,55px)!important}
+}
+#garage[open]{--paper:#153547;background:#173443;color:#fff3dc;animation:none;border-color:#829696}
+#garage[open]::backdrop{background:#081923ab;backdrop-filter:none}
+#garage[open] button{border-color:#637883;background:#254555;color:#fff4da}
+#garage[open] button[aria-pressed=true]{border-color:#ffbc6a;background:#564339;color:#ffdc9b;box-shadow:inset 0 0 0 1px #ffbc6a}
+#garage #loadDone{background:#ffbe72;color:#1b3041}
+#garage [data-kind] .circuitIcon{border-radius:8px}
+#app:not(.active) #cover .hero .eyebrow{display:none}
+#app:not(.active) #cover .hero h1:after{content:'  AI 陪练';display:inline-block;vertical-align:middle;color:#b6ded4;font-size:.42em;line-height:1.45;margin-left:.85em;text-shadow:none;transform:skewX(6deg);letter-spacing:.03em}
+#app:not(.active) #cover .hero h1{white-space:nowrap}
+#garage[open] *{scrollbar-color:#99754b #142c3b}
+
+#garage[open] #paintList button{background:linear-gradient(140deg,#284f61,#102b3b);border-color:#486575;color:#fff2d2}
+#garage[open] #paintList button[aria-pressed=true]{background:#30576a;border-color:var(--paint);box-shadow:inset 0 0 0 1px var(--paint)}
+#garage[open] #seriesList button[aria-pressed=true]{color:#162e39;background:#ffc06c;box-shadow:none}
+#garage[open] #circuitList button{border-radius:7px}
+#garage[open] #circuitList button[data-kind="8"]{background:#593c37;color:#ffcf93}
+#garage[open] #circuitList button[aria-pressed=true]{background:#775035;color:#ffe9c2;border-color:#ffce7b;box-shadow:inset 0 0 0 1px #ffc471}
+#garage[open] :is(.loadFoot,.loadBar,.garageFoot){background:#102938}

@@ -1,0 +1,173 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 402
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 394
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 378
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "touch": false,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 315
+ },
+ {
+  "w": 568,
+  "h": 320,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 397
+ },
+ {
+  "w": 667,
+  "h": 375,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 386
+ },
+ {
+  "w": 812,
+  "h": 375,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 387
+ },
+ {
+  "w": 932,
+  "h": 430,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 493
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "touch": false,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 413
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 304
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 414
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 912
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "touch": false,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 1938
+ },
+ {
+  "w": 667,
+  "h": 375,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 3103
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 333
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 351
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "touch": false,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 385
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 1515
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "touch": true,
+  "order": "reply-first",
+  "code": 0,
+  "signal": null,
+  "ms": 1266
+ }
+]

@@ -1,0 +1,45 @@
+/* 战中以比例不变的完整可点场地为中心。表情按需展开，边栏不挡场地或动作。 */
+#crewFaces,#crewCompass{display:none}
+body.playing.compactCrew #shell header{padding:0;gap:5px;justify-content:flex-start;align-items:center;position:relative;flex-wrap:nowrap}
+body.playing.compactCrew #shell header nav{margin:0;order:0;flex:none;gap:3px}
+body.playing.compactCrew #shell header .logo,body.playing.compactCrew #shell #controls #keysHint{display:none!important}
+body.playing.compactCrew #shell header #emotes{order:1;flex:1 1 auto;overflow:hidden}
+body.playing.compactCrew #shell header #crewFaces:not([hidden]){order:2;display:block;min-width:58px;padding:4px;color:#ffde9c;min-height:44px;font-size:14px;flex:none}
+body.playing.compactCrew #shell header #crewFaces[aria-expanded=true]{color:#0a2333;background:#ffdfa3}
+body.playing.compactCrew #shell #controls :is(#faces,#hush){display:none}
+body.playing.compactCrew.facesOpen #shell #controls :is(#faces,#hush){display:flex;position:absolute;top:0;right:68px;z-index:4;align-items:center;height:44px;background:#102737;gap:3px;border-radius:12px}
+body.playing.compactCrew.facesOpen #shell #controls #faces{right:132px;flex-wrap:nowrap}
+body.playing.compactCrew.facesOpen #shell #controls #faces button{height:44px;width:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:0}
+body.playing.compactCrew.facesOpen #shell #controls #hush{width:60px;margin:0;justify-content:center;font-size:13px}
+body.playing.compactCrew.facesOpen #shell #controls #faces svg{width:30px;height:30px}
+body.playing.compactCrew.facesOpen #shell header :is(nav,#emotes){visibility:hidden}
+body.playing.compactCrew #shell #controls :is(#actions,#crewKeys) button:not([hidden]){font-size:14px;min-width:44px;min-height:44px;touch-action:none}
+@media (orientation:portrait){
+ body.playing.compactCrew #shell{position:relative;width:min(100%,650px);margin:auto;display:grid;gap:clamp(7px,2vh,17px)}
+ body.playing.compactCrew #shell header{height:44px;margin:0}
+ body.playing.compactCrew #shell header nav button{padding-inline:6px;min-height:44px;font-size:12px}
+ body.playing.compactCrew #shell #arena{width:100%;border-radius:13px}
+ body.playing.compactCrew #shell #crewCompass:not([hidden]){display:grid;gap:5px;border-left:5px solid #7ee2ca;border-radius:12px;background:linear-gradient(110deg,#1b4251,#112535);padding:clamp(9px,1.7vh,17px) 16px}
+ body.playing.compactCrew #crewCompass strong{color:#83e9db;letter-spacing:.04em;font-size:14px}
+ body.playing.compactCrew #crewCompass span{font-size:clamp(18px,5.5vw,25px);color:#ffdf9e;font-weight:800}
+ body.playing.compactCrew #crewCompass small{color:#e0ebf4;font-size:14px}
+ body.playing.compactCrew #shell #controls{margin:0;gap:8px;align-items:stretch;flex-wrap:wrap}
+ body.playing.compactCrew #shell #controls :is(#actions,#crewKeys){gap:7px;flex:1 1 100%;justify-content:center;flex-wrap:nowrap}
+ body.playing.compactCrew #shell #controls :is(#actions,#crewKeys) button:not([hidden]){flex:1 1 0;min-height:clamp(46px,8vh,72px);border-radius:16px;font-size:clamp(14px,4.3vw,19px);padding:6px 2px}
+
+ body.playing.compactCrew.facesOpen #shell #controls #hush{top:0;right:67px}
+ body.playing.compactCrew.facesOpen #shell #controls #faces{top:-49px;left:0;right:0;justify-content:center}
+ @media(max-height:740px){
+  body.playing.compactCrew.facesOpen #shell #controls #faces{top:0;right:64px}
+  body.playing.compactCrew.facesOpen #shell #controls #hush{top:49px;right:0}
+  body.playing.compactCrew.facesOpen #shell #crewCompass strong{padding-right:60px}
+ }
+}
+@media(orientation:landscape) and (max-height:545px){
+ body.playing.compactCrew #shell{width:min(100vw,calc((100dvh - 49px)*1.81818 + 98px));grid-template-columns:minmax(0,1fr) 92px}
+ body.playing.compactCrew #shell header nav button{min-height:44px;font-size:12px}
+ body.playing.compactCrew #shell #controls :is(#actions,#crewKeys) button:not([hidden]){min-height:clamp(44px,13.6dvh,62px)}
+}
+@media(orientation:landscape) and (min-height:546px){body.playing.compactCrew #shell{position:relative}}
+/* 横屏顶边没有给悬浮上移留空，触屏点击后也不能让热区越过视口。 */
+body.playing.compactCrew #shell :is(header,#controls) button{transform:none!important;translate:none!important}
