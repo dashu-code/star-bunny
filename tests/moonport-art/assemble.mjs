@@ -1,4 +1,5 @@
 // 所有共享接线都发生在临时目录；不装配未公开路线，不用工作盘中的“最新版”猜依赖。
+import {shore} from './shore.mjs';
 import {league} from './league.mjs';
 import {solo} from './single.mjs';
 import {versus} from './versus.mjs';
@@ -12,7 +13,7 @@ function files(dir){
  function style(f){const css='ui/styles/hub.css';writeFileSync(src(css),read(css)+'\n'+read(f))}
  return {src,read,edit,style};
 }
-async function dependencies(dir){
+async function dependencies(dir,stage){
  // #29 只取双人与经典的实际装配结果；四款合作有自己的新版操作，不带入旧小队的适配器接线。
  extract(dir,'touch','src/ui/mobile-controls','tests/mobile-controls/assemble.mjs');
  const mobile=(await load(dir,'tests/mobile-controls/assemble.mjs')).assemble();
@@ -23,7 +24,7 @@ async function dependencies(dir){
  dir=(await load(dir,'tests/party-rework/assemble.mjs')).assemble();
  extract(dir,'cg','src/ui/match-result-cg','tests/match-result-cg/assemble.mjs');
  dir=(await load(dir,'tests/match-result-cg/assemble.mjs')).assemble();
- extract(dir,'world','src/games/bunny-world');
+ extract(dir,stage==='new'?'world':'leagueWorld','src/games/bunny-world');
  extract(dir,'arcade','src/ui/arcade-art.js','src/ui/styles/arcade-art.css');
  const {edit,style}=files(dir);
  // 只给原战报标出实际席位，沿用整场 CG，不新增动画或胜负计算。
@@ -69,14 +70,15 @@ function hang(dir){
  style('ui/moonport-art/home.css');
 }
 export async function assemble(stage='new',{probe=false}={}){
- if(!['old','prev','pilot','matched','cards','routes','new'].includes(stage))throw Error('未知对照版本');
+ if(!['old','prev','pilot','matched','cards','routes','league','new'].includes(stage))throw Error('未知对照版本');
  const source=base();extract(source,'base','src','tools','tests','examples','兔兔对战','VERSION','relay');
  extract(source,stage==='prev'?'prev':'pilot','src/ui/art-direction','tests/art-direction/assemble.mjs');
  let dir=(await load(source,'tests/art-direction/assemble.mjs')).assemble({old:stage==='old',probe});
- if(['new','routes','cards','matched'].includes(stage)){
-  dir=await dependencies(dir);if(stage!=='matched')hang(dir);
-  if(['routes','new'].includes(stage)){solo(files(dir));versus(files(dir))}
-  if(stage==='new')league(files(dir));
+ if(['new','league','routes','cards','matched'].includes(stage)){
+  dir=await dependencies(dir,stage);if(stage!=='matched')hang(dir);
+  if(['routes','league','new'].includes(stage)){solo(files(dir));versus(files(dir))}
+  if(['league','new'].includes(stage))league(files(dir));
+  if(stage==='new')shore(files(dir));
   execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,windowsHide:true});
  }
  return dir;

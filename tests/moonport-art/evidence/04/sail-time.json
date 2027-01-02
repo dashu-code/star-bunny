@@ -1,0 +1,242 @@
+{
+ "sizes": [
+  3958439,
+  3980927
+ ],
+ "summary": [
+  [
+   "#home",
+   {
+    "load": 121,
+    "at": 208
+   },
+   {
+    "load": 88,
+    "at": 166
+   }
+  ],
+  [
+   "#game/bunny-world",
+   {
+    "load": 124,
+    "at": 139
+   },
+   {
+    "load": 127,
+    "at": 133
+   }
+  ]
+ ],
+ "runs": [
+  {
+   "hash": "#home",
+   "i": 0,
+   "images": 5,
+   "at": 424,
+   "load": 240,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 1,
+   "images": 5,
+   "at": 187,
+   "load": 123,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 1,
+   "images": 5,
+   "at": 178,
+   "load": 88,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 0,
+   "images": 5,
+   "at": 171,
+   "load": 99,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 1,
+   "images": 5,
+   "at": 154,
+   "load": 84,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 0,
+   "images": 5,
+   "at": 208,
+   "load": 121,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 0,
+   "images": 5,
+   "at": 213,
+   "load": 132,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 1,
+   "images": 5,
+   "at": 166,
+   "load": 97,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 1,
+   "images": 5,
+   "at": 146,
+   "load": 81,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#home",
+   "i": 0,
+   "images": 5,
+   "at": 176,
+   "load": 115,
+   "view": false,
+   "dimensions": null
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 0,
+   "images": 0,
+   "at": 659,
+   "load": 277,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 1,
+   "images": 0,
+   "at": 242,
+   "load": 195,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 1,
+   "images": 0,
+   "at": 128,
+   "load": 124,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 0,
+   "images": 0,
+   "at": 126,
+   "load": 118,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 1,
+   "images": 0,
+   "at": 133,
+   "load": 127,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 0,
+   "images": 0,
+   "at": 139,
+   "load": 124,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 0,
+   "images": 0,
+   "at": 156,
+   "load": 138,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 1,
+   "images": 0,
+   "at": 126,
+   "load": 118,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 1,
+   "images": 0,
+   "at": 144,
+   "load": 135,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  },
+  {
+   "hash": "#game/bunny-world",
+   "i": 0,
+   "images": 0,
+   "at": 131,
+   "load": 117,
+   "view": true,
+   "dimensions": [
+    808,
+    258
+   ]
+  }
+ ]
+}

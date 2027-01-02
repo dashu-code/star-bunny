@@ -1,0 +1,105 @@
+{
+ "tour": [
+  {
+   "w": 844,
+   "h": 390,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 339
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "touch": false,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 1497
+  }
+ ],
+ "shore": [
+  {
+   "w": 844,
+   "h": 390,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 360
+  },
+  {
+   "w": 390,
+   "h": 844,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 340
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "touch": false,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 346
+  },
+  {
+   "w": 568,
+   "h": 320,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 390
+  },
+  {
+   "w": 667,
+   "h": 375,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 412
+  },
+  {
+   "w": 844,
+   "h": 390,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 395
+  },
+  {
+   "w": 844,
+   "h": 390,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 399
+  },
+  {
+   "w": 844,
+   "h": 390,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 392
+  },
+  {
+   "w": 844,
+   "h": 390,
+   "touch": true,
+   "order": "reply-first",
+   "code": 0,
+   "signal": null,
+   "ms": 332
+  }
+ ]
+}

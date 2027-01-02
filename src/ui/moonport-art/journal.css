@@ -1,0 +1,35 @@
+/* 旅行手账沿用原两行操作带，既不扩大占高，也不占用场内命中区。 */
+#localRoot.bw{border-color:#497370;background:#102935;box-shadow:0 12px 42px #04121d70}
+.bw .dock{background:radial-gradient(ellipse at 38% -55%,#376566,transparent 70%),linear-gradient(115deg,#112f3f,#162531);box-shadow:inset 0 1px #ffdda890,inset 0 3px #213341}
+.bw .tag,.bw .modes,.bw .walk,.bw .atlas,.bw .zoom button{background:linear-gradient(120deg,#143440f5,#132535ee);border-color:#a4dbce55}
+.bw .modes button[aria-pressed=true],.bw .walk button[aria-pressed=true]{background:linear-gradient(#ffdfa1,#ecaa64);color:#322733;border-color:#fadd99;box-shadow:inset 0 -2px #a5524138}
+.bw .walk button[data-going]{border-color:#ffda90}
+.bw .modes button{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.bw .zoom button{font-size:19px;color:#ffe2a6}
+.bw .dock button:not(.swatch,.walk button,.go,.petal,.vase:disabled,[aria-pressed=true]){background-color:#234756;border-color:#507782}
+.bw .help{color:#c2dbda}.bw .help:not(:empty):before{content:'◆';color:#ffb874;display:inline-block;transform:scale(.64);margin-right:4px}
+.bw .pocket{color:#ffe4ad}.bw .save:not(.error){color:#a1e4d2}
+.bw .strip canvas.travelNote{position:static;flex:none;width:334px;height:44px;max-width:100%;pointer-events:none}
+.bw .strip .travelNote[data-kind=table]{width:158px}
+.bw .strip:has(.travelNote:not([hidden])){justify-content:flex-start}
+.bw .strip .travelNote:not([hidden])~.actions{margin-left:auto}
+.bw .strip:has(.travelNote:not([hidden])) .context:empty{display:none}
+.bw .strip .travelNote[data-kind=table]:not([hidden]){margin-left:auto}
+.bw .strip .travelNote[data-kind=table]:not([hidden])~.actions{margin-left:0}
+@media(max-width:735px) and (orientation:portrait){.bw .strip canvas.travelNote{display:none}.bw .strip:has(.travelNote:not([hidden])){justify-content:center}.bw .strip .travelNote:not([hidden])~.actions{margin-left:auto}}
+@media(max-height:510px) and (orientation:landscape){
+ .bw .walk button{padding-inline:12px}.bw .line,.bw .help,.bw .pocket{font-size:13px}
+ .bw .dock{border-top:0}.bw .strip .travelNote[data-kind=table]{margin-right:4px}
+ .bw .walk{border-radius:12px}.bw .zoom button{font-size:18px}
+}
+@media(max-height:510px) and (max-width:735px){
+ .bw .walk button{padding-inline:6px}.bw .line,.bw .help,.bw .pocket{font-size:12px}
+}
+@media(max-width:550px){.bw .strip canvas.travelNote{display:none}}
+@media(pointer:coarse){
+ .bw .atlas,.bw .actions button,main:has(>.bw)>header a{min-height:44px;min-width:44px}
+ main:has(>.bw)>header a{display:grid;place-items:center}
+}
+@media(orientation:portrait) and (min-width:368px){
+ .bw .strip canvas.travelNote[data-kind=street]:not([hidden]){display:block;flex-basis:100%;max-width:334px;margin-inline:auto}
+}

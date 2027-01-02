@@ -34,10 +34,10 @@ explorer.exe (Join-Path $d 'dist/play/兔兔对战')
 
 |固定依赖|用途和边界|
 |---|---|
-|#28 `8a41e5f`，#33 `3a020c8` / `3be5fac`|旧版、第一版和当前断层海同机位。复用 #33 的三幅双人图和球场、回环测试工具、画笔；四图只在烘焙时调用原工具。|
+|#28 `8a41e5f`，#33 `3a020c8` / `afe78d7`|旧版、第一版和当前断层海同机位。复用 #33 的三幅双人图和球场、回环测试工具、画笔；四图只在烘焙时调用原工具。|
 |#29 `0bf9742`|取原脚本装配出的双人、AI、经典和通用屏幕适配，不套旧多人输入到新版四款。球赛菜单改用触控提示。|
 |#32 `6ae193b`、#31 `59f14b0`、#30 `5223942`|复用原装配脚本，方舟、星图、温室、合奏不按旧版作画；小队战报给 #30 标记实际席位，不做第二套演出。|
-|#25 `e80e380`|休闲卡和导航直接进入 `#game/bunny-world`，星球左上回 `#home`，不换存档键。原自由种花书签仍可用。|
+|#25 `e80e380`（至 03）/ `3a1e15f`（04 起）|休闲卡和导航直接进入 `#game/bunny-world`，星球左上回 `#home`，不换存档键。原自由种花书签仍可用。|
 |#26 `99f0379`|接原街机图版与样式，保留按钮与题目事件。|
 
 [assemble.mjs](../tests/moonport-art/assemble.mjs) 依次接好上述副本后才在临时 `entry/hub.list`、`ui/hub.js`、`ui/styles/hub.css`、`ui/arcade.js` 和 `entry/local.js` 改显示与导航。`ui/art-direction/plates.js` 内联四图，`port.js` 的失败回调才画兜底海报。仅选球赛时从 `ui/garage.js` 预热 `football.js` 两幅球场图，不在首页解码体育场或其他游戏。`ui/crew-preview.js` 只加席位标识。不改真实规则、协议、战绩、发布物或服务。构建依赖一次由不同 PR 的装配器生成数个临时目录，需要预留临时空间。
@@ -129,4 +129,38 @@ node tests/moonport-art/crew-prints.mjs
 node tests/moonport-art/scan.mjs visits convoy
 node tests/moonport-art/crew-time.mjs $d
 node tests/moonport-art/print.mjs (Join-Path $env:VISUAL_OUT 'league') league
+```
+
+## 04 · 休闲直达 / 城中生活
+
+大厅点休闲，点花园，拖种两行不同颜色，再点一朵晚霞，切 3D，抱起，沿木桥进小屋。把这枝插上、切回平面再取下，看看手账与花瓶。去邮局选纸、蘸墨、盖章，投递后到家取信挂画，再走回街道、返回大厅重进。没有增加中间选单，不要清空旧存档来试。沿用 #25 的六区、真实种植格、行走、作品、相册与 2D/3D 共用状态。未替换其他任务的文件。
+
+|同一路线：大道、花园、小屋、邮局，左右为 03 / 04|平面|立体|
+|---|---|---|
+|844 × 390|[2D](../tests/moonport-art/evidence/04/seaside-2-844.jpg)|[3D](../tests/moonport-art/evidence/04/seaside-3-844.jpg)|
+|568 × 320|[短屏实拍，同排左平面右立体](../tests/moonport-art/evidence/04/short.jpg)|[844 横握同排](../tests/moonport-art/evidence/04/harbour.jpg)|
+|1366 × 768|[2D](../tests/moonport-art/evidence/04/seaside-2-1366.jpg)|[3D](../tests/moonport-art/evidence/04/seaside-3-1366.jpg)|
+|390 × 844|[2D](../tests/moonport-art/evidence/04/seaside-2-390.jpg)|[3D](../tests/moonport-art/evidence/04/seaside-3-390.jpg)|
+
+- [平面绘制源](../src/ui/moonport-art/shoreline.js)、[立体几何源](../src/ui/moonport-art/shore-depth.js)直接生成游戏画面，不用另外装图包。沿街补船帆、运货与灯塔；花园把水桶、花具与花排留在木廊，避免占真正种花的位置；[邮局](../tests/moonport-art/evidence/04/now-1366-mail2.jpg)有柜台、营业员和码头；[小屋 100%](../tests/moonport-art/evidence/04/now-1366-table3.jpg)加书架、错层盆栽、卧猫与桌灯。两种角色沿用耳朵、橙色帽带和邮袋。[遮字看大道](../tests/moonport-art/evidence/04/now-844-noText.jpg)。[手账](../src/ui/moonport-art/journal.js)只在操作带有余地时出现，读实际花色和数量，不占地面点击。触摸只提示当前能做的动作。
+- [装配接点](../tests/moonport-art/shore.mjs)仅在临时副本对 `games/bunny-world/game.mjs` 的绘制函数、局部视图、镜头取景、提示和样式作替换。横屏原来切掉柜台上方、瓶花和下方星灯；第一次往后墙取景又丢失门边家具落点，`life` 实点失败。收回 3D 取景并加近边断言后，844 屏 2D / 3D 花顶由 −88 / −71 到 43 / 35 像素，星灯下沿由 −19 / −93 到 14 / 6。原投影、反投影和切镜进度不改。5 个内框 × 2 种视角同步测上、下边和可摆点；花园固定底模 19,098 → 20,858 三角，[网格与构图](../tests/moonport-art/evidence/04/unit-both.json)。
+- [25.947 秒原速连续实录](../tests/moonport-art/evidence/04/sunset.webm)从首页点入直至回首页，插花、取花、寄信、取信、挂画均由原按钮或地面事件触发。[片段信息](../tests/moonport-art/evidence/04/sunset.json) · [扫描](../tests/moonport-art/evidence/04/scan.json) 198 帧未见近全白黑，采样最大间隔 967ms，不能证明帧帧流畅。[五尺寸四站共 40 帧状态](../tests/moonport-art/evidence/04/harbours-current.json)，包括 667×375。留在大厅后再入断言完整状态相等，所有可见触控按钮至少 44×44，中心可点。另跑独立寄取、星灯、家具、坐睡、收纳、撤销、重进，24 次全屏 / 旋转 / 恢复，844 两视角三地共 6 条镜头路径，42 个模块测试；原树和副本各 5 项。
+- [首页 / 进入](../tests/moonport-art/evidence/04/sail-time.json)：03 → 04 主页面 3,958,439 → 3,980,927 B。844 交错各五次 load / 解码后两个 RAF（ms）中位数首页 121/208 → 88/166、星球直达 124/139 → 127/133；首页仍只解码五幅，不能据此断言提速。
+- #33 使用 `afe78d7` 的同源 CDP 退出检查。复测 [双端球赛](../tests/moonport-art/evidence/04/match-tour.json) 26 轮操作，双方一胜一负回厅，[两进程均正常退出](../tests/moonport-art/evidence/04/closed.json)。这次复测在 04 最终取景微调前，球场和工具未改。维护端 8304478786 的退出 13 未在本次复现，没有取得该端原始日志。不包含真机、异机弱网、AMD 或服务器测试。第 03 组手机实战可读性单独返工，不能用此组代验。
+- 过门：保留早期各一轮[旧](../tests/moonport-art/evidence/04/passages-base.json) / [试作](../tests/moonport-art/evidence/04/passages-new.json)超线值。最终 [Intel 硬件三次](../tests/moonport-art/evidence/04/passages-both.json)，844 与 1366、平面与立体，各走花园 / 邮局 / 小屋。走、入、出 108 段最高 P95 为 49.2 ms，72 次过门 464–484 ms、门内最大断帧 52.3 ms。非过门阶段仍有 487.7 ms 尖峰。[软件渲染首轮](../tests/moonport-art/evidence/04/software-both.json) 70/72 在原 390–730 ms 内，失败为 733、888 ms；[同一构建独立重跑](../tests/moonport-art/evidence/04/software-rest.json) 72/72、461–695 ms。软件全程移动最长仍达 2129.2 ms，不据此宣称低端机顺滑或排除复发。
+
+```powershell
+$env:VISUAL_OUT = Join-Path $env:TEMP ('Check04-' + [guid]::NewGuid())
+$env:BUNNY_CLOSE_LOG = '1'
+$q = 'tests/moonport-art'
+$old = node $q/assemble.mjs league
+node $q/harbours.mjs $d $old all '844,390,1366,568,667'
+node $q/harbours.mjs $d $old film
+node $q/scan.mjs sunset
+node $q/sea-prints.mjs
+node $q/sail-time.mjs $d $old
+foreach ($case in 'unit','life','garden-fit','shell-fit','lens') { node $q/coast-tools.mjs $d $case check 844 }
+node $q/coast-tools.mjs $d passages check 3
+node $q/coast-tools.mjs $d software check 3
+node $q/tour.mjs $d match
 ```
